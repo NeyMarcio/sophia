@@ -2,7 +2,7 @@
 
 Uso: python3 construir.py  (só precisa do Python 3.10 ou mais novo, sem instalar nada)
 """
-import base64, pathlib
+import base64, pathlib, sys
 raiz = pathlib.Path(__file__).parent
 FAIXA = {'latin': 'U+0000-02FF,U+2000-22FF', 'greek': 'U+0370-03FF'}
 css = ''
@@ -16,7 +16,7 @@ for pasta, nome, pesos in [('gfs-neohellenic', 'GFS Neohellenic', (700,)), ('sou
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 # Ícones Lucide (licença ISC)
 import re, json
-ICONES = dict(agora='map', biblioteca='library', laboratorio='pencil-line', oraculo='eye', arete='award', revisoes='scroll-text', lua='moon', sol='sun', espera='hourglass', certo='check', seta='arrow-right', volta='arrow-left', escolha='list-checks', calculo='calculator', ordem='list-ordered', escrita='feather', baixar='download', subir='upload', c_estrategia='compass', c_financeiro='coins', c_mercado='store', c_operacoes='cog', c_pessoas='users', c_analise='scale', c_comunicacao='message-square-text', x='x')
+ICONES = dict(agora='map', biblioteca='library', laboratorio='pencil-line', oraculo='eye', arete='award', revisoes='scroll-text', lua='moon', sol='sun', espera='hourglass', casos='signpost', trava='lock', certo='check', seta='arrow-right', volta='arrow-left', escolha='list-checks', calculo='calculator', ordem='list-ordered', escrita='feather', baixar='download', subir='upload', c_estrategia='compass', c_financeiro='coins', c_mercado='store', c_operacoes='cog', c_pessoas='users', c_analise='scale', c_comunicacao='message-square-text', x='x')
 def icone(n):
     t = re.sub(r'<!--.*?-->', '', (raiz / 'icones' / (n + '.svg')).read_text(encoding='utf-8'), flags=re.S)
     return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + re.sub(r'\s+', ' ', re.search(r'<svg[^>]*>(.*)</svg>', t, re.S)[1]).strip() + '</svg>'
@@ -25,6 +25,9 @@ css += f'''.mapa,.recorte{{background-image:url(data:image/webp;base64,{b64(raiz
 :root:not([data-tema=escuro]) :is(body,header,.quadro,dialog){{background-image:url(data:image/png;base64,{b64(raiz / 'arte/papel.png')})}}
 :root{{--friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='26' fill='none' stroke='%23000'%3E%3Cpath stroke-width='3' d='M0 21h25V11H15m21-6H5v11h5m15-11h6v16h5'/%3E%3Cpath d='M0 0h36M0 26h36' stroke-width='2'/%3E%3C/svg%3E")}}
 '''
+# Com --teste, junta também o caso de exemplo, que não é publicado, e grava em teste.html.
+TESTE = '--teste' in sys.argv
+casos = 'const CASOS = [];\n' + chr(10).join(p.read_text(encoding='utf-8') for p in [*sorted((raiz / 'src/casos').glob('*.js')), *(sorted((raiz / 'testes/exemplo').glob('*.js')) if TESTE else [])])
 ler = lambda n: (raiz / 'src' / n).read_text(encoding='utf-8')
 conteudo = chr(10).join(ler(n) for n in ['conteudo.js', *sorted((p.name for p in (raiz / 'src').glob('u*.js')), key=lambda n: 1000 + int(n[3:-3]) if n[1:3] == '10' else int(n[1]) * 100 + int(n[2:-3]))]).replace('R$ ', 'R$' + chr(160))
 html = f'''<!DOCTYPE html>
@@ -62,9 +65,12 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 {ler('fundo.js')}
 {ler('assinatura.js')}
 {ler('abertura.js')}
+{casos}
+{ler('caso.js')}
 {ler('app.js')}</script>
 </body>
 </html>
 '''
-(raiz / 'index.html').write_text(html, encoding='utf-8', newline='\n')
+if TESTE: html = html.replace("'sophia.progresso.v1'", "'sophia.teste.v1'")
+(raiz / ('teste.html' if TESTE else 'index.html')).write_text(html, encoding='utf-8', newline='\n')
 print(len(html) // 1024, 'KB')
