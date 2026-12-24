@@ -1,0 +1,70 @@
+"""Junta conteúdo, código, fontes, ícones e imagens em um único index.html, que abre sem internet.
+
+Uso: python3 construir.py  (só precisa do Python 3.10 ou mais novo, sem instalar nada)
+"""
+import base64, pathlib
+raiz = pathlib.Path(__file__).parent
+FAIXA = {'latin': 'U+0000-02FF,U+2000-22FF', 'greek': 'U+0370-03FF'}
+css = ''
+for pasta, nome, pesos in [('gfs-neohellenic', 'GFS Neohellenic', (700,)), ('source-sans-3', 'Source Sans 3', (400, 600)), ('macondo', 'Macondo', (400,))]:
+    for p in pesos:
+        for f in FAIXA:
+            arq = raiz / 'fontes' / f'{pasta}-{f}-{p}-normal.woff2'
+            if not arq.exists(): continue
+            b = base64.b64encode(arq.read_bytes()).decode()
+            css += f"@font-face{{font-family:'{nome}';font-weight:{p};src:url(data:font/woff2;base64,{b}) format('woff2');unicode-range:{FAIXA[f]}}}\n"
+b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
+# Ícones Lucide (licença ISC)
+import re, json
+ICONES = dict(agora='map', biblioteca='library', laboratorio='pencil-line', oraculo='eye', arete='award', revisoes='scroll-text', lua='moon', sol='sun', espera='hourglass', certo='check', seta='arrow-right', volta='arrow-left', escolha='list-checks', calculo='calculator', ordem='list-ordered', escrita='feather', baixar='download', subir='upload', c_estrategia='compass', c_financeiro='coins', c_mercado='store', c_operacoes='cog', c_pessoas='users', c_analise='scale', c_comunicacao='message-square-text', x='x')
+def icone(n):
+    t = re.sub(r'<!--.*?-->', '', (raiz / 'icones' / (n + '.svg')).read_text(encoding='utf-8'), flags=re.S)
+    return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + re.sub(r'\s+', ' ', re.search(r'<svg[^>]*>(.*)</svg>', t, re.S)[1]).strip() + '</svg>'
+ico = 'const ICO = ' + json.dumps({k: icone(v) for k, v in ICONES.items()}) + ';'
+css += f'''.mapa,.recorte{{background-image:url(data:image/webp;base64,{b64(raiz / 'arte/mapa.webp')})!important}}
+:root:not([data-tema=escuro]) :is(body,header,.quadro,dialog){{background-image:url(data:image/png;base64,{b64(raiz / 'arte/papel.png')})}}
+:root{{--friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='26' fill='none' stroke='%23000'%3E%3Cpath stroke-width='3' d='M0 21h25V11H15m21-6H5v11h5m15-11h6v16h5'/%3E%3Cpath d='M0 0h36M0 26h36' stroke-width='2'/%3E%3C/svg%3E")}}
+'''
+ler = lambda n: (raiz / 'src' / n).read_text(encoding='utf-8')
+conteudo = chr(10).join(ler(n) for n in ['conteudo.js', *sorted((p.name for p in (raiz / 'src').glob('u*.js')), key=lambda n: 1000 + int(n[3:-3]) if n[1:3] == '10' else int(n[1]) * 100 + int(n[2:-3]))]).replace('R$ ', 'R$' + chr(160))
+html = f'''<!DOCTYPE html>
+<!--
+SOPHIA. Idealizada e criada por Ney Marcio (www.linkedin.com/in/ney-marcio).
+Código sob a licença MIT. Conteúdo sob a licença CC BY-SA 4.0.
+Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 (openfontlicense.org).
+Ícones Lucide sob a licença ISC (lucide.dev/license). Detalhes em CREDITOS.md, no repositório.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOPHIA</title>
+<meta name="description" content="Plataforma gratuita de estudos de negócios e gestão, em português. Funciona sem internet e sem cadastro.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -1 11 11'%3E%3Cpath fill='%23AC3422' d='M-2-1h11v11H-2z'/%3E%3Cpath d='M4.5 2.5H6.5V.5H.5V4.5H6.5V8.5H.5V6.5H4.5' fill='none' stroke='%23fff' stroke-linecap='square'/%3E%3Cpath fill='%23E2A62B' d='M2 2h1v1H2z'/%3E%3C/svg%3E">
+<style>
+{css}{ler('estilo.css')}</style>
+</head>
+<body>
+<header><a class="marca" href="#/agora"><svg viewBox="0 0 7 9" aria-hidden="true"><path class="tr" pathLength="1" d="M4.5 2.5H6.5V.5H.5V4.5H6.5V8.5H.5V6.5H4.5" fill="none" stroke="currentColor" stroke-linecap="square"/><path class="pt-m" fill="#E2A62B" d="M2 2h1v1H2z"/></svg>SOPHIA</a><nav id="nav" aria-label="Principal"></nav><div id="ferramentas"></div></header>
+<div id="aviso" role="status" hidden></div>
+<main id="main" tabindex="-1"></main>
+<div id="novidades" role="status"></div>
+<footer id="assinatura"></footer>
+<dialog id="modulo" aria-labelledby="modulo-t"></dialog>
+<script>
+{ico}
+{conteudo}
+{ler('transicao.js')}
+{ler('olhar.js')}
+{ler('v_palavras.js')}
+{ler('livro.js')}
+{ler('novidade.js')}
+{ler('fundo.js')}
+{ler('assinatura.js')}
+{ler('abertura.js')}
+{ler('app.js')}</script>
+</body>
+</html>
+'''
+(raiz / 'index.html').write_text(html, encoding='utf-8', newline='\n')
+print(len(html) // 1024, 'KB')

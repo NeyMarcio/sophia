@@ -1,0 +1,92 @@
+# SOPHIA
+
+**Plataforma gratuita para estudar negócios e gestão, em português.** O objetivo não é decorar definições: é treinar pensamento crítico, tomada de decisão e a ligação entre os assuntos.
+
+![Mapa da SOPHIA, com os dez módulos ligados por uma rota](imagens/mapa.webp)
+
+Não tem cadastro, anúncio, custo nem inteligência artificial em funcionamento. Todo o conteúdo já vem pronto dentro de um único arquivo, que funciona **sem internet**.
+
+## Como usar
+
+**No navegador:** abra o endereço que aparece em *About*, no alto desta página.
+
+**No seu computador:**
+
+1. Clique em **Code** e depois em **Download ZIP**.
+2. Extraia a pasta. Abrir direto de dentro do ZIP pode impedir que o progresso seja salvo.
+3. Dê dois cliques em `index.html`. Ele abre no seu navegador, com tudo dentro.
+
+Se preferir, copie só o `index.html` para onde quiser: os outros arquivos servem para quem quer mexer no projeto.
+
+## O que tem dentro
+
+| | |
+|---|---|
+| **10 módulos, 55 unidades** | Fundamentos, bases econômicas, contabilidade, finanças, mercado, estratégia, marketing, operações, pessoas e novos negócios |
+| **772 exercícios** | Escolha comentada, cálculo com números sorteados, ordenação e resposta escrita. Cada alternativa explica por que ajuda ou atrapalha |
+| **Oráculo** | Desafios aleatórios sobre o que você já estudou, muitos deles misturando dois assuntos |
+| **Revisões** | As questões voltam depois de alguns dias, conforme o acerto e a confiança que você declarou |
+| **Glossário** | Um livro com 231 termos, que se revelam conforme você avança |
+
+| Leitura | Exercício |
+|---|---|
+| ![Demonstração com tabela e gráfico](imagens/leitura.webp) | ![Exercício com quatro alternativas](imagens/exercicio.webp) |
+
+| Oráculo | Glossário |
+|---|---|
+| ![Tela do Oráculo](imagens/oraculo.webp) | ![Glossário em forma de livro](imagens/glossario.webp) |
+
+Quem está começando a faculdade consegue acompanhar desde a primeira unidade. O ritmo é livre.
+
+## Seu progresso
+
+- É salvo sozinho, a cada passo, **no navegador do seu computador**. Nada é enviado para lugar nenhum.
+- Limpar os dados do navegador ou usar uma janela anônima apaga o progresso.
+- Em **Progresso**, no fim da página, dá para **salvar uma cópia** e **restaurá-la** depois, inclusive em outro computador ou navegador.
+- O site e o arquivo baixado guardam progressos separados. Para levar o seu de um para o outro, salve uma cópia em um e restaure no outro.
+- **Vai baixar uma versão nova?** Salve uma cópia antes. Se o progresso não aparecer na versão nova, basta restaurar.
+
+## Para quem quer mexer no projeto
+
+```
+index.html      a SOPHIA pronta (gerada, não edite à mão)
+construir.py    junta tudo e gera o index.html
+src/            conteúdo (um arquivo por unidade), código e estilo
+arte/           ilustração do mapa e textura do papel
+fontes/ icones/ fontes e ícones, com as licenças
+testes/         conferência do conteúdo, das telas e do progresso
+```
+
+É HTML, CSS e JavaScript puro, sem bibliotecas. Depois de alterar algo em `src/`:
+
+```
+python3 construir.py
+```
+
+Para conferir se nada quebrou (opcional):
+
+```
+pip install playwright
+playwright install chromium
+python3 testes/conferir.py
+```
+
+As unidades ficam em arquivos como `src/u76.js` (unidade 7.6) e `src/u101.js` (unidade 10.1). A 1.1 está em `src/conteudo.js`.
+
+## Achou um erro?
+
+Abra uma *issue* dizendo a unidade ou o código do exercício (por exemplo, 7.6-03), o que está errado e, se possível, uma fonte. Correções são muito bem-vindas.
+
+## Avisos
+
+- É um material de estudo independente. Não substitui orientação contábil, jurídica ou financeira. Leis e normas mudam: confira a versão atual antes de usá-las em uma decisão.
+- As empresas e os números das demonstrações foram criados para os exemplos.
+- As obras citadas em "Para aprofundar" são indicações de leitura. O projeto não tem vínculo com autores nem editoras e não inclui trechos dos livros.
+
+## Licenças
+
+- **Código:** [MIT](LICENSE).
+- **Conteúdo** (textos, exercícios e gráficos): [CC BY-SA 4.0](LICENSE-CONTEUDO). Pode copiar, adaptar e distribuir, desde que cite a autoria e mantenha a mesma licença.
+- Fontes, ícones e ilustração: veja [CREDITOS.md](CREDITOS.md).
+
+Idealizado e criado por **Ney Marcio** · [LinkedIn](https://www.linkedin.com/in/ney-marcio)
