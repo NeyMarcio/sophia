@@ -2,13 +2,15 @@
 
 **Plataforma gratuita para estudar negócios e gestão, em português.** O objetivo não é decorar definições: é treinar pensamento crítico, tomada de decisão e a ligação entre os assuntos.
 
-![Mapa da SOPHIA, com os dez módulos ligados por uma rota](imagens/mapa.webp)
+**[Abrir a SOPHIA](https://neymarcio.github.io/sophia/)**
+
+[![Mapa da SOPHIA, com os dez módulos ligados por uma rota](imagens/mapa.webp)](https://neymarcio.github.io/sophia/)
 
 Não tem cadastro, anúncio, custo nem inteligência artificial em funcionamento. Todo o conteúdo já vem pronto dentro de um único arquivo, que funciona **sem internet**.
 
 ## Como usar
 
-**No navegador:** abra o endereço que aparece em *About*, no alto desta página.
+**No navegador:** abra **[neymarcio.github.io/sophia](https://neymarcio.github.io/sophia/)**.
 
 **No seu computador:**
 
