@@ -50,4 +50,15 @@ with sync_playwright() as pw:
     p.set_input_files('#arq', copia); p.wait_for_timeout(300)
     antes, depois = json.loads(copia.read_text(encoding='utf-8')), p.evaluate(SALVO)
     assert all(antes[k] == depois[k] for k in antes if k != 'inicio'), 'a cópia restaurada ficou diferente'
-    print('progresso salvo, copiado, apagado e restaurado'); assert not erros, erros; nav.close(); print('TUDO CERTO')
+    print('progresso salvo, copiado, apagado e restaurado')
+
+    # Progresso de uma versão mais nova: o que esta não conhece precisa continuar guardado.
+    futuro = {**depois, 'formato': 99, 'parteNova': {'x': [1]}, 'palavras': {**depois['palavras'], 'Palavra nova': 1}, 'rascunhos': {'99.9-01': {'t': 1, 'texto': 'novo'}}}
+    q.close(); p.evaluate("s => { localStorage['sophia.progresso.v1'] = s }", json.dumps(futuro)); p.reload(); p.wait_for_timeout(300)
+    responder(p, '1.1-07'); s = p.evaluate(SALVO)
+    assert s['extra']['resto']['parteNova'] == {'x': [1]} and s['extra']['palavras'] == {'Palavra nova': 1} and '99.9-01' in s['extra']['rascunhos'], 'apagou o que não conhece'
+    assert json.loads(p.evaluate("JSON.parse(localStorage['sophia.progresso.v1.antes']).s")) == futuro, 'faltou a cópia de antes da atualização'
+    futuro['parteNova'] = {'x': [1, 2]}; p.evaluate("s => { localStorage['sophia.progresso.v1'] = s; salvar(); }", json.dumps({**futuro, 'inicio': s['inicio']}))
+    assert p.evaluate(SALVO)['extra']['resto']['parteNova'] == {'x': [1, 2]}, 'uma aba antiga desfez o que a nova gravou'
+    ir(p, 'arete', 700); p.click('[data-a=antes]'); assert len(p.evaluate(SALVO)['tentativas']) == len(depois['tentativas']), 'não voltou para antes da atualização'
+    print('dados de outra versão preservados'); assert not erros, erros; nav.close(); print('TUDO CERTO')
