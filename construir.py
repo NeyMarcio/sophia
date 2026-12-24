@@ -43,6 +43,15 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SOPHIA</title>
 <meta name="description" content="Plataforma gratuita de estudos de negócios e gestão, em português. Funciona sem internet e sem cadastro.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://neymarcio.github.io/sophia/">
+<meta property="og:title" content="SOPHIA: aprenda negócios decidindo">
+<meta property="og:description" content="Plataforma gratuita, em português: 55 unidades, 772 exercícios e casos em que cada decisão tem consequência. Sem cadastro.">
+<meta property="og:image" content="https://neymarcio.github.io/sophia/imagens/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -1 11 11'%3E%3Cpath fill='%23AC3422' d='M-2-1h11v11H-2z'/%3E%3Cpath d='M4.5 2.5H6.5V.5H.5V4.5H6.5V8.5H.5V6.5H4.5' fill='none' stroke='%23fff' stroke-linecap='square'/%3E%3Cpath fill='%23E2A62B' d='M2 2h1v1H2z'/%3E%3C/svg%3E">
 <style>
 {css}{ler('estilo.css')}</style>
