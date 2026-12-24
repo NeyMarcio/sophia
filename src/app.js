@@ -106,7 +106,10 @@ const ultima = id => tent(id).at(-1);
 const feito = q => q.tipo === 'escrita' ? !!(E.escritos[q.id] || []).length : tent(q.id).length > 0;
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const CONF = { 1: 'baixa', 2: 'média', 3: 'alta' };
-function prazo(t) { return t.t + DIA * (t.ok1 ? (t.conf === 3 ? 21 : 7) : (t.conf === 3 ? 1 : 3)); }
+/* Um acerto conta se o mesmo exercício não foi errado antes no mesmo dia: a resposta acabou de ser vista. Vale para o que foi respondido desde REGRA_DIA. */
+const REGRA_DIA = Date.UTC(2026, 11, 24, 22), dia = t => new Date(t).toDateString();
+const conta = t => t.ok1 && (t.t < REGRA_DIA || !E.tentativas.some(p => p.q === t.q && !p.ok1 && p.t < t.t && dia(p.t) === dia(t.t)));
+function prazo(t) { return t.t + DIA * (t.ok1 && !conta(t) ? 1 : t.ok1 ? (t.conf === 3 ? 21 : 7) : (t.conf === 3 ? 1 : 3)); }
 function pendentes(agora = Date.now()) {
   return QS.map(q => [q, ultima(q.id)]).filter(([, t]) => t && prazo(t) <= agora)
     .sort((a, b) => (a[1].ok1 - b[1].ok1) || (b[1].conf - a[1].conf)).map(x => x[0]);
@@ -162,7 +165,7 @@ function confirmar() {
   if (X.fase === 'responder') {
     X.ok1 = ok; X.primeira = resp;
     X.reg = { q: q.id, t: Date.now(), ok1: ok, ok2: ok, conf: X.conf, origem: X.origem };
-    E.tentativas.push(X.reg); X.fase = ok ? 'retorno' : 'dica';
+    const u = UID[X.q.unidade], antes = pronta(u); E.tentativas.push(X.reg); X.concluiu = !antes && pronta(u); X.fase = ok ? 'retorno' : 'dica';
     if (!ok) { X.sel = null; X.valor = ''; }
   } else { X.ok2 = ok; X.segunda = resp; X.reg.ok2 = ok; X.fase = 'retorno'; }
   X.reage = true; salvar(); pintar('resultado');
@@ -186,7 +189,7 @@ function telaExercicio() {
     return h + `<p class="erro" id="erro" role="alert">${X.erro}</p>${X.origem === 'oraculo' && X.fase === 'responder' ? '<button type="button" class="bt2" data-a="sortear">Sortear outra</button>' : ''}<button type="button" class="bt" data-a="confirmar">Responder ${ICO.seta}</button></div>`;
   }
   /* Retorno */
-  const cal = X.ok1 ? (X.conf === 3 ? 'Você acertou e sabia que sabia. A questão volta mais tarde.' : 'Você acertou, mas sem muita certeza. A questão volta em cerca de uma semana.')
+  const cal = X.ok1 && !conta(X.reg) ? 'Você errou este exercício hoje, então este acerto fica como treino. Acerte de novo a partir de amanhã para ele contar.' : X.ok1 ? (X.conf === 3 ? 'Você acertou e sabia que sabia. A questão volta mais tarde.' : 'Você acertou, mas sem muita certeza. A questão volta em cerca de uma semana.')
     : (X.conf === 3 ? 'Você tinha confiança alta. Este é o erro que mais ensina: a questão volta amanhã.' : 'Você já desconfiava da resposta. A questão volta em alguns dias.');
   h += `<div class="retorno" id="resultado" tabindex="-1"><h3 class="${X.ok1 ? 'solido' : 'rever'}">${X.ok1 ? 'Raciocínio sólido' : X.ok2 ? 'Vale rever: você chegou lá na segunda tentativa' : 'Vale rever'}</h3>`;
   if (q.tipo === 'escolha') {
@@ -200,14 +203,15 @@ function telaExercicio() {
     h += `<p><strong>Resolução:</strong> ${q.resolucao(X.vars)}</p>`;
   } else h += (X.ok1 ? '' : `<details><summary>Ver a sua primeira ordem</summary><ol>${X.primeira.map(i => `<li>${q.itens[i][0]}</li>`).join('')}</ol></details>`) + `<p>Uma ordem bem justificada:</p><ol class="just">${q.itens.map(i => `<li><strong>${i[0]}</strong> ${i[1]}</li>`).join('')}</ol>`;
   h += `<p class="principio">${q.principio}</p><p class="calib">${cal}</p></div>`;
-  return h + `<div class="acoes">${proximo()}<a class="bt2" href="#/unidade/${q.unidade}/${u.secoes.findIndex(s => s.id === q.secao)}">Reler: ${u.secoes.find(s => s.id === q.secao).t}</a></div>`;
+  return h + (X.concluiu ? `<p class="conclui">${ICO.certo}Unidade ${u.id} concluída. Os outros exercícios são treino.</p>` : '') + `<div class="acoes">${proximo()}<a class="bt2" href="#/unidade/${q.unidade}/${u.secoes.findIndex(s => s.id === q.secao)}">Reler: ${u.secoes.find(s => s.id === q.secao).t}</a></div>`;
 }
 function proximo() {
   const q = X.q, u = UID[q.unidade];
   if (X.origem === 'oraculo') return `<button type="button" class="bt" data-a="sortear">Outra pergunta ${ICO.seta}</button><button type="button" class="bt2" data-a="limiar">Mudar o sorteio</button>`;
   if (X.origem === 'revisao') return pendentes().length ? `<button type="button" class="bt" data-a="revisar">Próxima revisão</button>` : `<a class="bt" href="#/agora">Revisões concluídas</a>`;
   const l = u.exercicios.filter(x => !x.oraculo), p = l[l.findIndex(x => x.id === q.id) + 1];
-  return p ? `<a class="bt" href="#/exercicio/${p.id}">Próximo exercício</a>` : un(u.id).conceito ? (() => { const n = CONTEUDO.unidades[CONTEUDO.unidades.indexOf(u) + 1]; return (n && !un(n.id).conceito ? `<a class="bt" href="#/unidade/${n.id}/${un(n.id).sec}">Próxima unidade: ${n.titulo}</a>` : '') + `<a class="${n && !un(n.id).conceito ? 'bt2' : 'bt'}" href="#/oraculo">Ir ao Oráculo</a>`; })() : `<a class="bt" href="#/unidade/${u.id}/${un(u.id).sec}">Voltar à unidade</a>`;
+  const v = X.concluiu && CONTEUDO.unidades[CONTEUDO.unidades.indexOf(u) + 1];
+  return p ? `<a class="bt" href="#/exercicio/${p.id}">Próximo exercício</a>${v && !un(v.id).conceito ? `<a class="bt2" href="#/unidade/${v.id}/${un(v.id).sec}">Próxima unidade: ${v.id}</a>` : ''}` : un(u.id).conceito ? (() => { const n = CONTEUDO.unidades[CONTEUDO.unidades.indexOf(u) + 1]; return (n && !un(n.id).conceito ? `<a class="bt" href="#/unidade/${n.id}/${un(n.id).sec}">Próxima unidade: ${n.titulo}</a>` : '') + `<a class="${n && !un(n.id).conceito ? 'bt2' : 'bt'}" href="#/oraculo">Ir ao Oráculo</a>`; })() : `<a class="bt" href="#/unidade/${u.id}/${un(u.id).sec}">Voltar à unidade</a>`;
 }
 function telaEscrita(q) {
   if (X.fase !== 'retorno') return `<label class="campo largo">Sua resposta<textarea id="texto" rows="9" data-m="texto">${esc(X.texto)}</textarea></label>${X.retomado ? '<p class="calib">Continuando do seu rascunho.</p>' : ''}<p class="erro" id="erro" role="alert">${X.erro}</p><button type="button" class="bt" data-a="escrever">Comparar com a referência</button>`;
@@ -220,17 +224,23 @@ function telaEscrita(q) {
 /* Lugar de cada módulo no mapa, em um quadro de 900 x 600, e nome curto da placa. */
 const LUGAR = [[184, 314, 'Fundamentos'], [397, 390, 'Bases econômicas'], [683, 412, 'Contabilidade'], [758, 276, 'Finanças'], [552, 292, 'Mercado'], [390, 239, 'Estratégia'], [215, 164, 'Marketing'], [378, 128, 'Operações'], [523, 165, 'Pessoas'], [689, 98, 'Novos negócios']];
 const doModulo = n => CONTEUDO.unidades.filter(u => +u.id.split('.')[0] === n);
-const pronta = u => !!un(u.id).conceito && u.exercicios.every(q => q.oraculo || feito(q));
+/* Unidade concluída: leitura feita e dois exercícios certos de primeira. Quem já fez todos também conclui. */
+const certasDe = u => u.exercicios.filter(q => q.tipo !== 'escrita' && tent(q.id).some(conta)).length;
+const pronta = u => !!un(u.id).conceito && (certasDe(u) >= 2 || u.exercicios.every(q => q.oraculo || feito(q)));
+const falta = u => { const n = Math.max(0, 2 - certasDe(u)); return n ? `${n === 1 ? 'Falta 1 acerto' : 'Faltam 2 acertos'} de primeira` : 'Falta a leitura'; };
 const situacao = u => pronta(u) ? 'Concluída' : un(u.id).conceito ? 'Lida' : un(u.id).sec || un(u.id).abertura !== null ? 'Em leitura' : 'A estudar';
 /* Recorte da ilustração em volta do lugar do módulo. z: largura da imagem em relação à moldura. */
 function recorte(n, z, prop, classe = '') { const [x, y] = LUGAR[n - 1], p = (c, v) => Math.min(100, Math.max(0, (c * v - .5) / (v - 1) * 100)).toFixed(1) + '%';
   return `<div class="recorte ${classe}" aria-hidden="true" style="--z:${z * 100}%;--x:${p(x / 900, z)};--y:${p(y / 600, z / 1.5 * prop)}"></div>`; }
 const marca = q => { const t = ultima(q.id); return q.tipo === 'escrita' ? (feito(q) ? ['escrita-m', 'Respondido'] : ['', 'A fazer']) : !t ? ['', 'A fazer'] : t.ok1 ? ['solida', 'Raciocínio sólido'] : ['revisar-m', 'Vale rever']; };
-/* Coroa de louros: o ramo esquerdo cresce com as questões certas, o direito com o acerto depois de 14 dias. */
-function louros(esq, dir, ic) {
-  const ramo = (cheias, d) => Array.from({ length: 7 }, (_, i) => { const a = (162 - i * 23) * Math.PI / 180, x = 50 + d * 36 * Math.sin(a), y = 50 - 36 * Math.cos(a), g = d * (162 - i * 23);
-    return `<path class="${i < cheias ? 'f' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(g - d * 28).toFixed(0)})" d="M0 0C${-7 * d}-3 ${-8 * d}-11 ${-2 * d}-17C${3 * d}-11 ${4 * d}-5 0 0Z"/>`; }).join('');
-  return `<span class="louros" aria-hidden="true"><svg viewBox="0 0 100 100">${ramo(esq, -1)}${ramo(dir, 1)}</svg>${ic}</span>`;
+/* Coruja de Atena, marca do conteúdo. Cada questão certa abre um olho, e o acerto depois de 14 dias enche o ramo de oliveira. */
+function coruja(olhos, ramo, ic) {
+  const olho = (x, aberto) => aberto ? `<circle class="iris" cx="${x}" cy="33" r="8.6"/><circle class="pupila" cx="${x}" cy="33" r="4"/>` : `<path d="M${x - 7} 33Q${x} 39 ${x + 7} 33"/>`;
+  const folha = (x, y, g) => `<path class="folha${ramo ? ' f' : ''}" transform="translate(${x} ${y}) rotate(${g})" d="M0 0C-4.5-3-4.5-9 0-14C4.5-9 4.5-3 0 0Z"/>`;
+  return `<span class="coruja" aria-hidden="true"><svg viewBox="0 0 100 100"><path class="corpo" d="M50 17C43 17 36 15 29 8C27 17 26 25 27 33C22 44 21 62 28 74C33 83 41 88 50 88S67 83 72 74C79 62 78 44 73 33C74 25 73 17 71 8C64 15 57 17 50 17Z"/>
+  <path class="asa${olhos ? ' f' : ''}" d="M27 42C18 54 18 72 28 84C34 76 36 58 27 42Z"/><path class="asa${olhos > 1 ? ' f' : ''}" d="M73 42C82 54 82 72 72 84C66 76 64 58 73 42Z"/>
+  <circle class="disco-o" cx="38.5" cy="33" r="11.5"/><circle class="disco-o" cx="61.5" cy="33" r="11.5"/>${olho(38.5, olhos > 0)}${olho(61.5, olhos > 1)}<path class="bico" d="M50 36L46 43L50 50L54 43Z"/>
+  <path class="galho" d="M6 93Q50 86 94 93M43 87v4M47 87v4M53 87v4M57 87v4"/>${folha(20, 91, -62)}${folha(13, 92, -118)}${folha(30, 90, -118)}${folha(80, 91, 62)}${folha(87, 92, 118)}${folha(70, 90, 118)}</svg>${ic}</span>`;
 }
 /* Cenário do Oráculo: interior de um templo, nas cores da cerâmica grega. */
 const CENARIO = (() => {
@@ -251,8 +261,9 @@ function portal(qs, onde = '') {
 /* Próximo passo em uma unidade: rótulo, endereço e detalhe. */
 function passo(u) {
   const e = un(u.id), l = u.exercicios.filter(q => !q.oraculo), n = l.filter(feito).length;
+  const ok = pronta(u);
   return !e.conceito ? [e.sec || e.abertura !== null ? 'Continuar a leitura' : 'Começar', `#/unidade/${u.id}/${e.sec}`, `Etapa ${e.sec + 1} de ${u.secoes.length}`]
-    : n < l.length ? [n ? 'Continuar os exercícios' : 'Fazer os exercícios', `#/exercicio/${l.find(q => !feito(q)).id}`, `${n} de ${l.length} feitos`] : ['Rever a unidade', `#/unidade/${u.id}/0`, 'Concluída'];
+    : n < l.length ? [ok ? 'Treinar mais' : n ? 'Continuar os exercícios' : 'Fazer os exercícios', `#/exercicio/${l.find(q => !feito(q)).id}`, ok ? 'Concluída' : falta(u)] : ['Rever a unidade', `#/unidade/${u.id}/0`, 'Concluída'];
 }
 function seguinte() {
   const us = CONTEUDO.unidades, u = us.find(u => un(u.id).conceito && !pronta(u)) || us.find(u => !pronta(u)) || us.at(-1), [r, a, d] = passo(u);
@@ -262,7 +273,7 @@ function abrirModulo(n) {
   const m = CONTEUDO.modulos[n - 1], d = document.getElementById('modulo'), us = doModulo(n), feitas = us.filter(pronta).length, aqui = seguinte().u;
   const alvo = us.includes(aqui) ? aqui : us.find(u => !pronta(u)) || us[0];
   const parada = u => { const l = u.exercicios.filter(q => !q.oraculo), f = l.filter(feito).length, e = un(u.id), st = situacao(u), c = { 'Concluída': 'pronta', 'Lida': 'lida', 'Em leitura': 'lendo', 'A estudar': '' }[st];
-    const det = c === 'pronta' ? `Leitura e ${l.length} exercícios feitos` : c === 'lida' ? `Leitura feita · ${f} de ${l.length} exercícios` : c === 'lendo' ? `Etapa ${e.sec + 1} de ${u.secoes.length}` : `${u.secoes.length} etapas · ${l.length} exercícios`;
+    const det = c === 'pronta' ? `Concluída · ${f} de ${l.length} exercícios feitos` : c === 'lida' ? `Leitura feita · ${falta(u).toLowerCase()}` : c === 'lendo' ? `Etapa ${e.sec + 1} de ${u.secoes.length}` : `${u.secoes.length} etapas · ${l.length} exercícios`;
     return `<li class="${c}${u === alvo && c !== 'pronta' ? ' agora' : ''}"><a href="${passo(u)[1]}"><span class="ponto">${c === 'pronta' ? ICO.certo : u.id}</span><span class="t"><b>${u.titulo}</b><span>${det}</span></span><span class="st">${c === 'pronta' ? 'Concluída' : c === 'lida' ? 'Praticar' : c === 'lendo' ? 'Continuar' : 'Ler'}${ICO.seta}</span></a></li>`; };
   d.innerHTML = `<div class="mod-topo">${recorte(n, 2.1, 3.1, us.length ? '' : 'breve')}<button type="button" class="fechar" data-a="fechar" aria-label="Fechar">${ICO.x}</button></div>
   <div class="dentro"><div class="mod-nome"><span class="disco ${!us.length ? 'breve' : feitas === us.length ? 'pronto' : us.includes(aqui) ? 'atual' : ''}">${n}</span><div><h2 id="modulo-t">${m.t}</h2><p>${us.length ? `<strong>${feitas} de ${us.length}</strong> unidades concluídas` : 'Em preparação'}</p></div></div>
@@ -313,7 +324,7 @@ laboratorio(id) {
   const nome = { escolha: 'Escolha comentada', calculo: 'Cálculo', ordem: 'Ordenar', escrita: 'Resposta escrita' };
   const l = comuns(u), prox = l.find(q => !feito(q)), n = l.filter(feito).length;
   return `<p class="sobre"><a href="#/laboratorio">Laboratório</a> · Unidade ${u.id}</p><h1>${u.titulo}</h1>${un(id).conceito ? '' : `<p class="intro">Você ainda não concluiu a leitura desta unidade. Pode praticar mesmo assim, ou <a href="#/unidade/${id}/${un(id).sec}">ler primeiro</a>.</p>`}
-  <div class="lab-topo"><p><strong>${n} de ${l.length}</strong> exercícios feitos</p>${prox ? `<a class="bt" href="#/exercicio/${prox.id}">${n ? 'Continuar' : 'Começar'}: exercício ${l.indexOf(prox) + 1}${ICO.seta}</a>` : `<a class="bt" href="#/oraculo">Ir ao Oráculo${ICO.seta}</a>`}</div>
+  <div class="lab-topo"><p><strong>${n} de ${l.length}</strong> exercícios feitos<span class="meta">${pronta(u) ? 'Unidade concluída. Os outros exercícios são treino.' : un(id).conceito ? `${falta(u)} para concluir a unidade` : 'Leia a unidade e acerte dois de primeira para concluí-la'}</span></p>${prox ? `<a class="bt" href="#/exercicio/${prox.id}">${n ? 'Continuar' : 'Começar'}: exercício ${l.indexOf(prox) + 1}${ICO.seta}</a>` : `<a class="bt" href="#/oraculo">Ir ao Oráculo${ICO.seta}</a>`}</div>
   <ol class="fichas">${l.map((q, i) => { const [c, tx] = marca(q);
     return `<li><a class="${c}" href="#/exercicio/${q.id}"><span class="num-ex">${i + 1}</span><span class="corpo"><span class="tp">${ICO[q.tipo]}${nome[q.tipo]}</span><span class="en">${q.tipo === 'calculo' ? q.titulo || 'Problema com números sorteados' : q.enunciado}</span></span><span class="st">${tx}</span></a></li>`; }).join('')}</ol>${portal(QS.filter(q => q.unidade === id), 'desta unidade')}`;
 },
@@ -334,19 +345,19 @@ oraculo() {
 },
 arete() {
   const agora = Date.now(), comps = Object.entries(CONTEUDO.competencias).map(([k, nome]) => {
-    const qs = QS.filter(q => q.comp === k && q.tipo !== 'escrita'), certas = qs.filter(q => tent(q.id).some(t => t.ok1)), feitas = qs.filter(feito);
-    const longe = certas.some(q => { const c = un(q.unidade).conceito; return c && tent(q.id).some(t => t.ok1 && t.t - c >= 14 * DIA); });
+    const qs = QS.filter(q => q.comp === k && q.tipo !== 'escrita'), certas = qs.filter(q => tent(q.id).some(conta)), feitas = qs.filter(feito);
+    const longe = certas.some(q => { const c = un(q.unidade).conceito; return c && tent(q.id).some(t => t.t - c >= 14 * DIA && conta(t)); });
     const datas = qs.map(q => un(q.unidade).conceito).filter(Boolean).map(c => c + 14 * DIA), dia = datas.length ? Math.min(...datas) : 0;
     const st = !qs.length ? 'Sem questões ainda' : certas.length >= 2 && longe ? 'Consolidada' : certas.length ? 'Em formação' : feitas.length ? 'Precisa de reforço' : 'Sem evidência';
     return { k, nome, st, total: qs.length, n: certas.length, longe, dia }; });
   const cartao = c => { const duas = Math.min(c.n, 2), sinal = ok => `<span class="caixa">${ok ? ICO.certo : ''}</span>`;
-    return `<section class="comp ${c.st === 'Consolidada' ? 'ouro' : c.n ? 'forma' : ''}">${louros([0, 3, 7][duas], c.longe ? 7 : 0, ICO['c_' + c.k])}<h2>${c.nome}</h2><p class="sit">${c.st}</p>
+    return `<section class="comp ${c.st === 'Consolidada' ? 'ouro' : c.n ? 'forma' : ''}">${coruja(duas, c.longe, ICO['c_' + c.k])}<h2>${c.nome}</h2><p class="sit">${c.st}</p>
     <ul><li class="${duas === 2 ? 'ok' : ''}">${sinal(duas === 2)}<span>${duas} de 2 questões certas de primeira</span></li><li class="${c.longe ? 'ok' : ''}">${sinal(c.longe)}<span>Um acerto 14 dias após o estudo${!c.longe && c.dia ? (c.dia > agora ? `, a partir de ${new Date(c.dia).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '')}` : ', já pode tentar') : ''}</span></li></ul><p class="tot">${c.n} de ${c.total} questões do acervo</p></section>`; };
   const erros = QS.filter(q => { const t = ultima(q.id); return t && !t.ok1; }).sort((a, b) => ultima(b.id).conf - ultima(a.id).conf);
-  const n = E.tentativas.length, altas = E.tentativas.filter(t => t.conf === 3), ca = altas.filter(t => t.ok1).length, ouro = comps.filter(c => c.st === 'Consolidada').length;
+  const n = E.tentativas.length, altas = E.tentativas.filter(t => t.conf === 3 && (!t.ok1 || conta(t))), ca = altas.filter(t => t.ok1).length, ouro = comps.filter(c => c.st === 'Consolidada').length;
   const esc_ = Object.entries(E.escritos).flatMap(([id, l]) => l.map(x => [id, x])).sort((a, b) => b[1].t - a[1].t);
-  return `<h1>Progresso</h1><p class="intro">Cada coroa se completa quando você acerta de primeira duas questões diferentes, uma delas pelo menos 14 dias depois do estudo.</p>
-  <p class="sit-geral"><strong>${ouro} de ${comps.length}</strong> competências consolidadas</p>
+  return `<h1>Progresso</h1><p class="intro">Cada área do conhecimento tem uma coruja, a ave de Atena. Ela abre os olhos com duas questões certas de primeira e ganha o ramo de oliveira com um acerto 14 dias depois do estudo.</p>
+  <p class="sit-geral"><strong>${ouro} de ${comps.length}</strong> corujas completas</p>
   <div class="comps">${comps.map(cartao).join('')}<section class="comp confia"><h2>Confiança</h2>${altas.length ? `<p class="grande">${ca}<span> de ${altas.length}</span></p><p>respostas certas de primeira quando sua confiança era alta.</p>` : `<p>${n ? 'Você ainda não respondeu com confiança alta.' : 'Aparece aqui depois das primeiras respostas.'}</p>`}<p class="tot">Mostra se você sabe o que sabe.</p></section></div>
   <h2 class="sep">Para rever</h2>${erros.length ? `<ul class="notas">${erros.slice(0, 6).map(q => { const u = UID[q.unidade]; return `<li><a href="#/unidade/${u.id}/${u.secoes.findIndex(s => s.id === q.secao)}"><span class="fala">${q.principio}</span><span class="onde">${u.id} ${u.titulo}</span><span class="reler">Reler${ICO.seta}</span></a></li>`; }).join('')}</ul>${erros.length > 6 ? `<p class="calib">E mais ${erros.length - 6}. Eles voltam nas revisões e no Oráculo.</p>` : ''}` : '<p class="calib">Nenhum ponto pendente.</p>'}
   <h2 class="sep">Minhas respostas escritas</h2>${esc_.length ? `<div class="escritos">${esc_.map(([id, x]) => `<details><summary><span class="data">${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${QID[id].enunciado}</span></summary><p class="pre">${esc(x.texto)}</p><p class="calib">Critérios marcados: ${x.crit.length} de ${QID[id].criterios.length}</p></details>`).join('')}</div>` : '<p class="calib">Nenhuma ainda. Elas aparecem aqui quando você faz um exercício de resposta escrita.</p>'}
