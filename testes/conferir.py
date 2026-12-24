@@ -61,4 +61,18 @@ with sync_playwright() as pw:
     futuro['parteNova'] = {'x': [1, 2]}; p.evaluate("s => { localStorage['sophia.progresso.v1'] = s; salvar(); }", json.dumps({**futuro, 'inicio': s['inicio']}))
     assert p.evaluate(SALVO)['extra']['resto']['parteNova'] == {'x': [1, 2]}, 'uma aba antiga desfez o que a nova gravou'
     ir(p, 'arete', 700); p.click('[data-a=antes]'); assert len(p.evaluate(SALVO)['tentativas']) == len(depois['tentativas']), 'não voltou para antes da atualização'
-    print('dados de outra versão preservados'); assert not erros, erros; nav.close(); print('TUDO CERTO')
+    print('dados de outra versão preservados')
+
+    # Unidade concluída: leitura e dois acertos de primeira. Errar não conta, e quem já fez todos continua com ela concluída.
+    p.evaluate("() => { substituir(novo()); un('1.2').conceito = Date.now(); salvar(); }")
+    pronta = lambda: p.evaluate("pronta(UID['1.2'])"); tres = p.evaluate("UID['1.2'].exercicios.filter(q => q.tipo === 'escolha' && !q.oraculo).slice(0, 2).map(q => q.id)")
+    responder(p, tres[0]); assert not pronta(), 'um acerto não conclui'
+    responder(p, tres[1]); assert pronta() and p.locator('.conclui').count() == 1, 'dois acertos deveriam concluir'
+    p.evaluate("() => { E.tentativas = UID['1.2'].exercicios.filter(q => q.tipo !== 'escrita').map((q, i) => ({ q: q.id, t: i + 1, ok1: false, ok2: false, conf: 1, origem: 'unidade' })); }"); assert not pronta(), 'só erros não concluem'
+    p.evaluate("() => { for (const q of UID['1.2'].exercicios) if (q.tipo === 'escrita') E.escritos[q.id] = [{ t: 1, texto: 'x', crit: [] }]; }"); assert pronta(), 'quem já fez todos perdeu a conclusão'
+    # Acertar logo depois de errar é treino: só conta a partir do dia seguinte. Respostas anteriores à regra não mudam.
+    n = lambda ts: p.evaluate("ts => { E.tentativas = ts.map(([dias, ok]) => ({ q: '1.2-01', t: REGRA_DIA + dias * DIA, ok1: ok, ok2: ok, conf: 3, origem: 'unidade' })); return certasDe(UID['1.2']); }", ts)
+    assert [n([[1, False], [1.01, True]]), n([[1, False], [2.01, True]]), n([[1, True], [1.01, False]]), n([[-9, False], [-8.99, True]])] == [0, 1, 1, 1], 'regra do dia seguinte'
+    p.evaluate("() => { substituir(novo()); E.tentativas.push({ q: '1.2-01', t: Date.now() - 1, ok1: false, ok2: false, conf: 1, origem: 'unidade' }); salvar(); }")
+    responder(p, '1.2-01'); esperado = p.evaluate("Date.now() >= REGRA_DIA"); assert ('fica como treino' in p.inner_text('#resultado')) == esperado, 'faltou avisar que é treino'
+    print('regra de conclusão conferida'); assert not erros, erros; nav.close(); print('TUDO CERTO')
