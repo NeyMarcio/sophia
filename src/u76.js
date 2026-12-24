@@ -44,7 +44,7 @@ secoes: [
 { id: 'conjunto', t: 'Vários preços', h: `
 <p>Um preço único deixa duas perdas: quem pagaria mais paga pouco, e quem pagaria um pouco menos vai embora.</p>
 <h3>Preços diferentes para públicos diferentes</h3>
-<p>Meia-entrada na terça, tarifa menor com antecedência, versão básica e versão completa. A <strong>diferenciação de preços</strong> funciona com três condições:</p>
+<p>Ingresso mais barato na terça, tarifa menor com antecedência, versão básica e versão completa. A <strong>diferenciação de preços</strong> funciona com três condições:</p>
 <ul>
 <li>os grupos reagem de modos diferentes ao preço;</li>
 <li>há uma <strong>cerca</strong> entre eles: quem paga cheio não consegue usar o desconto com facilidade;</li>
@@ -139,7 +139,7 @@ exercicios: [
   resolucao: v => `Margem de hoje: ${reais(v.p)} − ${reais(v.c)} = ${reais(v.m + v.d)} por unidade, ou ${reais((v.m + v.d) * v.q)} por mês. No preço novo, sobram ${reais(v.m)}. ${reais((v.m + v.d) * v.q)} ÷ ${reais(v.m)} = ${(v.m + v.d) * v.k} unidades. São <strong>${v.d * v.k}</strong> a mais, ou ${Math.round(v.d / v.m * 100)}%, para um desconto de ${Math.round(v.d / v.p * 100)}%.`,
   principio: 'O desconto se mede contra a margem, e não contra o preço.' },
 { id: '7.6-04', tipo: 'escolha', comp: 'mercado', secao: 'conjunto',
-  enunciado: 'Um teatro lota aos sábados e fica meio vazio às quartas. A diretora quer atrair estudantes e aposentados sem perder a receita de sábado. Qual proposta tem a melhor "cerca"?',
+  enunciado: 'Um teatro lota aos sábados e fica meio vazio às quartas. A diretora quer atrair quem tem tempo livre durante a semana e acha o ingresso caro, sem perder a receita de sábado. Qual proposta tem a melhor "cerca"?',
   dica: 'Em qual delas quem paga cheio hoje continuaria pagando cheio?',
   ops: [
     { t: 'Ingresso pela metade às quartas, para qualquer pessoa.', forte: 1, d: 'O dia separa os públicos. Quem trabalha e quer o sábado continua a pagar o preço dele.', c: 'Alguns de sábado vão migrar, e isso abre lugar para outros. A regra é simples, igual para todos e fácil de explicar na bilheteria.' },

@@ -65,7 +65,7 @@ secoes: [
 <h3>O raciocínio</h3>
 <ol>
 <li><strong>Por que a A perde, se devolve R$ 120 mil?</strong> Porque o dinheiro custa 15% ao ano. Os R$ 20 mil a mais não pagam a espera.</li>
-<li><strong>O payback errou?</strong> Não. Ele respondeu a outra pergunta. A A recupera em 1,8 ano, e a B, em 2,3.</li>
+<li><strong>O payback errou?</strong> Não. Ele respondeu a outra pergunta. A máquina A recupera em 1,8 ano, e a B, em 2,3.</li>
 <li><strong>E se a taxa fosse 10%?</strong> As duas teriam VPL positivo, e a B continuaria melhor.</li>
 <li><strong>De onde vem o ganho da B?</strong> Quase todo do terceiro ano. Se a máquina durar só dois anos, a perda é de R$ 44,8 mil.</li>
 <li><strong>O que investigar antes de comprar?</strong> Justamente o terceiro ano: quanto dura a máquina, se há garantia e se a clientela ficará.</li></ol>

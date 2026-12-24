@@ -5,7 +5,7 @@ abertura: {
   enunciado: 'Duas livrarias estão à venda pelo mesmo preço: R$ 150 mil. A Farol lucrou R$ 60 mil no ano. A Âncora lucrou R$ 45 mil. Você assume a empresa inteira, com tudo o que ela tem e deve. Qual escolheria?',
   ops: [
     { t: 'A Farol, que tem o maior lucro.', r: 'O lucro é maior, mas vem com R$ 420 mil em dívidas, das quais R$ 260 mil vencem em um ano. Descontado o que deve, a Farol vale R$ 80 mil nos registros. Um mês ruim pode deixá-la sem como pagar.' },
-    { t: 'A Âncora, mesmo com um lucro menor.', r: 'Os números confirmam: ela tem R$ 240 mil em patrimônio e quase nenhuma dívida. Mas, só com o lucro em mãos, seria um palpite. A boa razão aparece no balanço.' },
+    { t: 'A Âncora, mesmo com um lucro menor.', r: 'Os números confirmam: ela tem R$ 240 mil em patrimônio e poucas dívidas. Mas, só com o lucro em mãos, seria um palpite. A boa razão aparece no balanço.' },
     { t: 'Nenhuma, antes de saber o que cada uma tem e deve.', r: 'É o caminho mais seguro. O lucro conta como foi o ano. Falta saber em que situação cada empresa está hoje, e isso está em outro relatório: o balanço.' }
   ]
 },

@@ -58,7 +58,7 @@ secoes: [
 <li><strong>As operações são diferentes?</strong> Não. Mesmo ativo, mesmo lucro operacional.</li>
 <li><strong>Por que A rende mais no ano bom?</strong> O ativo rendeu 14%, e a dívida custou 10%. A diferença ficou com poucos sócios.</li>
 <li><strong>O que muda no ano ruim?</strong> O ativo rendeu 7%, menos do que os 10% da dívida. O que ajudava passou a atrapalhar.</li>
-<li><strong>Qual é a cobertura de juros?</strong> No ano bom, 1,75 na A e 7 na B. A A só aguenta uma queda de 43% no lucro operacional.</li>
+<li><strong>Qual é a cobertura de juros?</strong> No ano bom, 1,75 na A e 7 na B. A rede A só aguenta uma queda de 43% no lucro operacional.</li>
 <li><strong>Então a A está errada?</strong> Não necessariamente. Se as vendas forem muito estáveis, a escolha pode fazer sentido. Mas o ROE de 30% não prova que ela é mais bem administrada.</li></ol>
 <!--RETORNO-ABERTURA-->` },
 { id: 'limites', t: 'Limites e erros comuns', h: `

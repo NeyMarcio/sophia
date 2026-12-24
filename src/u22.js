@@ -162,7 +162,7 @@ exercicios: [
   enunciado: 'Com inflação de 6%, uma empresa pode anunciar duas coisas: reajuste de 4% para todos, ou reajuste zero com um bônus único de 4% do salário anual. O custo é igual neste ano. O que os funcionários deveriam observar?',
   dica: 'Olhe para o salário do ano seguinte nas duas opções.',
   ops: [
-    { t: 'O bônus é melhor, pois o dinheiro chega todo de uma vez.', d: 'Receber antes tem valor. Mas o bônus acaba, e o reajuste permanece.', c: 'No ano seguinte, quem escolheu o bônus parte de um salário 4% menor.' },
+    { t: 'O bônus é melhor, pois o dinheiro chega todo de uma vez.', d: 'Receber antes tem valor. Mas o bônus acaba, e o reajuste permanece.', c: 'No ano seguinte, quem recebeu só o bônus parte de um salário cerca de 4% menor.' },
     { t: 'As opções são iguais, pois custam o mesmo para a empresa.', d: 'Neste ano, sim. A diferença aparece depois.', c: 'Olhar só para o primeiro ano esconde o efeito sobre todos os reajustes futuros.' },
     { t: 'As duas são boas, pois em ambas todos passam a ganhar mais.', d: 'Em reais, sim. Mas 4% com inflação de 6% é perda de poder de compra.', c: 'A comemoração duraria até a primeira ida ao mercado.' },
     { t: 'As duas perdem da inflação, e só o reajuste continua no ano seguinte.', forte: 1, d: 'Nominalmente há ganho, realmente há perda de quase 2%. E o reajuste vira base para os próximos.', c: 'A empresa também deveria dizer isso com clareza. Apresentar uma perda real como presente custa confiança.' }],

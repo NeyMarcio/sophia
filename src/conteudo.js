@@ -70,7 +70,7 @@ secoes: [
 <div class="conta"><p><strong>Valor criado</strong> = disposição a pagar − custo = 20 − 9 = <strong>R$ 11</strong></p>
 <p><strong>Ganho do cliente</strong> = disposição a pagar − preço = 20 − 14 = <strong>R$ 6</strong></p>
 <p><strong>Ganho da organização</strong> = preço − custo = 14 − 9 = <strong>R$ 5</strong></p></div>
-<p>Repare que o preço não aparece na primeira conta. Ele <strong>divide</strong> o valor, mas não o cria. Há somente dois caminhos para criar mais valor: aumentar o quanto aquilo vale para o cliente ou reduzir o custo. Melhor ainda se um deles crescer mais do que o outro atrapalha.</p>
+<p>Repare que o preço não aparece na primeira conta. Ele <strong>divide</strong> o valor, mas não o cria. Há somente dois caminhos para criar mais valor: aumentar o quanto aquilo vale para o cliente ou reduzir o custo. Às vezes um puxa o outro: melhorar o produto pode custar mais. Vale a pena quando o cliente valoriza a melhora mais do que ela custa.</p>
 <h3>E quando ninguém paga?</h3>
 <p>Uma biblioteca pública não cobra do leitor. Mesmo assim, cria valor se o benefício para as pessoas for maior do que os recursos usados. Muda a forma de medir: em vez do preço, observam-se resultados ligados ao propósito, como pessoas atendidas e aprendizado.</p>` },
 { id: 'cadeia', t: 'A cadeia de valor', h: `
@@ -204,7 +204,7 @@ exercicios: [
     { t: 'Não, porque sem preço não é possível haver valor.', d: 'O preço divide o valor, mas não é condição para que ele exista.', c: 'Por essa lógica, uma vacina gratuita não valeria nada para quem a recebe.' },
     { t: 'Sim, se o benefício às pessoas superar os recursos usados.', forte: 1, d: 'A ideia é a mesma de uma empresa. Muda a forma de medir, que passa por vidas atendidas, segurança e disponibilidade.', c: 'Isso permite perguntar se o banco usa bem seus recursos, mesmo sem olhar para o lucro.' },
     { t: 'Sim, porque toda organização sem lucro cria valor.', d: 'A conclusão sobre o banco de sangue pode estar certa, mas o motivo não. Boa intenção não garante bom resultado.', c: 'Aceitar isso impediria de avaliar desperdícios em organizações sociais e públicas.' },
-    { t: 'Só se ele terminar cada ano com mais dinheiro do que começou.', d: 'Equilibrar as contas é importante para continuar existindo, mas é outra questão.', c: 'Um banco de sangue poderia sobrar dinheiro justamente por atender menos pessoas.' }],
+    { t: 'Só se ele terminar cada ano com mais dinheiro do que começou.', d: 'Equilibrar as contas é importante para continuar existindo, mas é outra questão.', c: 'Poderia sobrar dinheiro justamente porque o banco atendeu menos pessoas.' }],
   comp_txt: 'A resposta mais forte mantém um critério que permite dizer sim ou não. As demais usam o preço, a intenção ou o saldo como atalho.',
   principio: 'Valor depende do benefício e dos recursos usados, não de haver cobrança.' },
 { id: '1.1-09', tipo: 'escolha', comp: 'estrategia', secao: 'limites',

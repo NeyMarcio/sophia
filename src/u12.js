@@ -106,7 +106,7 @@ exercicios: [
   comp_txt: 'A resposta mais forte explica como as partes trabalham juntas. As demais olham uma parte de cada vez.',
   principio: 'Para entender um modelo de negócio, pergunte qual é o papel de cada produto, não só quanto ele rende.' },
 { id: '1.2-02', tipo: 'escolha', comp: 'mercado', secao: 'modelo',
-  enunciado: 'Uma plataforma de vagas é gratuita para estudantes. As empresas pagam para divulgar estágios. Ultimamente, as empresas publicam vagas falsas para formar cadastro. O diretor diz: "Quem paga é nosso cliente, não vamos incomodar". O que ele não percebeu?',
+  enunciado: 'Uma plataforma de vagas é gratuita para estudantes. As empresas pagam para divulgar estágios. Ultimamente, algumas empresas publicam vagas falsas para formar cadastro. O diretor diz: "Quem paga é nosso cliente, não vamos incomodar". O que ele não percebeu?',
   dica: 'Por que as empresas pagam? O que elas compram, afinal?',
   ops: [
     { t: 'Que os estudantes também deveriam pagar para ter mais voz.', d: 'Pagamento não é a única razão para alguém importar em um modelo.', c: 'Cobrar tenderia a reduzir o número de estudantes e, com isso, o que atrai as empresas.' },
@@ -214,7 +214,7 @@ exercicios: [
   dica: 'Calcule o ganho de cada um dos três: cliente, restaurante e aplicativo.',
   ops: [
     { t: 'O modelo destrói valor, pois um dos participantes sai perdendo.', d: 'Alguém perde, mas o total é positivo: 30 − 18 − 3 = R$ 9.', c: 'Encerrar o serviço jogaria fora um valor que poderia ser dividido de outro jeito.' },
-    { t: 'O modelo cria valor, mas o restaurante não tem motivo para continuar.', forte: 1, d: 'Cliente: R$ 6. Aplicativo: 8 − 3 = R$ 5. Restaurante: 24 − 8 − 18 = − R$ 2. A soma é R$ 9.', c: 'Se nada mudar, os restaurantes saem e o aplicativo fica sem oferta. Uma taxa abaixo de R$ 6 já deixaria os três ganhando.' },
+    { t: 'O modelo cria valor, mas o restaurante não tem motivo para continuar.', forte: 1, d: 'Cliente: R$ 6. Aplicativo: 8 − 3 = R$ 5. Restaurante: 24 − 8 − 18 = − R$ 2. A soma é R$ 9.', c: 'Se nada mudar, os restaurantes saem e o aplicativo fica sem oferta. Uma taxa entre R$ 3 e R$ 6 deixaria os três ganhando.' },
     { t: 'O modelo está equilibrado, pois o cliente e o aplicativo ganham em cada pedido.', d: 'Os dois ganham em parte porque o restaurante perde. Ele ficou fora da sua conta.', c: 'Um modelo depende de todos que o fazem funcionar, não só de quem paga e de quem recebe.' },
     { t: 'O preço ao cliente deve subir para R$ 30 e cobrir a perda.', d: 'Cobriria a perda do restaurante, mas deixaria o cliente sem ganho nenhum.', c: 'O cliente trocaria a marmita por qualquer opção um pouco melhor. O prejuízo apenas mudaria de lado.' }],
   comp_txt: 'É preciso juntar as duas unidades: calcular o valor criado e verificar se cada parte interessada ganha o bastante para ficar.',

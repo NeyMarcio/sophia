@@ -83,7 +83,7 @@ secoes: [
 <ol>
 <li><strong>Caio fez algo errado?</strong> Não. Seguiu a regra. A comissão paga o mesmo por um real fácil e por um real difícil.</li>
 <li><strong>Quanto ele trocou?</strong> Deixou de vender R$ 100 mil da linha própria, que rendiam R$ 40 mil, e vendeu R$ 260 mil a mais da outra, que renderam R$ 39 mil.</li>
-<li><strong>Como mudar a regra?</strong> Pagar cerca de 16% da margem. No ano passado, daria os mesmos R$ 39 mil. Neste ano, também. O crescimento que não rendeu não seria premiado.</li>
+<li><strong>Como mudar a regra?</strong> Pagar cerca de 16% da margem. Nos dois anos, daria R$ 39 mil. O crescimento que não rendeu não seria premiado.</li>
 <li><strong>Por que ele vende menos da linha própria?</strong> Pode ser a comissão, ou um concorrente novo. Vale ir a cinco visitas com ele antes de concluir.</li>
 <li><strong>E o prêmio?</strong> Quem o recebe ensina os outros. Neste ano, ensinaria a trocar margem por volume.</li></ol>
 <!--RETORNO-ABERTURA-->` },

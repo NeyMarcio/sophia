@@ -5,7 +5,7 @@ abertura: {
   enunciado: 'Um cinema cobra R$ 30 e recebe 40 pessoas nas noites de terça. A sala tem 200 lugares. Cada pessoa custa R$ 2 em limpeza. A sessão gasta R$ 800, dos quais R$ 500 são aluguel, pago mesmo com a sala fechada. O que você faria?',
   ops: [
     { t: 'Baixar o ingresso para R$ 20 para todos.', r: 'Se vierem 70 pessoas, o resultado sobe de R$ 320 para R$ 460. Mas, com menos de 63, seria melhor não ter mexido no preço. Tudo depende de quanto o público reage, e é isso que a elasticidade mede.' },
-    { t: 'Criar meia-entrada de R$ 15 para estudantes às terças.', r: 'Se 50 estudantes comprarem, incluindo 5 que antes pagavam R$ 30, o resultado chega a R$ 830. A força da ideia é cobrar menos só de quem é mais sensível ao preço. O risco é muitos clientes atuais também terem direito ao desconto.' },
+    { t: 'Vender a R$ 15, às terças, para quem trabalha nas lojas vizinhas.', r: 'Se 50 vendedores comprarem, incluindo 5 que antes pagavam R$ 30, o resultado chega a R$ 830. A força da ideia é cobrar menos só de quem é mais sensível ao preço. O risco é muitos clientes atuais também terem direito ao desconto.' },
     { t: 'Fechar às terças, pois a sala está quase vazia.', r: 'Fechar evita R$ 300 de equipe e energia, mas os R$ 500 de aluguel continuam. O resultado iria de + R$ 320 para − R$ 500. Sala vazia não significa sessão inútil.' }
   ]
 },
@@ -49,14 +49,14 @@ secoes: [
 <tr><td>Hoje</td><td>40</td><td>1.200</td><td>80</td><td>800</td><td>320</td></tr>
 <tr><td>R$ 20 para todos</td><td>70</td><td>1.400</td><td>140</td><td>800</td><td>460</td></tr>
 <tr><td>R$ 20, com pouca reação</td><td>50</td><td>1.000</td><td>100</td><td>800</td><td>100</td></tr>
-<tr><td>Estudantes a R$ 15</td><td>85</td><td>1.800</td><td>170</td><td>800</td><td>830</td></tr>
+<tr><td>Lojas vizinhas a R$ 15</td><td>85</td><td>1.800</td><td>170</td><td>800</td><td>830</td></tr>
 <tr><td>Fechar</td><td>0</td><td>0</td><td>0</td><td>500</td><td>−500</td></tr></tbody></table>
-<p>Na opção dos estudantes, 35 pessoas pagam R$ 30 e 50 pagam R$ 15.</p>
+<p>Na opção das lojas vizinhas, 35 pessoas pagam R$ 30 e 50 pagam R$ 15.</p>
 <h3>O raciocínio</h3>
 <ol>
 <li><strong>Quanto custa mais uma pessoa?</strong> R$ 2. O lugar já está ali. Por isso, quase qualquer ingresso extra ajuda, desde que não substitua um mais caro.</li>
 <li><strong>Por que o preço único é arriscado?</strong> Ele dá desconto também a quem já pagava R$ 30. O cinema precisa de 63 pessoas só para superar o resultado de hoje.</li>
-<li><strong>Por que a meia-entrada rende mais?</strong> Ela separa dois públicos com sensibilidades diferentes.</li>
+<li><strong>Por que o preço para um grupo rende mais?</strong> Ela separa dois públicos com sensibilidades diferentes.</li>
 <li><strong>E fechar?</strong> O aluguel existe nos dois casos, então não pode ser motivo para fechar. Só R$ 300 seriam evitados, e a sessão rende R$ 1.120 depois da limpeza.</li></ol>
 <!--RETORNO-ABERTURA-->` },
 { id: 'limites', t: 'Limites e erros comuns', h: `

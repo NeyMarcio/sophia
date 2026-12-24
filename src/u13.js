@@ -203,7 +203,7 @@ exercicios: [
   enunciado: 'Uma loja perguntou a 300 clientes se pagariam R$ 5 a mais por uma embalagem reciclável. 85% disseram que sim. O custo extra é de R$ 3. O gerente concluiu que cada venda criará R$ 2 a mais de valor. Qual é o melhor próximo passo?',
   dica: 'A disposição a pagar foi observada ou declarada?',
   ops: [
-    { t: 'Adotar a embalagem em tudo, pois 85% é uma maioria clara.', d: 'A maioria é grande, mas mede o que as pessoas dizem. Dizer sim na pesquisa não custou nada.', c: 'A loja aumentaria preço e custo de tudo com base em uma resposta que não custou nada a quem a deu.' },
+    { t: 'Adotar a embalagem em tudo, pois 85% é uma maioria clara.', d: 'A maioria é grande, mas mede o que as pessoas dizem. Dizer sim na pesquisa não custou nada.', c: 'A loja aumentaria o preço e o custo de tudo antes de ver alguém pagar a mais.' },
     { t: 'Desistir, pois as pessoas sempre mentem em pesquisas.', d: 'Você desconfiou com razão, mas exagerou. A pesquisa indica interesse, só não mede a disposição real.', c: 'A loja poderia abandonar uma melhoria que parte dos clientes valoriza de verdade.' },
     { t: 'Oferecer as duas embalagens, com os dois preços, e contar as vendas.', forte: 1, d: 'Com dinheiro em jogo, a escolha revela a disposição a pagar. E mostra quem valoriza a mudança.', c: 'Se poucos escolherem, a loja evita um erro caro. Se muitos escolherem, os R$ 2 deixam de ser suposição.' },
     { t: 'Repetir a pesquisa com três mil clientes, para aumentar bastante a precisão.', d: 'Mais respostas tornariam o número mais preciso, sem mudar o que ele mede.', c: 'Três mil opiniões gratuitas continuam sendo opiniões gratuitas.' }],
