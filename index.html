@@ -13615,8 +13615,11 @@ const Arquivo = {
   guardar(sufixo, s) { try { localStorage.setItem(CHAVE + sufixo, s); } catch (e) { /* sem espaço: segue sem a cópia */ } }
 };
 /* inicio: quando este progresso começou ou foi restaurado. copia: quando a última cópia foi salva.
-   extra: o que veio de uma versão mais nova da SOPHIA e esta não reconhece, guardado sem mexer. */
-const novo = () => ({ v: 1, inicio: 0, copia: null, tema: 'claro', unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, oraculo: { modo: 'misto', recentes: [] }, extra: { unidades: {}, tentativas: [], escritos: {} } });
+   extra: o que veio de uma versão mais nova da SOPHIA e esta não reconhece, guardado sem mexer. Em resto ficam as partes inteiras.
+   formato: aumenta quando uma versão muda o que é salvo. Na primeira abertura, o progresso de antes ganha uma cópia. */
+const FORMATO = 2;
+const novo = () => ({ v: 1, formato: FORMATO, inicio: 0, copia: null, tema: 'claro', unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, oraculo: { modo: 'misto', recentes: [] }, extra: { unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, resto: {} } });
+const CONHECE = new Set(Object.keys(novo()));
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 
 const QS = CONTEUDO.unidades.flatMap(u => u.exercicios.map(q => ({ ...q, unidade: u.id })));
@@ -13626,10 +13629,15 @@ const UID = Object.fromEntries(CONTEUDO.unidades.map(u => [u.id, u]));
 /* Aceita só o que reconhece: um arquivo de cópia pode ter sido alterado ou vir de outra versão. */
 function limpar(d) {
   if (!obj(d) || d.v !== 1 || !Array.isArray(d.tentativas) || !obj(d.unidades)) return null;
-  const e = novo(), num = x => Number.isFinite(x) ? x : null, w = obj(d.extra) ? d.extra : {};
-  d = { ...d, unidades: { ...(obj(w.unidades) && w.unidades), ...d.unidades }, tentativas: [...(Array.isArray(w.tentativas) ? w.tentativas : []), ...d.tentativas], escritos: { ...(obj(w.escritos) && w.escritos), ...(obj(d.escritos) && d.escritos) } };
+  const e = novo(), num = x => Number.isFinite(x) ? x : null, w = obj(d.extra) ? d.extra : {}, junta = k => ({ ...(obj(w[k]) && w[k]), ...(obj(d[k]) && d[k]) });
+  /* Partes inteiras: as que esta versão já conhece voltam para o lugar, e as outras seguem guardadas. */
+  for (const [k, x] of [...Object.entries(obj(w.resto) ? w.resto : {}), ...Object.entries(d)]) if (!CONHECE.has(k) && k !== '__proto__') e.extra.resto[k] = x;
+  d = { ...(obj(w.resto) && w.resto), ...d };
+  d = { ...d, unidades: junta('unidades'), tentativas: [...(Array.isArray(w.tentativas) ? w.tentativas : []), ...d.tentativas], escritos: junta('escritos'), rascunhos: junta('rascunhos'), palavras: obj(d.palavras) ? junta('palavras') : null };
   for (const id in d.unidades) if (!Object.hasOwn(UID, id) && obj(d.unidades[id])) e.extra.unidades[id] = d.unidades[id];
   for (const id in d.escritos) if (!Object.hasOwn(QID, id) && Array.isArray(d.escritos[id])) e.extra.escritos[id] = d.escritos[id];
+  for (const id in d.rascunhos) if (!Object.hasOwn(QID, id) && obj(d.rascunhos[id])) e.extra.rascunhos[id] = d.rascunhos[id];
+  if (d.palavras) for (const p in d.palavras) if (!Object.hasOwn(PALAVRAS, p) && num(d.palavras[p])) e.extra.palavras[p] = d.palavras[p];
   e.extra.tentativas = d.tentativas.filter(t => obj(t) && typeof t.q === 'string' && !Object.hasOwn(QID, t.q) && num(t.t));
   e.inicio = Math.max(0, num(d.inicio) || 0); e.copia = num(d.copia);
   e.tema = d.tema === 'escuro' ? 'escuro' : 'claro';
@@ -13641,7 +13649,7 @@ function limpar(d) {
     .map(t => ({ q: t.q, t: t.t, ok1: !!t.ok1, ok2: !!t.ok2, conf: t.conf, origem: ['unidade', 'oraculo', 'revisao'].includes(t.origem) ? t.origem : 'unidade' })).sort((a, b) => a.t - b.t);
   for (const id in d.escritos) if (Object.hasOwn(QID, id) && QID[id].tipo === 'escrita' && Array.isArray(d.escritos[id]))
     e.escritos[id] = d.escritos[id].filter(x => obj(x) && typeof x.texto === 'string' && num(x.t)).map(x => ({ t: x.t, texto: x.texto, crit: Array.isArray(x.crit) ? x.crit.filter(Number.isInteger) : [] }));
-  if (obj(d.rascunhos)) for (const id in d.rascunhos) { const x = d.rascunhos[id]; if (Object.hasOwn(QID, id) && QID[id].tipo === 'escrita' && obj(x) && typeof x.texto === 'string' && num(x.t)) e.rascunhos[id] = { t: x.t, texto: x.texto }; }
+  for (const id in d.rascunhos) { const x = d.rascunhos[id]; if (Object.hasOwn(QID, id) && QID[id].tipo === 'escrita' && obj(x) && typeof x.texto === 'string' && num(x.t)) e.rascunhos[id] = { t: x.t, texto: x.texto }; }
   /* Palavras do glossário: 1 = descoberta, 2 = já vista no livro. Progresso antigo recebe as das etapas que já abriu. */
   if (obj(d.palavras)) { for (const p in d.palavras) if (Object.hasOwn(PALAVRAS, p) && [1, 2].includes(d.palavras[p])) e.palavras[p] = d.palavras[p]; }
   else for (const p in PALAVRAS) { const [id, n] = PALAVRAS[p][0].split('/'), u = e.unidades[id]; if (u && (u.conceito || u.sec >= n)) e.palavras[p] = 1; }
@@ -13655,7 +13663,7 @@ const abrirJson = s => { try { return limpar(JSON.parse(String(s).replace(/^\uFE
 let E = novo(), avisoInicial = '';
 { const s = Arquivo.ultimo = Arquivo.ler();
   if (s) { const d = abrirJson(s);
-    if (d) E = d; else { avisoInicial = 'O progresso salvo não pôde ser lido. Uma cópia dele foi guardada e a SOPHIA começou do zero.'; Arquivo.guardar('.ilegivel', s); } } }
+    if (d) { E = d; if (JSON.parse(s.replace(/^\uFEFF/, '')).formato !== FORMATO) Arquivo.guardar('.antes', JSON.stringify({ em: Date.now(), s })); } else { avisoInicial = 'O progresso salvo não pôde ser lido. Uma cópia dele foi guardada e a SOPHIA começou do zero.'; Arquivo.guardar('.ilegivel', s); } } }
 /* Duas abas abertas somam o que cada uma fez, em vez de uma apagar a outra. */
 function fundir(d) {
   const chave = t => t.q + '|' + t.t, meus = new Map(E.tentativas.map(t => [chave(t), t]));
@@ -13665,7 +13673,8 @@ function fundir(d) {
   for (const id in d.escritos) { const a = E.escritos[id] ||= []; for (const x of d.escritos[id]) if (!a.some(y => y.t === x.t)) a.push(x); a.sort((x, y) => x.t - y.t); }
   for (const id in d.rascunhos) if (!(E.rascunhos[id]?.t >= d.rascunhos[id].t)) E.rascunhos[id] = d.rascunhos[id];
   for (const p in d.palavras) E.palavras[p] = Math.max(E.palavras[p] || 0, d.palavras[p]);
-  for (const k of ['unidades', 'escritos']) E.extra[k] = { ...d.extra[k], ...E.extra[k] };
+  /* Esta versão nunca altera o que está em extra: se as abas diferem, a outra tem o mais novo. */
+  for (const k of ['unidades', 'escritos', 'rascunhos', 'palavras', 'resto']) E.extra[k] = { ...E.extra[k], ...d.extra[k] };
   const x = new Set(E.extra.tentativas.map(chave)); E.extra.tentativas.push(...d.extra.tentativas.filter(t => !x.has(chave(t))));
   E.copia = Math.max(E.copia || 0, d.copia || 0) || null;
 }
@@ -13683,6 +13692,9 @@ let firme = false;
 function firmar() { if (firme || !E.tentativas.length || !isSecureContext || location.protocol === 'file:' || 'mozInnerScreenX' in window) return; firme = true; navigator.storage?.persist?.().catch(() => {}); }
 /* Troca todo o progresso, guardando o atual para poder voltar. */
 function substituir(d) { if (E.tentativas.length || Object.keys(E.unidades).length || Object.keys(E.escritos).length) Arquivo.guardar('.anterior', JSON.stringify(E)); d.inicio = Math.max(Date.now(), E.inicio + 1); E = d; X = null; salvar(); }
+
+/* Progresso como estava antes da última atualização. Fica à vista por 30 dias. */
+function deAntes() { try { const c = JSON.parse(Arquivo.ler('.antes')); return c && Date.now() - c.em < 30 * DIA ? abrirJson(c.s) : null; } catch (e) { return null; } }
 
 /* ---------- Consultas ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13943,7 +13955,7 @@ arete() {
   <div class="comps">${comps.map(cartao).join('')}<section class="comp confia"><h2>Confiança</h2>${altas.length ? `<p class="grande">${ca}<span> de ${altas.length}</span></p><p>respostas certas de primeira quando sua confiança era alta.</p>` : `<p>${n ? 'Você ainda não respondeu com confiança alta.' : 'Aparece aqui depois das primeiras respostas.'}</p>`}<p class="tot">Mostra se você sabe o que sabe.</p></section></div>
   <h2 class="sep">Para rever</h2>${erros.length ? `<ul class="notas">${erros.slice(0, 6).map(q => { const u = UID[q.unidade]; return `<li><a href="#/unidade/${u.id}/${u.secoes.findIndex(s => s.id === q.secao)}"><span class="fala">${q.principio}</span><span class="onde">${u.id} ${u.titulo}</span><span class="reler">Reler${ICO.seta}</span></a></li>`; }).join('')}</ul>${erros.length > 6 ? `<p class="calib">E mais ${erros.length - 6}. Eles voltam nas revisões e no Oráculo.</p>` : ''}` : '<p class="calib">Nenhum ponto pendente.</p>'}
   <h2 class="sep">Minhas respostas escritas</h2>${esc_.length ? `<div class="escritos">${esc_.map(([id, x]) => `<details><summary><span class="data">${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${QID[id].enunciado}</span></summary><p class="pre">${esc(x.texto)}</p><p class="calib">Critérios marcados: ${x.crit.length} de ${QID[id].criterios.length}</p></details>`).join('')}</div>` : '<p class="calib">Nenhuma ainda. Elas aparecem aqui quando você faz um exercício de resposta escrita.</p>'}
-  <section class="guarda"><div><h2>Cópia de segurança</h2><p>Seu progresso fica guardado somente neste navegador, neste computador. Limpar os dados do navegador apaga tudo. Salve uma cópia de vez em quando.</p><p>${ondeCopia()}</p>${naWeb ? `<p>Para estudar sem internet, <a href="${esc(location.pathname)}" download="SOPHIA.html">baixe a SOPHIA</a> e abra o arquivo no computador. O site e o arquivo guardam progressos separados: para levar o seu, salve uma cópia aqui e restaure lá.</p>` : ''}</div><div class="acoes"><button type="button" class="bt" data-a="exportar">${ICO.baixar}Salvar uma cópia</button><button type="button" class="bt2" data-a="importar">${ICO.subir}Restaurar uma cópia</button>${Arquivo.ler('.anterior') ? '<button type="button" class="bt2" data-a="anterior">Voltar ao anterior</button>' : ''}<button type="button" class="bt2 perigo" data-a="zerar">${zerando ? 'Confirmar: apagar tudo' : 'Recomeçar do zero'}</button></div><input type="file" id="arq" accept=".json,application/json" hidden><p id="arq-msg" role="status">${msgArq}</p></section>`;
+  <section class="guarda"><div><h2>Cópia de segurança</h2><p>Seu progresso fica guardado somente neste navegador, neste computador. Limpar os dados do navegador apaga tudo. Salve uma cópia de vez em quando.</p><p>${ondeCopia()}</p>${naWeb ? `<p>Para estudar sem internet, <a href="${esc(location.pathname)}" download="SOPHIA.html">baixe a SOPHIA</a> e abra o arquivo no computador. O site e o arquivo guardam progressos separados: para levar o seu, salve uma cópia aqui e restaure lá.</p>` : ''}</div><div class="acoes"><button type="button" class="bt" data-a="exportar">${ICO.baixar}Salvar uma cópia</button><button type="button" class="bt2" data-a="importar">${ICO.subir}Restaurar uma cópia</button>${Arquivo.ler('.anterior') ? '<button type="button" class="bt2" data-a="anterior">Voltar ao anterior</button>' : ''}${deAntes() ? '<button type="button" class="bt2" data-a="antes">Voltar para antes da atualização</button>' : ''}<button type="button" class="bt2 perigo" data-a="zerar">${zerando ? 'Confirmar: apagar tudo' : 'Recomeçar do zero'}</button></div><input type="file" id="arq" accept=".json,application/json" hidden><p id="arq-msg" role="status">${msgArq}</p></section>`;
 },
 nada() { return `<h1>Página não encontrada</h1><a class="bt" href="#/agora">Voltar ao mapa</a>`; }
 };
@@ -13995,6 +14007,7 @@ const A = {
   exportar() { E.copia = Date.now(); salvar(); const l = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(E, null, 1)], { type: 'application/json' })); l.href = url; l.download = `sophia-progresso-${new Date().toLocaleDateString('sv')}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1e4); msgArq = `Cópia criada: ${l.download}. Ela fica na pasta de downloads.`; pintar(); },
   importar() { document.getElementById('arq').click(); },
   zerar() { if (!zerando) { zerando = true; msgArq = 'Isso apaga todo o progresso deste navegador. O atual fica guardado só até a próxima troca.'; return pintar(); } const d = novo(); d.tema = E.tema; zerando = false; msgArq = 'Progresso apagado. Se foi engano, use Voltar ao anterior.'; substituir(d); pintar(); },
+  antes() { const d = deAntes(); if (d) { substituir(d); msgArq = 'Progresso de antes da atualização de volta. Para desfazer, use Voltar ao anterior.'; } pintar(); },
   anterior() { const d = abrirJson(Arquivo.ler('.anterior')); if (d) { substituir(d); msgArq = 'Progresso anterior de volta.'; } else msgArq = 'Não há progresso anterior guardado.'; pintar(); }
 };
 function troca(i, d, l) { const alt = () => X.ordem.map(v => [v, document.getElementById('s' + v).closest('li')]), antes = new Map(alt().map(([v, e]) => [v, e.getBoundingClientRect().top])); const v = X.ordem[i]; [X.ordem[i], X.ordem[i + d]] = [X.ordem[i + d], v]; pintar(l + v); if (document.activeElement.id !== l + v) document.getElementById((l === 's' ? 'd' : 's') + v)?.focus(); alt().forEach(([v, e]) => { const y = antes.get(v) - e.getBoundingClientRect().top; if (y) Passagem.move(e, { transform: [`translateY(${y}px)`, 'none'] }, 300); }); }
