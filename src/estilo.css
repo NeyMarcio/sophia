@@ -297,7 +297,7 @@ dialog .dentro>.bt{width:100%}
 .traca .pt-m{transform-box:fill-box;transform-origin:50% 50%;animation:pinga .5s .85s cubic-bezier(.3,1.5,.5,1) both}@keyframes pinga{0%{opacity:0;transform:translateY(-4px) scale(2.2)}40%{opacity:1}100%{opacity:1;transform:none}}
 .marca svg{overflow:visible}
 #abertura{position:fixed;inset:0;z-index:50;pointer-events:none}#abertura .pano{position:absolute;inset:0;background-color:var(--fundo)}
-.marca-voo{position:absolute;margin:0}.letras>span{display:inline-block;animation:letra .5s backwards cubic-bezier(.2,.8,.3,1)}@keyframes letra{from{opacity:0;transform:translateY(.45em)}}
+.marca-voo{position:absolute;margin:0;white-space:nowrap}.letras{flex:none;white-space:nowrap}.letras>span{display:inline-block;animation:letra .5s backwards cubic-bezier(.2,.8,.3,1)}@keyframes letra{from{opacity:0;transform:translateY(.45em)}}
 
 /* Lista de exercícios de uma unidade */
 .lab-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:8px 0 22px}.lab-topo p{margin:0}
