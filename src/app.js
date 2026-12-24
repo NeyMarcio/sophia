@@ -12,8 +12,8 @@ const Arquivo = {
 /* inicio: quando este progresso começou ou foi restaurado. copia: quando a última cópia foi salva.
    extra: o que veio de uma versão mais nova da SOPHIA e esta não reconhece, guardado sem mexer. Em resto ficam as partes inteiras.
    formato: aumenta quando uma versão muda o que é salvo. Na primeira abertura, o progresso de antes ganha uma cópia. */
-const FORMATO = 2;
-const novo = () => ({ v: 1, formato: FORMATO, inicio: 0, copia: null, tema: 'claro', unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, oraculo: { modo: 'misto', recentes: [] }, extra: { unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, resto: {} } });
+const FORMATO = 3;
+const novo = () => ({ v: 1, formato: FORMATO, inicio: 0, copia: null, tema: 'claro', unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, oraculo: { modo: 'misto', recentes: [] }, casos: {}, extra: { casos: {}, unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, resto: {} } });
 const CONHECE = new Set(Object.keys(novo()));
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 
@@ -48,6 +48,7 @@ function limpar(d) {
   /* Palavras do glossário: 1 = descoberta, 2 = já vista no livro. Progresso antigo recebe as das etapas que já abriu. */
   if (obj(d.palavras)) { for (const p in d.palavras) if (Object.hasOwn(PALAVRAS, p) && [1, 2].includes(d.palavras[p])) e.palavras[p] = d.palavras[p]; }
   else for (const p in PALAVRAS) { const [id, n] = PALAVRAS[p][0].split('/'), u = e.unidades[id]; if (u && (u.conceito || u.sec >= n)) e.palavras[p] = 1; }
+  Caso.limpar(junta('casos'), e);
   if (obj(d.oraculo)) {
     if (['misto', 'ineditos', 'respondidos'].includes(d.oraculo.modo)) e.oraculo.modo = d.oraculo.modo;
     if (Array.isArray(d.oraculo.recentes)) e.oraculo.recentes = d.oraculo.recentes.filter(q => Object.hasOwn(QID, q)).slice(-10);
@@ -69,7 +70,8 @@ function fundir(d) {
   for (const id in d.rascunhos) if (!(E.rascunhos[id]?.t >= d.rascunhos[id].t)) E.rascunhos[id] = d.rascunhos[id];
   for (const p in d.palavras) E.palavras[p] = Math.max(E.palavras[p] || 0, d.palavras[p]);
   /* Esta versão nunca altera o que está em extra: se as abas diferem, a outra tem o mais novo. */
-  for (const k of ['unidades', 'escritos', 'rascunhos', 'palavras', 'resto']) E.extra[k] = { ...E.extra[k], ...d.extra[k] };
+  Caso.fundir(d);
+  for (const k of ['casos', 'unidades', 'escritos', 'rascunhos', 'palavras', 'resto']) E.extra[k] = { ...E.extra[k], ...d.extra[k] };
   const x = new Set(E.extra.tentativas.map(chave)); E.extra.tentativas.push(...d.extra.tentativas.filter(t => !x.has(chave(t))));
   E.copia = Math.max(E.copia || 0, d.copia || 0) || null;
 }
@@ -86,7 +88,7 @@ function salvar() { clearTimeout(esperaTexto); esperaTexto = 0; sincronizar(); A
 let firme = false;
 function firmar() { if (firme || !E.tentativas.length || !isSecureContext || location.protocol === 'file:' || 'mozInnerScreenX' in window) return; firme = true; navigator.storage?.persist?.().catch(() => {}); }
 /* Troca todo o progresso, guardando o atual para poder voltar. */
-function substituir(d) { if (E.tentativas.length || Object.keys(E.unidades).length || Object.keys(E.escritos).length) Arquivo.guardar('.anterior', JSON.stringify(E)); d.inicio = Math.max(Date.now(), E.inicio + 1); E = d; X = null; salvar(); }
+function substituir(d) { if (E.tentativas.length || Object.keys(E.unidades).length || Object.keys(E.escritos).length || Object.keys(E.casos).length) Arquivo.guardar('.anterior', JSON.stringify(E)); d.inicio = Math.max(Date.now(), E.inicio + 1); E = d; X = null; salvar(); }
 
 /* Progresso como estava antes da última atualização. Fica à vista por 30 dias. */
 function deAntes() { try { const c = JSON.parse(Arquivo.ler('.antes')); return c && Date.now() - c.em < 30 * DIA ? abrirJson(c.s) : null; } catch (e) { return null; } }
@@ -111,7 +113,8 @@ const REGRA_DIA = Date.UTC(2026, 11, 24, 22), dia = t => new Date(t).toDateStrin
 const conta = t => t.ok1 && (t.t < REGRA_DIA || !E.tentativas.some(p => p.q === t.q && !p.ok1 && p.t < t.t && dia(p.t) === dia(t.t)));
 function prazo(t) { return t.t + DIA * (t.ok1 && !conta(t) ? 1 : t.ok1 ? (t.conf === 3 ? 21 : 7) : (t.conf === 3 ? 1 : 3)); }
 function pendentes(agora = Date.now()) {
-  return QS.map(q => [q, ultima(q.id)]).filter(([, t]) => t && prazo(t) <= agora)
+  const mais = new Set(Caso.reforco());
+  return QS.map(q => [q, ultima(q.id)]).filter(([q, t]) => t && (prazo(t) <= agora || mais.has(q.id)))
     .sort((a, b) => (a[1].ok1 - b[1].ok1) || (b[1].conf - a[1].conf)).map(x => x[0]);
 }
 
@@ -203,7 +206,7 @@ function telaExercicio() {
     h += `<p><strong>Resolução:</strong> ${q.resolucao(X.vars)}</p>`;
   } else h += (X.ok1 ? '' : `<details><summary>Ver a sua primeira ordem</summary><ol>${X.primeira.map(i => `<li>${q.itens[i][0]}</li>`).join('')}</ol></details>`) + `<p>Uma ordem bem justificada:</p><ol class="just">${q.itens.map(i => `<li><strong>${i[0]}</strong> ${i[1]}</li>`).join('')}</ol>`;
   h += `<p class="principio">${q.principio}</p><p class="calib">${cal}</p></div>`;
-  return h + (X.concluiu ? `<p class="conclui">${ICO.certo}Unidade ${u.id} concluída. Os outros exercícios são treino.</p>` : '') + `<div class="acoes">${proximo()}<a class="bt2" href="#/unidade/${q.unidade}/${u.secoes.findIndex(s => s.id === q.secao)}">Reler: ${u.secoes.find(s => s.id === q.secao).t}</a></div>`;
+  return h + (X.concluiu ? `<p class="conclui">${ICO.certo}Unidade ${u.id} concluída. ${Caso.abriu(u.id).length ? `Caso liberado: ${Caso.abriu(u.id).join(', ')}.` : 'Os outros exercícios são treino.'}</p>` : '') + `<div class="acoes">${proximo()}<a class="bt2" href="#/unidade/${q.unidade}/${u.secoes.findIndex(s => s.id === q.secao)}">Reler: ${u.secoes.find(s => s.id === q.secao).t}</a></div>`;
 }
 function proximo() {
   const q = X.q, u = UID[q.unidade];
@@ -241,6 +244,12 @@ function coruja(olhos, ramo, ic) {
   <path class="asa${olhos ? ' f' : ''}" d="M27 42C18 54 18 72 28 84C34 76 36 58 27 42Z"/><path class="asa${olhos > 1 ? ' f' : ''}" d="M73 42C82 54 82 72 72 84C66 76 64 58 73 42Z"/>
   <circle class="disco-o" cx="38.5" cy="33" r="11.5"/><circle class="disco-o" cx="61.5" cy="33" r="11.5"/>${olho(38.5, olhos > 0)}${olho(61.5, olhos > 1)}<path class="bico" d="M50 36L46 43L50 50L54 43Z"/>
   <path class="galho" d="M6 93Q50 86 94 93M43 87v4M47 87v4M53 87v4M57 87v4"/>${folha(20, 91, -62)}${folha(13, 92, -118)}${folha(30, 90, -118)}${folha(80, 91, 62)}${folha(87, 92, 118)}${folha(70, 90, 118)}</svg>${ic}</span>`;
+}
+/* Coroa de louros, marca do caso: cresce com as dimensões sólidas e fica dourada quando conquistada. */
+function louros(esq, dir, ic) {
+  const ramo = (cheias, d) => Array.from({ length: 7 }, (_, i) => { const a = (162 - i * 23) * Math.PI / 180, x = 50 + d * 36 * Math.sin(a), y = 50 - 36 * Math.cos(a), g = d * (162 - i * 23);
+    return `<path class="${i < cheias ? 'f' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(g - d * 28).toFixed(0)})" d="M0 0C${-7 * d}-3 ${-8 * d}-11 ${-2 * d}-17C${3 * d}-11 ${4 * d}-5 0 0Z"/>`; }).join('');
+  return `<span class="louros" aria-hidden="true"><svg viewBox="0 0 100 100">${ramo(esq, -1)}${ramo(dir, 1)}</svg>${ic}</span>`;
 }
 /* Cenário do Oráculo: interior de um templo, nas cores da cerâmica grega. */
 const CENARIO = (() => {
@@ -290,7 +299,7 @@ agora() {
   return `<div class="cena"><div class="abre"><p class="olho">${SOL}Seus estudos</p><h1>Mapa</h1><p class="lema">Negócios e pensamento crítico</p>
   <p class="conta-un"><strong>${n} de ${us.length}</strong> unidades concluídas</p><div class="passos" aria-hidden="true">${us.map(u => `<i class="${pronta(u) ? 'pronta' : un(u.id).conceito ? 'lida' : ''}"></i>`).join('')}</div>
   ${fim ? `<a class="retomar" href="#/oraculo"><span class="rt-un"><span class="rt-n fim">${ICO.certo}</span><span class="rt-t"><b>Você percorreu toda a ilha</b><span>O Oráculo agora mistura tudo o que você estudou.</span></span></span><span class="rt-ir">Sortear um desafio${ICO.seta}</span></a>` : `<a class="retomar" href="${s.a}"><span class="rt-un"><span class="rt-n">${s.u.id}</span><span class="rt-t"><b>${s.u.titulo}</b><span>${s.d}</span></span></span><span class="rt-ir">${s.r}${ICO.seta}</span></a>`}
-  <div class="atalhos">${fim ? `<a href="#/biblioteca">${ICO.biblioteca}Rever uma unidade</a>` : tem ? `<a href="#/oraculo">${ICO.oraculo}Sortear um desafio</a>` : ''}${p ? `<a href="#/revisar">${ICO.revisoes}${plural(p, 'questão', 'questões')} para revisar</a>` : ''}</div></div>
+  <div class="atalhos">${fim ? `<a href="#/biblioteca">${ICO.biblioteca}Rever uma unidade</a>` : tem ? `<a href="#/oraculo">${ICO.oraculo}Sortear um desafio</a>` : ''}${CASOS.filter(c => ['aberto', 'andamento', 'refazer'].includes(Caso.situacao(c))).slice(0, 1).map(c => `<a href="#/casos">${ICO.casos}${Caso.situacao(c) === 'andamento' ? 'Continuar o caso' : 'Caso liberado:'} ${c.empresa}</a>`).join('')}${p ? `<a href="#/revisar">${ICO.revisoes}${plural(p, 'questão', 'questões')} para revisar</a>` : ''}</div></div>
   <div class="mapa"><svg class="rota" viewBox="0 0 900 600" aria-hidden="true"><path class="viva" d="M184 314C280 300 286 385 397 390S575 350 683 412"/><path d="M683 412C820 386 803 310 758 276S628 318 552 292S456 213 390 239S209 225 215 164S327 146 378 128S467 195 523 165S585 90 689 98"/></svg>${CONTEUDO.modulos.map(pino).join('')}</div></div>`;
 },
 biblioteca() {
@@ -308,7 +317,7 @@ unidade(id, n) {
   const ret = e.abertura === null ? `<h3>E a sua escolha?</h3><p>Você ainda não respondeu ao <a href="#/unidade/${id}/0">problema de abertura</a>.</p>` : `<h3>A sua escolha no início</h3><div class="esc"><p class="tx">${ab.ops[e.abertura].t}</p><p>${ab.ops[e.abertura].r}</p></div>`;
   return `<div class="leitura"><nav class="etapas" aria-label="Etapas da unidade">${recorte(+id.split('.')[0], 4, 1.66)}<p class="sobre">Unidade ${id}</p><ol>${u.secoes.map((x, i) => `<li><a href="#/unidade/${id}/${i}" ${i === n ? 'aria-current="step"' : ''}>${x.t}</a></li>`).join('')}</ol><a class="ex" href="#/laboratorio/${id}">${ICO.laboratorio}Exercícios da unidade</a><a class="ex" href="#/biblioteca/${mod}">${ICO.biblioteca}Todas as unidades</a></nav>
   <article><a class="volta" href="${antes}" aria-label="Voltar para ${n ? u.secoes[n - 1].t : 'a Biblioteca'}">${ICO.seta}${n ? u.secoes[n - 1].t : 'Biblioteca'}</a><p class="sobre">${u.titulo}</p><h1>${s.t}</h1>${n === 0 ? `<p>Ao terminar esta unidade, você deverá conseguir:</p><ul>${u.objetivos.map(o => `<li>${o}</li>`).join('')}</ul>` : ''}${s.h.replace('<!--ABERTURA-->', aber).replace('<!--RETORNO-ABERTURA-->', ret)}
-  <div class="acoes">${fimSec ? `<button type="button" class="bt" data-a="concluir" data-u="${id}">${e.conceito ? 'Ir para os exercícios' : 'Concluir leitura e praticar'}</button>` : `<a class="bt" href="#/unidade/${id}/${n + 1}">Continuar: ${u.secoes[n + 1].t}</a>`}<a class="bt2" href="${antes}">${n ? 'Voltar' : 'Voltar à Biblioteca'}</a></div></article></div>`;
+  <div class="acoes">${fimSec ? `<button type="button" class="bt" data-a="concluir" data-u="${id}">${e.conceito ? 'Ir para os exercícios' : 'Concluir leitura e praticar'}</button>` : `<a class="bt" href="#/unidade/${id}/${n + 1}">Continuar: ${u.secoes[n + 1].t}</a>`}<a class="bt2" href="${antes}">${n ? 'Voltar' : 'Voltar à Biblioteca'}</a></div>${fimSec ? Caso.aviso(id) : ''}</article></div>`;
 },
 laboratorio(id) {
   const u = UID[id], comuns = u => u.exercicios.filter(q => !q.oraculo);
@@ -326,7 +335,7 @@ laboratorio(id) {
   return `<p class="sobre"><a href="#/laboratorio">Laboratório</a> · Unidade ${u.id}</p><h1>${u.titulo}</h1>${un(id).conceito ? '' : `<p class="intro">Você ainda não concluiu a leitura desta unidade. Pode praticar mesmo assim, ou <a href="#/unidade/${id}/${un(id).sec}">ler primeiro</a>.</p>`}
   <div class="lab-topo"><p><strong>${n} de ${l.length}</strong> exercícios feitos<span class="meta">${pronta(u) ? 'Unidade concluída. Os outros exercícios são treino.' : un(id).conceito ? `${falta(u)} para concluir a unidade` : 'Leia a unidade e acerte dois de primeira para concluí-la'}</span></p>${prox ? `<a class="bt" href="#/exercicio/${prox.id}">${n ? 'Continuar' : 'Começar'}: exercício ${l.indexOf(prox) + 1}${ICO.seta}</a>` : `<a class="bt" href="#/oraculo">Ir ao Oráculo${ICO.seta}</a>`}</div>
   <ol class="fichas">${l.map((q, i) => { const [c, tx] = marca(q);
-    return `<li><a class="${c}" href="#/exercicio/${q.id}"><span class="num-ex">${i + 1}</span><span class="corpo"><span class="tp">${ICO[q.tipo]}${nome[q.tipo]}</span><span class="en">${q.tipo === 'calculo' ? q.titulo || 'Problema com números sorteados' : q.enunciado}</span></span><span class="st">${tx}</span></a></li>`; }).join('')}</ol>${portal(QS.filter(q => q.unidade === id), 'desta unidade')}`;
+    return `<li><a class="${c}" href="#/exercicio/${q.id}"><span class="num-ex">${i + 1}</span><span class="corpo"><span class="tp">${ICO[q.tipo]}${nome[q.tipo]}</span><span class="en">${q.tipo === 'calculo' ? q.titulo || 'Problema com números sorteados' : q.enunciado}</span></span><span class="st">${tx}</span></a></li>`; }).join('')}</ol>${Caso.aviso(id)}${portal(QS.filter(q => q.unidade === id), 'desta unidade')}`;
 },
 exercicio(id) { const q = Object.hasOwn(QID, id || '') && QID[id]; if (!q || q.oraculo) return T.nada(); if (!X || X.q.id !== id || X.origem !== 'unidade') comecar(q, 'unidade'); return `<div class="exer quadro">${telaExercicio()}</div>`; },
 revisar() { if (!X || X.origem !== 'revisao') { const p = pendentes(); if (!p.length) return `<h1>Revisões</h1><p>Nenhuma questão para revisar agora. As questões voltam com o tempo, conforme suas respostas.</p><a class="bt" href="#/agora">Voltar ao mapa</a>`; comecar(p[0], 'revisao'); } return `<div class="exer quadro">${telaExercicio()}</div>`; },
@@ -359,10 +368,13 @@ arete() {
   return `<h1>Progresso</h1><p class="intro">Cada área do conhecimento tem uma coruja, a ave de Atena. Ela abre os olhos com duas questões certas de primeira e ganha o ramo de oliveira com um acerto 14 dias depois do estudo.</p>
   <p class="sit-geral"><strong>${ouro} de ${comps.length}</strong> corujas completas</p>
   <div class="comps">${comps.map(cartao).join('')}<section class="comp confia"><h2>Confiança</h2>${altas.length ? `<p class="grande">${ca}<span> de ${altas.length}</span></p><p>respostas certas de primeira quando sua confiança era alta.</p>` : `<p>${n ? 'Você ainda não respondeu com confiança alta.' : 'Aparece aqui depois das primeiras respostas.'}</p>`}<p class="tot">Mostra se você sabe o que sabe.</p></section></div>
+  ${CASOS.length ? `<h2 class="sep">Coroas dos casos</h2><div class="comps">${CASOS.map(c => { const k = Caso.coroa(c.id), st = Caso.situacao(c); return `<section class="comp ${k ? 'ouro' : ''}">${Caso.coroaSvg(c.id)}<h2>${c.empresa}</h2><p class="sit">${{ bloqueado: 'Bloqueado', aberto: 'Liberado', andamento: 'Em andamento', espera: 'Em espera', refazer: 'Pode tentar de novo', coroa: 'Conquistada' }[st]}</p><p class="tot"><a href="#/casos">Ver o caso</a></p></section>`; }).join('')}</div>` : ''}
   <h2 class="sep">Para rever</h2>${erros.length ? `<ul class="notas">${erros.slice(0, 6).map(q => { const u = UID[q.unidade]; return `<li><a href="#/unidade/${u.id}/${u.secoes.findIndex(s => s.id === q.secao)}"><span class="fala">${q.principio}</span><span class="onde">${u.id} ${u.titulo}</span><span class="reler">Reler${ICO.seta}</span></a></li>`; }).join('')}</ul>${erros.length > 6 ? `<p class="calib">E mais ${erros.length - 6}. Eles voltam nas revisões e no Oráculo.</p>` : ''}` : '<p class="calib">Nenhum ponto pendente.</p>'}
   <h2 class="sep">Minhas respostas escritas</h2>${esc_.length ? `<div class="escritos">${esc_.map(([id, x]) => `<details><summary><span class="data">${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${QID[id].enunciado}</span></summary><p class="pre">${esc(x.texto)}</p><p class="calib">Critérios marcados: ${x.crit.length} de ${QID[id].criterios.length}</p></details>`).join('')}</div>` : '<p class="calib">Nenhuma ainda. Elas aparecem aqui quando você faz um exercício de resposta escrita.</p>'}
   <section class="guarda"><div><h2>Cópia de segurança</h2><p>Seu progresso fica guardado somente neste navegador, neste computador. Limpar os dados do navegador apaga tudo. Salve uma cópia de vez em quando.</p><p>${ondeCopia()}</p>${naWeb ? `<p>Para estudar sem internet, <a href="${esc(location.pathname)}" download="SOPHIA.html">baixe a SOPHIA</a> e abra o arquivo no computador. O site e o arquivo guardam progressos separados: para levar o seu, salve uma cópia aqui e restaure lá.</p>` : ''}</div><div class="acoes"><button type="button" class="bt" data-a="exportar">${ICO.baixar}Salvar uma cópia</button><button type="button" class="bt2" data-a="importar">${ICO.subir}Restaurar uma cópia</button>${Arquivo.ler('.anterior') ? '<button type="button" class="bt2" data-a="anterior">Voltar ao anterior</button>' : ''}${deAntes() ? '<button type="button" class="bt2" data-a="antes">Voltar para antes da atualização</button>' : ''}<button type="button" class="bt2 perigo" data-a="zerar">${zerando ? 'Confirmar: apagar tudo' : 'Recomeçar do zero'}</button></div><input type="file" id="arq" accept=".json,application/json" hidden><p id="arq-msg" role="status">${msgArq}</p></section>`;
 },
+casos() { return CASOS.length ? Caso.lista() : T.nada(); },
+caso(id, modo) { return Caso.abrir(id, modo); },
 nada() { return `<h1>Página não encontrada</h1><a class="bt" href="#/agora">Voltar ao mapa</a>`; }
 };
 let zerando = false, msgArq = '';
@@ -371,8 +383,8 @@ function ondeCopia() { if (!E.copia) return 'Você ainda não salvou nenhuma có
 function novoDesafio() { const r = sortear(E.oraculo.modo); if (r.vazio) X = { origem: 'oraculo', porta: true, vazio: r.vazio }; else comecar(r.q, 'oraculo', { inedito: r.inedito, nova: true }); }
 
 /* ---------- Desenho e eventos ---------- */
-const NAV = [['agora', 'Mapa'], ['biblioteca', 'Biblioteca'], ['laboratorio', 'Laboratório'], ['oraculo', 'Oráculo'], ['arete', 'Progresso']];
-const PAI = { unidade: 'biblioteca', exercicio: 'laboratorio', revisar: '' };
+const NAV = [['agora', 'Mapa'], ['biblioteca', 'Biblioteca'], ['laboratorio', 'Laboratório'], ...(CASOS.length ? [['casos', 'Casos']] : []), ['oraculo', 'Oráculo'], ['arete', 'Progresso']];
+const PAI = { unidade: 'biblioteca', exercicio: 'laboratorio', caso: 'casos', revisar: '' };
 const rota = () => (location.hash.replace(/^#\//, '') || 'agora').split('/');
 /* Menu e ferramentas do topo. */
 function barra(at) {
@@ -400,6 +412,7 @@ const A = {
   glossario() { document.querySelector('.glossario').scrollIntoView({ behavior: 'smooth' }); if (Livro.novas().length) Livro.verNovas(); else if (!Livro.i) Livro.passar(1); }, novas() { Livro.verNovas(); },
   folha(b) { Livro.passar(+b.dataset.v); }, termo(b) { Livro.termo(b.dataset.t); },
   modulo(b) { abrirModulo(+b.dataset.n); Passagem.abrir(document.getElementById('modulo'), b); }, fechar() { Passagem.fechar(document.getElementById('modulo')); },
+  casoSegue() { Caso.segue(); }, casoVolta() { Caso.voltar(); }, casoFim() { Caso.fim(); }, casoEncerra() { Caso.encerra(); },
   confirmar, sortear() { novoDesafio(); pintar('main'); scrollTo(0, 0); }, revisar() { X = null; pintar('main'); scrollTo(0, 0); },
   limiar() { X = null; pintar('main'); scrollTo(0, 0); },
   sobe(b) { troca(+b.dataset.i, -1, 's'); }, desce(b) { troca(+b.dataset.i, 1, 'd'); },
@@ -435,7 +448,7 @@ document.addEventListener('change', async e => {
 });
 addEventListener('hashchange', () => { document.getElementById('modulo').close(); Assinatura.recomecar(); zerando = false; msgArq = ''; avisoInicial = ''; X = null; Passagem.trocar(() => { pintar('main'); scrollTo(0, 0); const [r, n] = rota(); if (r === 'biblioteca' && n) document.getElementById('mod-' + n)?.scrollIntoView(); }); });
 /* Outra aba mudou algo: atualiza sem interromper um exercício em andamento. */
-function deFora() { if (!sincronizar()) return; if (X) barra(PAI[rota()[0]] ?? rota()[0]); else pintar(); }
+function deFora() { if (!sincronizar()) return; if (X || document.activeElement?.tagName === 'TEXTAREA') { barra(PAI[rota()[0]] ?? rota()[0]); if (Caso.S && !Caso.ver && rota()[0] === 'caso') Caso.S = E.casos[Caso.atual.id]?.andamento || Caso.S; } else pintar(); }
 addEventListener('storage', e => { if (e.key === CHAVE) deFora(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (esperaTexto) salvar(); } else deFora(); });
 addEventListener('pagehide', () => { if (esperaTexto) salvar(); });
