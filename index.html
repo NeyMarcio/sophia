@@ -17283,14 +17283,37 @@ var Arquivo = {
   }
 };
 var FORMATO = 4;
-var novo = () => ({ v: 1, formato: FORMATO, inicio: 0, copia: null, tema: "claro", unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, oraculo: { modo: "misto", recentes: [] }, casos: {}, modelos: {}, extra: { casos: {}, modelos: {}, unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, resto: {} } });
+var novo = () => ({
+  v: 1,
+  formato: FORMATO,
+  inicio: 0,
+  copia: null,
+  tema: "claro",
+  unidades: {},
+  tentativas: [],
+  escritos: {},
+  rascunhos: {},
+  palavras: {},
+  oraculo: { modo: "misto", recentes: [] },
+  casos: {},
+  modelos: {},
+  extra: { casos: {}, modelos: {}, unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, resto: {} }
+});
 var CONHECE = new Set(Object.keys(novo()));
 function limpar(d) {
   if (!obj(d) || d.v !== 1 || !Array.isArray(d.tentativas) || !obj(d.unidades)) return null;
   const e = novo(), num = (x) => Number.isFinite(x) ? x : null, w = obj(d.extra) ? d.extra : {}, junta = (k) => ({ ...obj(w[k]) && w[k], ...obj(d[k]) && d[k] });
-  for (const [k, x] of [...Object.entries(obj(w.resto) ? w.resto : {}), ...Object.entries(d)]) if (!CONHECE.has(k) && k !== "__proto__") e.extra.resto[k] = x;
+  for (const [k, x] of [...Object.entries(obj(w.resto) ? w.resto : {}), ...Object.entries(d)])
+    if (!CONHECE.has(k) && k !== "__proto__") e.extra.resto[k] = x;
   d = { ...obj(w.resto) && w.resto, ...d };
-  d = { ...d, unidades: junta("unidades"), tentativas: [...Array.isArray(w.tentativas) ? w.tentativas : [], ...d.tentativas], escritos: junta("escritos"), rascunhos: junta("rascunhos"), palavras: obj(d.palavras) ? junta("palavras") : null };
+  d = {
+    ...d,
+    unidades: junta("unidades"),
+    tentativas: [...Array.isArray(w.tentativas) ? w.tentativas : [], ...d.tentativas],
+    escritos: junta("escritos"),
+    rascunhos: junta("rascunhos"),
+    palavras: obj(d.palavras) ? junta("palavras") : null
+  };
   for (const id in d.unidades) if (!Object.hasOwn(UID, id) && obj(d.unidades[id])) e.extra.unidades[id] = d.unidades[id];
   for (const id in d.escritos) if (!Object.hasOwn(QID, id) && Array.isArray(d.escritos[id])) e.extra.escritos[id] = d.escritos[id];
   for (const id in d.rascunhos) if (!Object.hasOwn(QID, id) && obj(d.rascunhos[id])) e.extra.rascunhos[id] = d.rascunhos[id];
@@ -17301,26 +17324,43 @@ function limpar(d) {
   e.inicio = Math.max(0, num(d.inicio) || 0);
   e.copia = num(d.copia);
   e.tema = d.tema === "escuro" ? "escuro" : "claro";
-  for (const id in UID) if (obj(d.unidades[id])) {
-    const u = d.unidades[id];
-    e.unidades[id] = { conceito: num(u.conceito), sec: Math.min(Math.max(num(u.sec) | 0, 0), UID[id].secoes.length - 1), abertura: UID[id].abertura.ops[u.abertura] ? +u.abertura : null };
-  }
-  e.tentativas = d.tentativas.filter((t) => obj(t) && Object.hasOwn(QID, t.q) && num(t.t) && [1, 2, 3].includes(t.conf)).map((t) => ({ q: t.q, t: t.t, ok1: !!t.ok1, ok2: !!t.ok2, conf: t.conf, origem: ["unidade", "oraculo", "revisao"].includes(t.origem) ? t.origem : "unidade" })).sort((a, b) => a.t - b.t);
-  for (const id in d.escritos) if (Object.hasOwn(QID, id) && QID[id].tipo === "escrita" && Array.isArray(d.escritos[id]))
-    e.escritos[id] = d.escritos[id].filter((x) => obj(x) && typeof x.texto === "string" && num(x.t)).map((x) => ({ t: x.t, texto: x.texto, crit: Array.isArray(x.crit) ? x.crit.filter(Number.isInteger) : [] }));
+  for (const id in UID)
+    if (obj(d.unidades[id])) {
+      const u = d.unidades[id];
+      e.unidades[id] = {
+        conceito: num(u.conceito),
+        sec: Math.min(Math.max(num(u.sec) | 0, 0), UID[id].secoes.length - 1),
+        abertura: UID[id].abertura.ops[u.abertura] ? +u.abertura : null
+      };
+    }
+  e.tentativas = d.tentativas.filter((t) => obj(t) && Object.hasOwn(QID, t.q) && num(t.t) && [1, 2, 3].includes(t.conf)).map((t) => ({
+    q: t.q,
+    t: t.t,
+    ok1: !!t.ok1,
+    ok2: !!t.ok2,
+    conf: t.conf,
+    origem: ["unidade", "oraculo", "revisao"].includes(t.origem) ? t.origem : "unidade"
+  })).sort((a, b) => a.t - b.t);
+  for (const id in d.escritos)
+    if (Object.hasOwn(QID, id) && QID[id].tipo === "escrita" && Array.isArray(d.escritos[id]))
+      e.escritos[id] = d.escritos[id].filter((x) => obj(x) && typeof x.texto === "string" && num(x.t)).map((x) => ({ t: x.t, texto: x.texto, crit: Array.isArray(x.crit) ? x.crit.filter(Number.isInteger) : [] }));
   for (const id in d.rascunhos) {
     const x = d.rascunhos[id];
-    if (Object.hasOwn(QID, id) && QID[id].tipo === "escrita" && obj(x) && typeof x.texto === "string" && num(x.t)) e.rascunhos[id] = { t: x.t, texto: x.texto };
+    if (Object.hasOwn(QID, id) && QID[id].tipo === "escrita" && obj(x) && typeof x.texto === "string" && num(x.t))
+      e.rascunhos[id] = { t: x.t, texto: x.texto };
   }
   if (obj(d.palavras)) {
     for (const p in d.palavras) if (Object.hasOwn(PALAVRAS, p) && [1, 2].includes(d.palavras[p])) e.palavras[p] = d.palavras[p];
-  } else for (const p in PALAVRAS) {
-    const [id, n] = PALAVRAS[p][0].split("/"), u = e.unidades[id];
-    if (u && (u.conceito || u.sec >= n)) e.palavras[p] = 1;
-  }
+  } else
+    for (const p in PALAVRAS) {
+      const [id, n] = PALAVRAS[p][0].split("/"), u = e.unidades[id];
+      if (u && (u.conceito || u.sec >= n)) e.palavras[p] = 1;
+    }
   for (const [k, p] of PARTES) p.limpar(junta(k), e);
   const partes = (o) => obj(o) ? Object.keys(o).length : 0, soma = (o, f) => obj(o) ? Object.values(o).reduce((s, x) => s + f(x), 0) : 0, lista = (x) => Array.isArray(x) ? x.length : 1;
-  Object.defineProperty(e, "perdas", { value: d.tentativas.length - e.tentativas.length - e.extra.tentativas.length + partes(d.unidades) - partes(e.unidades) - partes(e.extra.unidades) + soma(d.escritos, lista) - soma(e.escritos, lista) - soma(e.extra.escritos, lista) + partes(d.rascunhos) - partes(e.rascunhos) - partes(e.extra.rascunhos) + partes(junta("casos")) - partes(e.casos) - partes(e.extra.casos) + soma(junta("casos"), (x) => lista(x?.tent || [])) - soma(e.casos, (x) => x.tent.length) - soma(e.extra.casos, (x) => lista(x?.tent || [])) + partes(junta("modelos")) - partes(e.modelos) - partes(e.extra.modelos) });
+  Object.defineProperty(e, "perdas", {
+    value: d.tentativas.length - e.tentativas.length - e.extra.tentativas.length + partes(d.unidades) - partes(e.unidades) - partes(e.extra.unidades) + soma(d.escritos, lista) - soma(e.escritos, lista) - soma(e.extra.escritos, lista) + partes(d.rascunhos) - partes(e.rascunhos) - partes(e.extra.rascunhos) + partes(junta("casos")) - partes(e.casos) - partes(e.extra.casos) + soma(junta("casos"), (x) => lista(x?.tent || [])) - soma(e.casos, (x) => x.tent.length) - soma(e.extra.casos, (x) => lista(x?.tent || [])) + partes(junta("modelos")) - partes(e.modelos) - partes(e.extra.modelos)
+  });
   if (obj(d.oraculo)) {
     if (["misto", "ineditos", "respondidos"].includes(d.oraculo.modo)) e.oraculo.modo = d.oraculo.modo;
     if (Array.isArray(d.oraculo.recentes)) e.oraculo.recentes = d.oraculo.recentes.filter((q) => Object.hasOwn(QID, q)).slice(-10);
@@ -17386,7 +17426,8 @@ function fundir(d) {
   for (const id in d.rascunhos) if (!(E.rascunhos[id]?.t >= d.rascunhos[id].t)) E.rascunhos[id] = d.rascunhos[id];
   for (const p in d.palavras) E.palavras[p] = Math.max(E.palavras[p] || 0, d.palavras[p]);
   for (const [, p] of PARTES) p.fundir(d);
-  for (const k of ["casos", "modelos", "unidades", "escritos", "rascunhos", "palavras", "resto"]) E.extra[k] = { ...E.extra[k], ...d.extra[k] };
+  for (const k of ["casos", "modelos", "unidades", "escritos", "rascunhos", "palavras", "resto"])
+    E.extra[k] = { ...E.extra[k], ...d.extra[k] };
   const x = new Set(E.extra.tentativas.map(chave));
   E.extra.tentativas.push(...d.extra.tentativas.filter((t) => !x.has(chave(t))));
   E.copia = Math.max(E.copia || 0, d.copia || 0) || null;
@@ -17449,10 +17490,11 @@ var un = (id) => E.unidades[id] || VAZIA;
 var registro = (id) => E.unidades[id] ||= { ...VAZIA };
 function descobrir(id, n) {
   const achou = [];
-  for (const p in PALAVRAS) if (!E.palavras[p] && (n === void 0 ? PALAVRAS[p][0].startsWith(id + "/") : PALAVRAS[p][0] === id + "/" + n)) {
-    E.palavras[p] = 1;
-    achou.push(p);
-  }
+  for (const p in PALAVRAS)
+    if (!E.palavras[p] && (n === void 0 ? PALAVRAS[p][0].startsWith(id + "/") : PALAVRAS[p][0] === id + "/" + n)) {
+      E.palavras[p] = 1;
+      achou.push(p);
+    }
   if (achou.length) contar("descobriu", achou);
   return achou.length > 0;
 }
@@ -17482,7 +17524,15 @@ var situacao = (u) => pronta(u) ? "Concluída" : un(u.id).conceito ? "Lida" : un
 function passo(u) {
   const e = un(u.id), l = u.exercicios.filter((q) => !q.oraculo), n = l.filter(feito).length;
   const ok = pronta(u);
-  return !e.conceito ? [e.sec || e.abertura !== null ? "Continuar a leitura" : "Começar", `#/unidade/${u.id}/${e.sec}`, `Etapa ${e.sec + 1} de ${u.secoes.length}`] : n < l.length ? [ok ? "Treinar mais" : n ? "Continuar os exercícios" : "Fazer os exercícios", `#/exercicio/${l.find((q) => !feito(q)).id}`, ok ? "Concluída" : falta(u)] : ["Rever a unidade", `#/unidade/${u.id}/0`, "Concluída"];
+  return !e.conceito ? [
+    e.sec || e.abertura !== null ? "Continuar a leitura" : "Começar",
+    `#/unidade/${u.id}/${e.sec}`,
+    `Etapa ${e.sec + 1} de ${u.secoes.length}`
+  ] : n < l.length ? [
+    ok ? "Treinar mais" : n ? "Continuar os exercícios" : "Fazer os exercícios",
+    `#/exercicio/${l.find((q) => !feito(q)).id}`,
+    ok ? "Concluída" : falta(u)
+  ] : ["Rever a unidade", `#/unidade/${u.id}/0`, "Concluída"];
 }
 function seguinte() {
   const us = CONTEUDO.unidades, u = us.find((u2) => un(u2.id).conceito && !pronta(u2)) || us.find((u2) => !pronta(u2)) || us.at(-1), [r, a, d] = passo(u);
@@ -17574,14 +17624,22 @@ var Caso = {
   dez: (v) => (Math.round(v / 10) * 10).toLocaleString("pt-BR"),
   un$: (v) => (v < 0 ? "−" : "") + "R$ " + Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
   nivel: (d, folga) => d > folga ? "sobe" : d < -folga ? "cai" : "igual",
-  tab: (l, cab) => `<table class="p">${cab ? `<tr>${cab.map((t, i) => `<th${i ? ' class="n"' : ""}>${t}</th>`).join("")}</tr>` : ""}${l.map((x) => `<tr><td>${x[0]}</td>${x.slice(1).map((v) => `<td class="n">${v}</td>`).join("")}</tr>`).join("")}</table>`,
+  tab: (l, cab) => `<table class="p">${cab ? `<tr>${cab.map((t, i) => `<th${i ? ' class="n"' : ""}>${t}</th>`).join("")}</tr>` : ""}${l.map(
+    (x) => `<tr><td>${x[0]}</td>${x.slice(1).map((v) => `<td class="n">${v}</td>`).join("")}</tr>`
+  ).join("")}</table>`,
   /* As quatro primeiras dimensões. o: fatos, riscos, certa, diag (texto por causa), pista, dev (riscos que a decisão cria), alt { n, h, pista }, un (unidades de cada dimensão). */
   julgar(S, o) {
     const N = o.fatos.length, ok = (e) => e[1][S.causa].includes(S.ev[o.fatos.indexOf(e)]), n = o.fatos.filter(ok).length, falta2 = o.dev.filter((k) => !S.risco.includes(k)), sobra = S.risco.filter((k) => !o.dev.includes(k)), nr = falta2.length > o.dev.length / 2 ? "c" : falta2.length || sobra.length > 1 ? "b" : "a", certa = S.causa === o.certa;
     const leu = `<p>${n} de ${N} leituras coerentes com a causa que você apontou.`, demais = "Quando tudo é risco, fica difícil saber o que vigiar.";
     return [
       { k: "Diagnóstico", n: certa ? "a" : "c", un: o.un[0], pista: `<p>${o.pista}</p>`, h: `<p>${o.diag[S.causa]}</p>` },
-      { k: "Evidências", n: n === N ? "a" : n > N / 2 ? "b" : "c", un: o.un[1], pista: leu + " Para cada fato, pergunte: ele seria diferente se a causa fosse outra?</p>", h: leu + `</p><ul>${o.fatos.map((e) => `<li><strong>${e[0]}</strong> ${ok(e) ? "" : "A sua leitura não se sustenta. "}${e[2]}</li>`).join("")}</ul>` },
+      {
+        k: "Evidências",
+        n: n === N ? "a" : n > N / 2 ? "b" : "c",
+        un: o.un[1],
+        pista: leu + " Para cada fato, pergunte: ele seria diferente se a causa fosse outra?</p>",
+        h: leu + `</p><ul>${o.fatos.map((e) => `<li><strong>${e[0]}</strong> ${ok(e) ? "" : "A sua leitura não se sustenta. "}${e[2]}</li>`).join("")}</ul>`
+      },
       { k: "Alternativas", n: o.alt.n, un: o.un[2], pista: `<p>${o.alt.pista}</p>`, h: `<p>${o.alt.h}</p>` },
       {
         k: "Riscos",
@@ -17594,7 +17652,19 @@ var Caso = {
   },
   /* Primeiro problema grave, depois os leves. graves e leves: [condição, explicação, pista]. */
   opcoes(S, graves, leves, bom) {
-    const f = (l2) => l2.find((x) => x[0]), g = f(graves), l = g || f([...leves, [S.descarte.trim().length <= 20, bom + " Faltou dizer o que você descartou e por quê.", "Faltou dizer o que você descartou e por quê. Sem isso, não houve comparação."], [S.med.length > 3, bom + " São muitas mudanças ao mesmo tempo: se algo piorar, ninguém saberá qual foi a causa.", "São muitas mudanças ao mesmo tempo. Se algo piorar, ninguém saberá qual delas foi a causa."]]);
+    const f = (l2) => l2.find((x) => x[0]), g = f(graves), l = g || f([
+      ...leves,
+      [
+        S.descarte.trim().length <= 20,
+        bom + " Faltou dizer o que você descartou e por quê.",
+        "Faltou dizer o que você descartou e por quê. Sem isso, não houve comparação."
+      ],
+      [
+        S.med.length > 3,
+        bom + " São muitas mudanças ao mesmo tempo: se algo piorar, ninguém saberá qual foi a causa.",
+        "São muitas mudanças ao mesmo tempo. Se algo piorar, ninguém saberá qual delas foi a causa."
+      ]
+    ]);
     return l ? { n: g ? "c" : "b", h: l[1], pista: l[2] } : { n: "a", h: bom, pista: "" };
   },
   /* Diário: ev[medida] = (S, r) => [[meses depois do início, texto]]. extra(S, r, fase) acrescenta o resto. */
@@ -17602,7 +17672,18 @@ var Caso = {
     const de = (m, t, S, r) => m.flatMap((k) => ev[k](S, r, t).map(([d, x]) => [t + d, x]));
     return {
       comeco: (S, r) => [...de(S.med, 1, S, r), ...extra(S, r, 1), ...r.fatos].filter((x) => x[0] <= meio),
-      depois: (S, r, m) => [...de(S.med, 1, S, r), [meio + 1, m.titulo + ". " + m.texto], ...de(S.med2.filter((k) => !S.med.includes(k)), meio + 1, S, r), ...extra(S, r, 2), ...r.fatos].filter((x) => x[0] > meio && x[0] <= fim)
+      depois: (S, r, m) => [
+        ...de(S.med, 1, S, r),
+        [meio + 1, m.titulo + ". " + m.texto],
+        ...de(
+          S.med2.filter((k) => !S.med.includes(k)),
+          meio + 1,
+          S,
+          r
+        ),
+        ...extra(S, r, 2),
+        ...r.fatos
+      ].filter((x) => x[0] > meio && x[0] <= fim)
     };
   },
   ESPERA: 7,
@@ -17641,10 +17722,13 @@ var Caso = {
     for (const c of CASOS) {
       const t = this.feito(c.id).tent.at(-1);
       if (!t || t.coroa || c.piloto) continue;
-      for (const u of t.rever) if (Object.hasOwn(UID, u)) {
-        const qs = UID[u].exercicios.filter((q) => q.tipo !== "escrita" && !q.oraculo && tent(q.id).length), novas = qs.filter((q) => ultima(q.id).t > t.fechada).length;
-        l.push(...qs.filter((q) => ultima(q.id).t <= t.fechada).sort((a, b) => ultima(a.id).t - ultima(b.id).t).slice(0, Math.max(0, 2 - novas)).map((q) => q.id));
-      }
+      for (const u of t.rever)
+        if (Object.hasOwn(UID, u)) {
+          const qs = UID[u].exercicios.filter((q) => q.tipo !== "escrita" && !q.oraculo && tent(q.id).length), novas = qs.filter((q) => ultima(q.id).t > t.fechada).length;
+          l.push(
+            ...qs.filter((q) => ultima(q.id).t <= t.fechada).sort((a, b) => ultima(a.id).t - ultima(b.id).t).slice(0, Math.max(0, 2 - novas)).map((q) => q.id)
+          );
+        }
     }
     return [...new Set(l)];
   },
@@ -17681,7 +17765,8 @@ var Caso = {
       if (obj(x.ev) && ["favor", "contra", "neutro"].includes(x.ev[i])) s.ev[i] = x.ev[i];
     });
     for (const p of k.previsoes) if (obj(x.prev) && p.ops.some((o) => o[0] === x.prev[p.k])) s.prev[p.k] = x.prev[p.k];
-    for (const p of k.premissas) s.prem[p.k] = obj(x.prem) && Number.isFinite(x.prem[p.k]) ? Math.min(p.max, Math.max(p.min, x.prem[p.k])) : p.ini;
+    for (const p of k.premissas)
+      s.prem[p.k] = obj(x.prem) && Number.isFinite(x.prem[p.k]) ? Math.min(p.max, Math.max(p.min, x.prem[p.k])) : p.ini;
     if (!s.fechada || !s.cen) {
       s.tela = Math.min(s.tela, s.causa ? 2 : 1);
       s.fechada = 0;
@@ -17732,7 +17817,13 @@ var Caso = {
   /* As cinco dimensões da análise. */
   avaliacao(c, S, K) {
     const l = K.avaliar(S), cens = Object.keys(c.mercados).map((m) => K.prever(K.simular(S.med, m))), fora = K.previsoes.filter((p) => !cens.some((r) => r[p.k] === S.prev[p.k])), n = fora.length ? fora.length > 1 ? "c" : "b" : "a";
-    l.push({ k: "Previsão", n, un: K.unPrevisao, h: fora.length ? `<p>Em nenhum dos mercados possíveis a sua decisão levaria ao que você previu sobre: ${fora.map((p) => p.nome).join(", ")}.</p>` : "<p>O que você previu era possível com os dados da época. Prever bem não é adivinhar o mercado, é saber até onde a decisão pode chegar.</p>", pista: `<p>Reveja a previsão sobre: ${fora.map((p) => p.nome).join(", ")}. Refaça a conta em um mercado bom e em um ruim.</p>` });
+    l.push({
+      k: "Previsão",
+      n,
+      un: K.unPrevisao,
+      h: fora.length ? `<p>Em nenhum dos mercados possíveis a sua decisão levaria ao que você previu sobre: ${fora.map((p) => p.nome).join(", ")}.</p>` : "<p>O que você previu era possível com os dados da época. Prever bem não é adivinhar o mercado, é saber até onde a decisão pode chegar.</p>",
+      pista: `<p>Reveja a previsão sobre: ${fora.map((p) => p.nome).join(", ")}. Refaça a conta em um mercado bom e em um ruim.</p>`
+    });
     return l;
   },
   /* Fecha a decisão: guarda a análise, a coroa e sorteia o mercado, diferente do anterior. */
@@ -17760,8 +17851,16 @@ var Olhar = {
   svg(humor = "", reage = false) {
     if (reage) this.ocupado = Date.now() + 1900;
     const id = "olho" + ++this.n, borda = "M-116 0C-72-50-36-60 0-60S72-50 116 0C72 44 36 52 0 52S-72 44-116 0Z";
-    const fios = Array.from({ length: 28 }, (_, i) => `<path transform="rotate(${(i * 360 / 28).toFixed(1)})" d="M0-25V-${i % 2 ? 35 : 38}"/>`).join("");
-    return `<svg class="olho-vivo ${humor} ${reage ? "reage" : ""}" viewBox="-152 -106 304 176"><defs>${[["v", "#FFB199", "#F0331C", "#6E0F08"], ["g", "#E2FFC9", "#43C86A", "#0F5B34"]].map(([k, a, b, c]) => `<radialGradient id="${id}${k}"><stop offset=".35" stop-color="${a}"/><stop offset=".66" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join("")}
+    const fios = Array.from(
+      { length: 28 },
+      (_, i) => `<path transform="rotate(${(i * 360 / 28).toFixed(1)})" d="M0-25V-${i % 2 ? 35 : 38}"/>`
+    ).join("");
+    return `<svg class="olho-vivo ${humor} ${reage ? "reage" : ""}" viewBox="-152 -106 304 176"><defs>${[
+      ["v", "#FFB199", "#F0331C", "#6E0F08"],
+      ["g", "#E2FFC9", "#43C86A", "#0F5B34"]
+    ].map(
+      ([k, a, b, c]) => `<radialGradient id="${id}${k}"><stop offset=".35" stop-color="${a}"/><stop offset=".66" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`
+    ).join("")}
       <radialGradient id="${id}h"><stop stop-color="currentColor" stop-opacity=".85"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient><clipPath id="${id}c"><path d="${borda}"/></clipPath>
       <radialGradient id="${id}i"><stop offset=".35" stop-color="#F7CE73"/><stop offset=".68" stop-color="#DD7C38"/><stop offset="1" stop-color="#7B3414"/></radialGradient>
       <linearGradient id="${id}b" x2="0" y2="1"><stop stop-color="#B98A62"/><stop offset=".42" stop-color="#F8E6CC"/><stop offset="1" stop-color="#E3C49C"/></linearGradient>
@@ -17799,7 +17898,10 @@ var Olhar = {
       p[1] += (gy - p[1]) * 0.16;
       this.atual = [...p];
       if (Math.hypot(gx - p[0], gy - p[1]) > 4e-3) mexe = true;
-      o.querySelector(".iris").setAttribute("transform", `translate(${(p[0] * 56).toFixed(2)} ${(p[1] * 17 - 3).toFixed(2)}) scale(${(1 - Math.abs(p[0]) * 0.13).toFixed(3)} ${(1 - Math.abs(p[1]) * 0.05).toFixed(3)})`);
+      o.querySelector(".iris").setAttribute(
+        "transform",
+        `translate(${(p[0] * 56).toFixed(2)} ${(p[1] * 17 - 3).toFixed(2)}) scale(${(1 - Math.abs(p[0]) * 0.13).toFixed(3)} ${(1 - Math.abs(p[1]) * 0.05).toFixed(3)})`
+      );
     }
     if (mexe) this.acordar();
   },
@@ -17813,10 +17915,13 @@ var Olhar = {
     }, 130);
   },
   ritmo() {
-    setTimeout(() => {
-      if (!document.hidden) this.piscar(Math.random() < 0.22 ? 2 : 1);
-      this.ritmo();
-    }, 2400 + Math.random() * 3800);
+    setTimeout(
+      () => {
+        if (!document.hidden) this.piscar(Math.random() < 0.22 ? 2 : 1);
+        this.ritmo();
+      },
+      2400 + Math.random() * 3800
+    );
   }
 };
 document.addEventListener("pointermove", (e) => Olhar.mirar(e.clientX, e.clientY), { passive: true });
@@ -17833,7 +17938,18 @@ function recorte(n, z, prop, classe = "") {
   const [x, y] = LUGAR[n - 1], p = (c, v) => Math.min(100, Math.max(0, (c * v - 0.5) / (v - 1) * 100)).toFixed(1) + "%";
   return `<div class="recorte ${classe}" aria-hidden="true" style="--z:${z * 100}%;--x:${p(x / 900, z)};--y:${p(y / 600, z / 1.5 * prop)}"></div>`;
 }
-var LUGAR = [[184, 314, "Fundamentos"], [397, 390, "Bases econômicas"], [683, 412, "Contabilidade"], [758, 276, "Finanças"], [552, 292, "Mercado"], [390, 239, "Estratégia"], [215, 164, "Marketing"], [378, 128, "Operações"], [523, 165, "Pessoas"], [689, 98, "Novos negócios"]];
+var LUGAR = [
+  [184, 314, "Fundamentos"],
+  [397, 390, "Bases econômicas"],
+  [683, 412, "Contabilidade"],
+  [758, 276, "Finanças"],
+  [552, 292, "Mercado"],
+  [390, 239, "Estratégia"],
+  [215, 164, "Marketing"],
+  [378, 128, "Operações"],
+  [523, 165, "Pessoas"],
+  [689, 98, "Novos negócios"]
+];
 function portal(qs, onde = "") {
   const l = qs.filter((q) => q.oraculo), livres = l.filter((q) => (q.liga || [q.unidade]).every((u) => un(u).conceito)), ined = livres.filter((q) => !feito(q)).length, tem = CONTEUDO.unidades.some((u) => un(u.id).conceito), de = onde ? " " + onde : "";
   const tx = !livres.length ? `${plural(l.length, "desafio", "desafios")}${de} ${l.length === 1 ? "espera" : "esperam"} por você. ${onde ? "Conclua a leitura desta unidade para que comecem a aparecer." : "Conclua a leitura de uma unidade para liberar os primeiros."}` : ined ? `${plural(ined, "desafio inédito", "desafios inéditos")}${de} que você não encontra no Laboratório. O assunto só é revelado depois da resposta.` : `Você já respondeu aos desafios${de} liberados até agora. Eles podem voltar no sorteio.`;
@@ -17936,7 +18052,8 @@ var Livro = {
   },
   contar() {
     const t = CONTEUDO.glossario.length, n = CONTEUDO.glossario.filter(([a]) => E.palavras[a]).length, v = this.novas().length, c = document.getElementById("gl-conta"), s = document.getElementById("gl-selo");
-    if (c) c.innerHTML = `<strong>${n} de ${t}</strong> palavras descobertas${v ? `<button type="button" data-a="novas">${v === 1 ? "Ver a palavra nova" : `Ver as ${v} novas`}${ICO.seta}</button>` : ""}`;
+    if (c)
+      c.innerHTML = `<strong>${n} de ${t}</strong> palavras descobertas${v ? `<button type="button" data-a="novas">${v === 1 ? "Ver a palavra nova" : `Ver as ${v} novas`}${ICO.seta}</button>` : ""}`;
     if (s) s.textContent = v ? plural(v, "nova", "novas") : "";
   },
   /* As palavras descobertas trocam as letras antigas pelas nossas quando a página está à vista. */
@@ -17945,32 +18062,38 @@ var Livro = {
     if (this.mov || !this.vis || !this.el?.isConnected) return;
     const t = this.el.querySelector(".lado .termo.nova:not(.surge)");
     if (!t || !t.offsetParent) return;
-    this.relogio = setTimeout(() => {
-      if (this.mov || !this.vis || !t.isConnected) return;
-      const a = t.dataset.t, p = this.onde[a] + 2, dt = t.querySelector("dt.real"), quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
-      E.palavras[a] = 2;
-      salvar();
-      this.pags[p] = this.pags[p].replace(`termo nova" data-t="${esc(a)}"`, `termo vista" data-t="${esc(a)}"`);
-      this.contar();
-      if (quieto) {
-        t.classList.replace("nova", "vista");
-        t.classList.add("achado");
-        return this.revelar();
-      }
-      let k = 0;
-      dt.setAttribute("aria-label", a);
-      dt.innerHTML = a.split(" ").map((w) => `<span aria-hidden="true">${[...w].map((c) => `<i style="--k:${k++}">${esc(c)}</i>`).join("")}</span>`).join(" ");
-      t.style.setProperty("--n", k);
-      t.classList.add("surge");
-      setTimeout(() => {
-        if (!t.isConnected) return;
-        dt.textContent = a;
-        dt.removeAttribute("aria-label");
-        t.classList.remove("surge");
-        t.classList.replace("nova", "vista");
-      }, 2300 + k * 45);
-      this.revelar();
-    }, this.primeira ? 450 : 700);
+    this.relogio = setTimeout(
+      () => {
+        if (this.mov || !this.vis || !t.isConnected) return;
+        const a = t.dataset.t, p = this.onde[a] + 2, dt = t.querySelector("dt.real"), quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
+        E.palavras[a] = 2;
+        salvar();
+        this.pags[p] = this.pags[p].replace(`termo nova" data-t="${esc(a)}"`, `termo vista" data-t="${esc(a)}"`);
+        this.contar();
+        if (quieto) {
+          t.classList.replace("nova", "vista");
+          t.classList.add("achado");
+          return this.revelar();
+        }
+        let k = 0;
+        dt.setAttribute("aria-label", a);
+        dt.innerHTML = a.split(" ").map((w) => `<span aria-hidden="true">${[...w].map((c) => `<i style="--k:${k++}">${esc(c)}</i>`).join("")}</span>`).join(" ");
+        t.style.setProperty("--n", k);
+        t.classList.add("surge");
+        setTimeout(
+          () => {
+            if (!t.isConnected) return;
+            dt.textContent = a;
+            dt.removeAttribute("aria-label");
+            t.classList.remove("surge");
+            t.classList.replace("nova", "vista");
+          },
+          2300 + k * 45
+        );
+        this.revelar();
+      },
+      this.primeira ? 450 : 700
+    );
     this.primeira = false;
   },
   html() {
@@ -17996,10 +18119,13 @@ var Livro = {
     this.primeira = true;
     this.mostrar();
     this.contar();
-    (this.olho = new IntersectionObserver(([x]) => {
-      this.vis = x.isIntersecting;
-      this.revelar();
-    }, { threshold: 0.4 })).observe(el);
+    (this.olho = new IntersectionObserver(
+      ([x]) => {
+        this.vis = x.isIntersecting;
+        this.revelar();
+      },
+      { threshold: 0.4 }
+    )).observe(el);
     if (this.pedido) this.atender();
   },
   paginar() {
@@ -18026,9 +18152,12 @@ var Livro = {
     }
     fecha();
     const capa = `<div class="pg capa"><div class="capa-m">${SOL}<p class="capa-t">Glossário</p><p>As palavras da SOPHIA</p><svg class="capa-s" viewBox="0 0 7 9" aria-hidden="true"><path d="M4.5 2.5H6.5V.5H.5V4.5H6.5V8.5H.5V6.5H4.5"/></svg></div></div>`;
-    const indice2 = `<div class="pg"><p class="pg-t">Índice</p><p class="pg-s">Escolha uma letra</p><div class="indice">${Object.entries(this.letras).map(([l, a]) => `<button type="button" data-a="termo" data-t="${esc(a)}" aria-label="Letra ${l}">${l}</button>`).join("")}</div></div>`;
+    const indice2 = `<div class="pg"><p class="pg-t">Índice</p><p class="pg-s">Escolha uma letra</p><div class="indice">${Object.entries(
+      this.letras
+    ).map(([l, a]) => `<button type="button" data-a="termo" data-t="${esc(a)}" aria-label="Letra ${l}">${l}</button>`).join("")}</div></div>`;
     this.pags = [capa, indice2, ...folhas.map((h, n) => `<div class="pg"><dl>${h}</dl><p class="num">${n + 1}</p></div>`)];
-    if (!this.um && this.pags.length % 2 === 0) this.pags.push(`<div class="pg"><div class="fecho">${SOL}<p>As letras antigas se revelam conforme você estuda.</p></div></div>`);
+    if (!this.um && this.pags.length % 2 === 0)
+      this.pags.push(`<div class="pg"><div class="fecho">${SOL}<p>As letras antigas se revelam conforme você estuda.</p></div></div>`);
     this.pags.push('<div class="pg capa"><div class="capa-m"></div></div>');
     this.termos = folhas.length;
   },
@@ -18225,16 +18354,217 @@ document.addEventListener("keydown", (e) => {
 var Fundo = {
   /* Por módulo: lado, posição na margem (% livre à esquerda e % da altura), escala, giro, uma estrela por unidade e quais se ligam. */
   ceu: [
-    ["e", 18, 31, 1, -8, [[8, 44], [36, 16], [62, 34], [94, 6]], [[0, 1], [1, 2], [2, 3]]],
-    ["d", 78, 12, 1.08, 14, [[10, 12], [40, 46], [88, 30], [52, 4]], [[0, 1], [1, 2], [2, 3], [3, 0]]],
-    ["e", 86, 66, 0.86, 10, [[14, 58], [44, 36], [50, 4], [90, 48]], [[0, 1], [1, 2], [1, 3]]],
-    ["d", 12, 52, 0.92, -16, [[6, 20], [34, 50], [64, 18], [94, 46], [72, 60], [40, 4], [12, 62], [86, 6]], [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [1, 6], [2, 7]]],
-    ["e", 70, 9, 0.8, 22, [[10, 40], [48, 8], [90, 34], [54, 60], [84, 6], [14, 10], [90, 60]], [[0, 1], [1, 2], [2, 3], [3, 0], [2, 4], [1, 5], [2, 6]]],
-    ["d", 92, 78, 1, 6, [[12, 8], [30, 42], [66, 52], [92, 20], [62, 6], [6, 60], [44, 22], [96, 50], [36, 4], [78, 34]], [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [4, 6], [2, 7], [6, 8], [3, 9]]],
-    ["e", 8, 86, 1.05, -12, [[8, 30], [46, 32], [86, 8], [84, 56], [40, 60]], [[0, 1], [1, 2], [1, 3], [1, 4]]],
-    ["d", 40, 33, 0.78, 28, [[10, 50], [26, 12], [70, 10], [92, 44]], [[0, 1], [1, 2], [2, 3]]],
-    ["e", 48, 48, 0.82, 4, [[12, 14], [50, 52], [58, 14], [94, 36]], [[0, 1], [1, 2], [2, 3]]],
-    ["d", 26, 92, 0.9, -6, [[8, 36], [42, 10], [92, 22], [50, 58]], [[0, 1], [1, 2], [2, 3], [3, 0]]]
+    [
+      "e",
+      18,
+      31,
+      1,
+      -8,
+      [
+        [8, 44],
+        [36, 16],
+        [62, 34],
+        [94, 6]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3]
+      ]
+    ],
+    [
+      "d",
+      78,
+      12,
+      1.08,
+      14,
+      [
+        [10, 12],
+        [40, 46],
+        [88, 30],
+        [52, 4]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 0]
+      ]
+    ],
+    [
+      "e",
+      86,
+      66,
+      0.86,
+      10,
+      [
+        [14, 58],
+        [44, 36],
+        [50, 4],
+        [90, 48]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [1, 3]
+      ]
+    ],
+    [
+      "d",
+      12,
+      52,
+      0.92,
+      -16,
+      [
+        [6, 20],
+        [34, 50],
+        [64, 18],
+        [94, 46],
+        [72, 60],
+        [40, 4],
+        [12, 62],
+        [86, 6]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 4],
+        [2, 5],
+        [1, 6],
+        [2, 7]
+      ]
+    ],
+    [
+      "e",
+      70,
+      9,
+      0.8,
+      22,
+      [
+        [10, 40],
+        [48, 8],
+        [90, 34],
+        [54, 60],
+        [84, 6],
+        [14, 10],
+        [90, 60]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 0],
+        [2, 4],
+        [1, 5],
+        [2, 6]
+      ]
+    ],
+    [
+      "d",
+      92,
+      78,
+      1,
+      6,
+      [
+        [12, 8],
+        [30, 42],
+        [66, 52],
+        [92, 20],
+        [62, 6],
+        [6, 60],
+        [44, 22],
+        [96, 50],
+        [36, 4],
+        [78, 34]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 4],
+        [1, 5],
+        [4, 6],
+        [2, 7],
+        [6, 8],
+        [3, 9]
+      ]
+    ],
+    [
+      "e",
+      8,
+      86,
+      1.05,
+      -12,
+      [
+        [8, 30],
+        [46, 32],
+        [86, 8],
+        [84, 56],
+        [40, 60]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [1, 3],
+        [1, 4]
+      ]
+    ],
+    [
+      "d",
+      40,
+      33,
+      0.78,
+      28,
+      [
+        [10, 50],
+        [26, 12],
+        [70, 10],
+        [92, 44]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3]
+      ]
+    ],
+    [
+      "e",
+      48,
+      48,
+      0.82,
+      4,
+      [
+        [12, 14],
+        [50, 52],
+        [58, 14],
+        [94, 36]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3]
+      ]
+    ],
+    [
+      "d",
+      26,
+      92,
+      0.9,
+      -6,
+      [
+        [8, 36],
+        [42, 10],
+        [92, 22],
+        [50, 58]
+      ],
+      [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 0]
+      ]
+    ]
   ],
   acesas: null,
   montar() {
@@ -18270,7 +18600,18 @@ var Passagem = {
   /* Posição de cada tela na ordem do menu e da leitura: diz se a página anda para a frente ou para trás. */
   lugar([r, a, b]) {
     const u = (x) => CONTEUDO.unidades.findIndex((k) => k.id === x) + 1, q = r === "exercicio" ? QID[a] : null;
-    return new Map(Object.entries({ agora: [0, 0], biblioteca: [1, 0], unidade: [1, u(a) * 100 + +(b || 0)], laboratorio: [2, a ? u(a) * 100 : 0], exercicio: [2, q ? u(q.unidade) * 100 + 1 + UID[q.unidade].exercicios.indexOf(q) : 1], oraculo: [3, 0], arete: [4, 0], revisar: [5, 0] })).get(r) || [0, 0];
+    return new Map(
+      Object.entries({
+        agora: [0, 0],
+        biblioteca: [1, 0],
+        unidade: [1, u(a) * 100 + +(b || 0)],
+        laboratorio: [2, a ? u(a) * 100 : 0],
+        exercicio: [2, q ? u(q.unidade) * 100 + 1 + UID[q.unidade].exercicios.indexOf(q) : 1],
+        oraculo: [3, 0],
+        arete: [4, 0],
+        revisar: [5, 0]
+      })
+    ).get(r) || [0, 0];
   },
   trocar(pinta) {
     const de = this.de || ["agora"], para = this.de = rota();
@@ -18298,40 +18639,77 @@ var Passagem = {
     sombra.append(copia);
     document.body.append(sombra);
     pinta();
-    if (muda) return void this.move(sombra, { opacity: [1, 0] }, 520, { easing: "ease-in-out", fill: "forwards" }).finished.then(() => sombra.remove(), () => {
+    if (muda)
+      return void this.move(sombra, { opacity: [1, 0] }, 520, { easing: "ease-in-out", fill: "forwards" }).finished.then(
+        () => sombra.remove(),
+        () => {
+        }
+      );
+    this.move(copia, { opacity: [1, 0], transform: ["none", `translateX(${s * -30}px)`] }, 170, {
+      easing: "ease-in",
+      fill: "forwards"
+    }).finished.then(
+      () => sombra.remove(),
+      () => {
+      }
+    );
+    this.move(mesma ? m.querySelector(".leitura>article") : m, { opacity: [0, 1], transform: [`translateX(${s * 44}px)`, "none"] }, 400, {
+      delay: 140,
+      fill: "backwards"
     });
-    this.move(copia, { opacity: [1, 0], transform: ["none", `translateX(${s * -30}px)`] }, 170, { easing: "ease-in", fill: "forwards" }).finished.then(() => sombra.remove(), () => {
-    });
-    this.move(mesma ? m.querySelector(".leitura>article") : m, { opacity: [0, 1], transform: [`translateX(${s * 44}px)`, "none"] }, 400, { delay: 140, fill: "backwards" });
   },
   /* O traço do menu desliza da seção antiga para a nova. */
   traco(antes) {
     const f = document.querySelector("#nav .fio");
     if (!f || !antes) return;
     const n = f.getBoundingClientRect();
-    if (Math.abs(n.left - antes.left) > 1) this.move(f, { transform: [`translateX(${antes.left - n.left}px) scaleX(${antes.width / n.width})`, "none"] }, 420);
+    if (Math.abs(n.left - antes.left) > 1)
+      this.move(f, { transform: [`translateX(${antes.left - n.left}px) scaleX(${antes.width / n.width})`, "none"] }, 420);
   },
   /* O painel do módulo nasce do pino tocado e se recolhe ao fechar. */
   abrir(d, b) {
     const p = b.getBoundingClientRect(), r = d.getBoundingClientRect();
-    this.move(d, { opacity: [0, 1, 1], transform: [`translate(${p.left + p.width / 2 - r.left - r.width / 2}px,${p.top + p.height / 2 - r.top - r.height / 2}px) scale(.12)`, "none"] }, 440);
+    this.move(
+      d,
+      {
+        opacity: [0, 1, 1],
+        transform: [
+          `translate(${p.left + p.width / 2 - r.left - r.width / 2}px,${p.top + p.height / 2 - r.top - r.height / 2}px) scale(.12)`,
+          "none"
+        ]
+      },
+      440
+    );
     this.move(d, { opacity: [0, 1] }, 260, { pseudoElement: "::backdrop" });
   },
   fechar(d) {
-    const a = this.move(d, { opacity: [1, 0], transform: ["none", "translateY(14px) scale(.96)"] }, 170, { easing: "ease-in", fill: "forwards" });
+    const a = this.move(d, { opacity: [1, 0], transform: ["none", "translateY(14px) scale(.96)"] }, 170, {
+      easing: "ease-in",
+      fill: "forwards"
+    });
     if (!a) return d.close();
     this.move(d, { opacity: [1, 0] }, 170, { pseudoElement: "::backdrop", fill: "forwards" });
-    a.finished.then(() => {
-      d.close();
-      d.getAnimations({ subtree: true }).forEach((x) => x.cancel());
-    }, () => {
-    });
+    a.finished.then(
+      () => {
+        d.close();
+        d.getAnimations({ subtree: true }).forEach((x) => x.cancel());
+      },
+      () => {
+      }
+    );
   },
   resposta() {
-    this.move(document.getElementById("resultado"), { opacity: [0, 1], transform: ["translateY(22px)", "none"] }, 460, { fill: "backwards" });
+    this.move(document.getElementById("resultado"), { opacity: [0, 1], transform: ["translateY(22px)", "none"] }, 460, {
+      fill: "backwards"
+    });
   },
   erro() {
-    this.move(document.getElementById("erro"), { transform: ["none", "translateX(-7px)", "translateX(6px)", "translateX(-3px)", "none"] }, 320, { easing: "ease-out" });
+    this.move(
+      document.getElementById("erro"),
+      { transform: ["none", "translateX(-7px)", "translateX(6px)", "translateX(-3px)", "none"] },
+      320,
+      { easing: "ease-out" }
+    );
   },
   /* O item clicado cede um pouco, e um anel se abre onde o dedo tocou. */
   toque(e) {
@@ -18340,7 +18718,10 @@ var Passagem = {
     if (!el || el.disabled || el.closest("#abertura")) return;
     if (!el.closest("#livro")) {
       const w = el.getBoundingClientRect().width;
-      this.move(el, { transform: ["none", `scale(${w > 500 ? 0.985 : w > 200 ? 0.97 : 0.93})`, "none"] }, 260, { composite: "add", easing: "ease-out" });
+      this.move(el, { transform: ["none", `scale(${w > 500 ? 0.985 : w > 200 ? 0.97 : 0.93})`, "none"] }, 260, {
+        composite: "add",
+        easing: "ease-out"
+      });
     }
     const n = document.createElement("i");
     n.className = "anel";
@@ -18351,18 +18732,31 @@ var Passagem = {
       n.style.left = 2 * e.clientX - r.left - r.width / 2 + "px";
       n.style.top = 2 * e.clientY - r.top - r.height / 2 + "px";
     }
-    this.move(n, { opacity: [0.85, 0], transform: ["scale(.2)", "scale(1)"] }, 480, { fill: "forwards" }).finished.then(() => n.remove(), () => n.remove());
+    this.move(n, { opacity: [0.85, 0], transform: ["scale(.2)", "scale(1)"] }, 480, { fill: "forwards" }).finished.then(
+      () => n.remove(),
+      () => n.remove()
+    );
   }
 };
 addEventListener("pointerdown", (e) => Passagem.toque(e));
 
 // src/telas/tela.js
 var T = {};
-var NAV = [["agora", "Mapa"], ["biblioteca", "Biblioteca"], ["laboratorio", "Laboratório"], ...CASOS.length ? [["casos", "Casos"]] : [], ["ferramentas", "Ferramentas"], ["oraculo", "Oráculo"], ["arete", "Progresso"]];
+var NAV = [
+  ["agora", "Mapa"],
+  ["biblioteca", "Biblioteca"],
+  ["laboratorio", "Laboratório"],
+  ...CASOS.length ? [["casos", "Casos"]] : [],
+  ["ferramentas", "Ferramentas"],
+  ["oraculo", "Oráculo"],
+  ["arete", "Progresso"]
+];
 var PAI = { unidade: "biblioteca", exercicio: "laboratorio", caso: "casos", ferramenta: "ferramentas", revisar: "" };
 function barra(at) {
   const fio = document.querySelector("#nav .fio")?.getBoundingClientRect();
-  document.getElementById("nav").innerHTML = NAV.map(([k, t]) => `<a href="#/${k}" ${at === k ? 'aria-current="page"' : ""}>${ICO[k]}${t}${at === k ? '<i class="fio"></i>' : ""}</a>`).join("");
+  document.getElementById("nav").innerHTML = NAV.map(
+    ([k, t]) => `<a href="#/${k}" ${at === k ? 'aria-current="page"' : ""}>${ICO[k]}${t}${at === k ? '<i class="fio"></i>' : ""}</a>`
+  ).join("");
   {
     const n = document.getElementById("nav"), a = n.querySelector("[aria-current]");
     if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2;
@@ -18412,20 +18806,28 @@ function pintar(foco) {
 
 // src/telas/casos.js
 var TelaCaso = {
-  acoes: { casoSegue() {
-    TelaCaso.segue();
-  }, casoVolta() {
-    TelaCaso.voltar();
-  }, casoFim() {
-    TelaCaso.fim();
-  }, casoEncerra() {
-    TelaCaso.encerra();
-  } },
+  acoes: {
+    casoSegue() {
+      TelaCaso.segue();
+    },
+    casoVolta() {
+      TelaCaso.voltar();
+    },
+    casoFim() {
+      TelaCaso.fim();
+    },
+    casoEncerra() {
+      TelaCaso.encerra();
+    }
+  },
   ETAPAS: ["Investigar", "Diagnosticar", "Decidir", "Seu raciocínio", "Consequências", "Comparar", "Refletir"],
   NIVEIS: { inicial: "Inicial", intermediario: "Intermediário", complexo: "Complexo" },
   FORCA: { a: "Sólido", b: "Parcial", c: "Frágil" },
   /* Sem a coroa, os exemplos vêm de outra história. */
-  NEUTROS: { basica: '"Escolhi abrir aos domingos porque aumenta as vendas e os clientes pediram."', solida: '"Aos domingos passam 90 pessoas na porta, e 30 comprando já pagam o turno. Descartei o forno novo, porque o atual só trabalha meio dia. Se em seis domingos vierem menos de 30, volto atrás."' },
+  NEUTROS: {
+    basica: '"Escolhi abrir aos domingos porque aumenta as vendas e os clientes pediram."',
+    solida: '"Aos domingos passam 90 pessoas na porta, e 30 comprando já pagam o turno. Descartei o forno novo, porque o atual só trabalha meio dia. Se em seis domingos vierem menos de 30, volto atrás."'
+  },
   ver: null,
   tv: 3,
   erro: "",
@@ -18436,11 +18838,25 @@ var TelaCaso = {
   },
   cartao(c) {
     const st = Caso.situacao(c), n = c.unidades.filter((u) => pronta(UID[u])).length, f = Caso.feito(c.id), ir = (r, t, k = "bt") => `<a class="${k}" href="#/caso/${c.id}${r}">${t}</a>`;
-    const acao = { aberto: ir("", "Abrir o dossiê"), andamento: ir("", "Continuar"), espera: `<span class="trava">${ICO.espera}Volta em ${Caso.data(Caso.volta(c.id))}</span>` + ir("/rever", "Rever a análise", "bt2"), refazer: ir("", "Tentar de novo") + ir("/rever", "Rever a análise", "bt2"), coroa: ir("/rever", "Rever o caso", "bt2") }[st];
-    const nota = { bloqueado: `Conclua ${c.unidades.length - n === 1 ? "a unidade que falta" : `as ${c.unidades.length - n} unidades que faltam`} para abrir este caso.`, aberto: "Liberado. Você já estudou o que ele pede.", andamento: f.andamento && `Parado em: ${this.ETAPAS[f.andamento.tela]}.`, espera: "Os números e o mercado mudam na próxima tentativa. Enquanto isso, reveja os pontos frágeis.", refazer: "A espera acabou. Os números e o mercado mudaram.", coroa: `Coroa conquistada${f.tent.findIndex((t) => t.coroa) > 0 ? ` na tentativa ${f.tent.findIndex((t) => t.coroa) + 1}` : ""}.` }[st];
+    const acao = {
+      aberto: ir("", "Abrir o dossiê"),
+      andamento: ir("", "Continuar"),
+      espera: `<span class="trava">${ICO.espera}Volta em ${Caso.data(Caso.volta(c.id))}</span>` + ir("/rever", "Rever a análise", "bt2"),
+      refazer: ir("", "Tentar de novo") + ir("/rever", "Rever a análise", "bt2"),
+      coroa: ir("/rever", "Rever o caso", "bt2")
+    }[st];
+    const nota = {
+      bloqueado: `Conclua ${c.unidades.length - n === 1 ? "a unidade que falta" : `as ${c.unidades.length - n} unidades que faltam`} para abrir este caso.`,
+      aberto: "Liberado. Você já estudou o que ele pede.",
+      andamento: f.andamento && `Parado em: ${this.ETAPAS[f.andamento.tela]}.`,
+      espera: "Os números e o mercado mudam na próxima tentativa. Enquanto isso, reveja os pontos frágeis.",
+      refazer: "A espera acabou. Os números e o mercado mudaram.",
+      coroa: `Coroa conquistada${f.tent.findIndex((t) => t.coroa) > 0 ? ` na tentativa ${f.tent.findIndex((t) => t.coroa) + 1}` : ""}.`
+    }[st];
     const topo = (extra = "") => `<div class="cc-topo">${Caso.coroa(c.id) || f.tent.length && !c.piloto ? `<span class="cc-sim com">${louros(Caso.folhas(c.id), Caso.folhas(c.id), this.capitel(c.nivel))}</span>` : `<span class="cc-sim">${this.capitel(c.nivel)}</span>`}<p class="cc-niv"><b>${this.NIVEIS[c.nivel]}</b>${extra}<span>${c.tempo}</span></p></div><h3>${c.empresa}</h3><p class="cc-res">${c.resumo}</p>`;
     const classe = `caso-c n-${c.nivel} ${c.piloto ? "piloto " : ""}${st}`;
-    if (c.piloto) return `<li class="${classe}">${topo(" · piloto")}<p class="cc-inf">${{ aberto: "Aberto a todos. Não é preciso ter estudado antes.", andamento: nota, refazer: `Você já jogou ${f.tent.length === 1 ? "uma vez" : f.tent.length + " vezes"}. Os números e o mercado mudam a cada tentativa.` }[st]}</p><div class="acao">${st === "aberto" ? ir("", "Jogar agora") : st === "andamento" ? ir("", "Continuar") : ir("", "Jogar de novo") + ir("/rever", "Rever o caso", "bt2")}</div></li>`;
+    if (c.piloto)
+      return `<li class="${classe}">${topo(" · piloto")}<p class="cc-inf">${{ aberto: "Aberto a todos. Não é preciso ter estudado antes.", andamento: nota, refazer: `Você já jogou ${f.tent.length === 1 ? "uma vez" : f.tent.length + " vezes"}. Os números e o mercado mudam a cada tentativa.` }[st]}</p><div class="acao">${st === "aberto" ? ir("", "Jogar agora") : st === "andamento" ? ir("", "Continuar") : ir("", "Jogar de novo") + ir("/rever", "Rever o caso", "bt2")}</div></li>`;
     const falta2 = c.unidades.length - n;
     return `<li class="${classe}">${topo()}${st === "bloqueado" ? "" : `<p class="cc-inf">${nota}</p>`}
     <details class="cc-uni"><summary>${st === "bloqueado" ? `${ICO.trava}<b>Bloqueado</b> · ` : ""}${falta2 ? `${n} de ${c.unidades.length} unidades` : `As ${c.unidades.length} unidades do caso`}</summary><ul class="usa">${c.unidades.map((id) => {
@@ -18459,7 +18875,11 @@ var TelaCaso = {
   },
   lista() {
     const pil = CASOS.filter((c) => c.piloto), ab = CASOS.filter((c) => !c.piloto), ok = ab.filter((c) => Caso.situacao(c) !== "bloqueado").length, co = ab.filter((c) => Caso.coroa(c.id)).length, ordem = Object.keys(this.NIVEIS);
-    const diz = { inicial: "Uma decisão, poucos dados.", intermediario: "Mais dados, e eles nem sempre concordam.", complexo: "Muitos dados, causas misturadas e consequências longas." }, livre = (c) => Caso.situacao(c) === "bloqueado" ? 1 : 0;
+    const diz = {
+      inicial: "Uma decisão, poucos dados.",
+      intermediario: "Mais dados, e eles nem sempre concordam.",
+      complexo: "Muitos dados, causas misturadas e consequências longas."
+    }, livre = (c) => Caso.situacao(c) === "bloqueado" ? 1 : 0;
     return `<h1>Casos</h1><p class="intro">Uma organização, informações incompletas e uma decisão sua. Nem sempre há resposta certa. Sempre há consequência.</p>
     ${pil.length ? `<h2 class="sep">Pilotos: comece por aqui</h2><p>Um caso aberto de cada nível, para você conhecer o formato. Eles não valem coroa.</p><ul class="casos">${pil.sort((a, b) => ordem.indexOf(a.nivel) - ordem.indexOf(b.nivel)).map((c) => this.cartao(c)).join("")}</ul>` : ""}
     ${ab.length ? `<h2 class="sep">Para desbloquear</h2><p>Cada caso abre quando você conclui as unidades que ele usa. <strong>${ok} de ${ab.length}</strong> ${ab.length === 1 ? "liberado" : "liberados"} · <strong>${co}</strong> ${co === 1 ? "coroa" : "coroas"}</p>
@@ -18498,7 +18918,11 @@ var TelaCaso = {
       if (["bloqueado", "espera", "coroa"].includes(st)) return this.lista();
       if (st !== "andamento") {
         const n = f?.tent.length || 0;
-        (E.casos[id] ||= { tent: [], andamento: null }).andamento = Caso.limparTentativa(c, { t0: Date.now(), mod: Date.now(), versao: n % c.versoes.length });
+        (E.casos[id] ||= { tent: [], andamento: null }).andamento = Caso.limparTentativa(c, {
+          t0: Date.now(),
+          mod: Date.now(),
+          versao: n % c.versoes.length
+        });
         this.erro = "";
         salvar();
       }
@@ -18517,7 +18941,9 @@ var TelaCaso = {
     return `<aside class="dossie" aria-label="Dossiê"><h2>Dossiê</h2>${[...K.docs.map((d) => [d[0], d[1], ""]), ...S.perg.map((k) => [K.perguntas[k][1], K.perguntas[k][2], "novo"])].map(([t, h, c], i) => `<details class="${c}" data-doc="${i}" ${S.abertos.includes(i) ? "open" : ""}><summary>${t}</summary><div>${h}</div></details>`).join("")}<p class="calib">${K.fonte}</p></aside>`;
   },
   ops(tipo, nome, o, sel, dis = () => false) {
-    return Object.entries(o).map(([k, v]) => `<label class="op2"><input type="${tipo}" name="${nome}" value="${k}" data-k="${nome}" ${sel(k) ? "checked" : ""} ${dis(k) ? "disabled" : ""}><span>${Array.isArray(v) ? `<b>${v[0]}</b>${v[1] ? `<span>${v[1]}</span>` : ""}` : v}</span></label>`).join("");
+    return Object.entries(o).map(
+      ([k, v]) => `<label class="op2"><input type="${tipo}" name="${nome}" value="${k}" data-k="${nome}" ${sel(k) ? "checked" : ""} ${dis(k) ? "disabled" : ""}><span>${Array.isArray(v) ? `<b>${v[0]}</b>${v[1] ? `<span>${v[1]}</span>` : ""}` : v}</span></label>`
+    ).join("");
   },
   trio(nome, ops, v) {
     return `<div class="trio" role="radiogroup">${ops.map(([k, t]) => `<label><input type="radio" name="${nome}" value="${k}" data-k="${nome}" ${v === k ? "checked" : ""}>${t}</label>`).join("")}</div>`;
@@ -18542,21 +18968,45 @@ var TelaCaso = {
   grafico(m1, m2, cen) {
     const K = this.K, f = K.fim, me = K.meio, W = innerWidth < 900 ? 480 : 900, H = 300, L = 84, R = W - 110, seu = K.simular(m1, cen, m2).pt, t3 = Object.keys(this.atual.mercados).map((c) => K.simular(m1, c, m2).pt), tudo = [...t3.flat(), 0], mx = Math.max(...tudo) * 1.08 || (Math.min(...tudo) < 0 ? 0 : 10), mn = Math.min(...tudo);
     const x = (i) => L + (R - L) * i / f, y = (v) => 20 + (H - 60) * (mx - v) / (mx - mn), li = (a) => a.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(""), hi = seu.map((_, i) => Math.max(...t3.map((a) => a[i]))), lo = seu.map((_, i) => Math.min(...t3.map((a) => a[i]))), mi = K.valor?.f || ((v) => (v < 0 ? "−" : "") + (Math.abs(v) >= 999500 ? Math.abs(v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi" : Math.abs(Math.round(v / 1e3)) + " mil"));
-    return `<svg class="gr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${K.valor?.nome || "Caixa"} em ${f} meses: começa em ${mi(seu[0])} e termina em ${mi(seu[f])}."><path class="faixa" d="${li(hi)}${lo.map((v, i) => `L${x(i).toFixed(1)} ${y(v).toFixed(1)}`).reverse().join("")}Z"/><path class="e" d="M${L} ${y(0)}H${R}"/><path class="z" d="M${x(me)} 20V${H - 40}"/><path class="lin" d="${li(seu)}"/><text x="0" y="${y(0) + 6}">${K.valor ? 0 : "R$ 0"}</text>${Math.abs(y(seu[0]) - y(0)) > 22 ? `<text x="0" y="${y(seu[0]) + 6}">${mi(seu[0])}</text>` : ""}<text class="seu" x="${R + 10}" y="${y(seu[f]) + 6}">${mi(seu[f])}</text><text x="${x(me) - 30}" y="${H - 14}">mês ${me}</text><text x="${x(f) - 44}" y="${H - 14}">mês ${f}</text></svg>`;
+    return `<svg class="gr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${K.valor?.nome || "Caixa"} em ${f} meses: começa em ${mi(seu[0])} e termina em ${mi(seu[f])}."><path class="faixa" d="${li(hi)}${lo.map((v, i) => `L${x(i).toFixed(1)} ${y(v).toFixed(1)}`).reverse().join(
+      ""
+    )}Z"/><path class="e" d="M${L} ${y(0)}H${R}"/><path class="z" d="M${x(me)} 20V${H - 40}"/><path class="lin" d="${li(seu)}"/><text x="0" y="${y(0) + 6}">${K.valor ? 0 : "R$ 0"}</text>${Math.abs(y(seu[0]) - y(0)) > 22 ? `<text x="0" y="${y(seu[0]) + 6}">${mi(seu[0])}</text>` : ""}<text class="seu" x="${R + 10}" y="${y(seu[f]) + 6}">${mi(seu[f])}</text><text x="${x(me) - 30}" y="${H - 14}">mês ${me}</text><text x="${x(f) - 44}" y="${H - 14}">mês ${f}</text></svg>`;
   },
   tabela() {
     const S = this.S, K = this.K, ig = (a, b) => a.length === b.length && a.every((k) => b.includes(k)), ms = Object.keys(this.atual.mercados), prem = S.prem;
     const todas = Caso.combinacoes(K).map((m) => [m, ms.map((c) => K.simular(m, c, m, prem))]), mx = ms.map((_, i) => Math.max(...todas.map((x) => x[1][i].fim))), ordem = todas.sort((a, b) => a[0].length - b[0].length), melhor = ms.map((_, i) => ordem.find((x) => x[1][i].fim === mx[i])), l = ordem.filter((x) => x[0].length < 2 || ig(x[0], S.med) || melhor.includes(x));
-    return `<div class="rola" id="tabela-caso"><table class="p cmp"><tr><th>Decisão</th>${ms.map((c) => `<th class="n">${this.atual.mercados[c].nome}</th>`).join("")}</tr>${l.map(([m, r]) => `<tr class="${ig(m, S.med) ? "eu" : ""}"><td>${this.nomes(m)}${ig(m, S.med) ? " (a sua)" : ""}</td>${r.map((x, i) => `<td class="n ${(K.critico ? K.critico(x) : x.min < 0) ? "neg" : ""} ${x.fim === mx[i] ? "mx" : ""}">${(K.valor?.f || Caso.mil)(x.fim)}${K.celula(x).map((t) => `<small>${t}</small>`).join("")}</td>`).join("")}</tr>`).join("")}</table></div>`;
+    return `<div class="rola" id="tabela-caso"><table class="p cmp"><tr><th>Decisão</th>${ms.map((c) => `<th class="n">${this.atual.mercados[c].nome}</th>`).join("")}</tr>${l.map(
+      ([m, r]) => `<tr class="${ig(m, S.med) ? "eu" : ""}"><td>${this.nomes(m)}${ig(m, S.med) ? " (a sua)" : ""}</td>${r.map(
+        (x, i) => `<td class="n ${(K.critico ? K.critico(x) : x.min < 0) ? "neg" : ""} ${x.fim === mx[i] ? "mx" : ""}">${(K.valor?.f || Caso.mil)(x.fim)}${K.celula(
+          x
+        ).map((t) => `<small>${t}</small>`).join("")}</td>`
+      ).join("")}</tr>`
+    ).join("")}</table></div>`;
   },
   telas: [
     function() {
       const S = this.S, K = this.K;
-      return `<div class="mesa2">${this.dossie()}<div class="analise"><h1>O que você quer saber?</h1>${K.textos.investigar}${this.ops("checkbox", "perg", Object.fromEntries(Object.entries(K.perguntas).map(([k, v]) => [k, v[0]])), (k) => S.perg.includes(k), (k) => S.perg.includes(k) || S.perg.length >= K.maxPerg)}<p class="calib">${S.perg.length ? "O que você descobriu entrou no dossiê." : "O que você pedir entra no dossiê e não pode ser trocado."}</p>${this.pe("Fazer o diagnóstico")}</div></div>`;
+      return `<div class="mesa2">${this.dossie()}<div class="analise"><h1>O que você quer saber?</h1>${K.textos.investigar}${this.ops(
+        "checkbox",
+        "perg",
+        Object.fromEntries(Object.entries(K.perguntas).map(([k, v]) => [k, v[0]])),
+        (k) => S.perg.includes(k),
+        (k) => S.perg.includes(k) || S.perg.length >= K.maxPerg
+      )}<p class="calib">${S.perg.length ? "O que você descobriu entrou no dossiê." : "O que você pedir entra no dossiê e não pode ser trocado."}</p>${this.pe("Fazer o diagnóstico")}</div></div>`;
     },
     function() {
       const S = this.S, K = this.K;
-      return `<div class="mesa2">${this.dossie()}<div class="analise"><h1>${K.textos.pergunta}</h1>${K.textos.diagnosticar}${this.ops("radio", "causa", K.causas, (k) => S.causa === k)}<h3>O que cada fato diz sobre essa causa?</h3><p>"A favor" reforça a causa que você escolheu. "Contra" a enfraquece. "Não ajuda" vale para o fato que seria verdade de qualquer jeito.</p>${K.fatos.map((e, i) => `<div class="ev"><p>${e[0]}</p>${this.trio("ev" + i, [["favor", "A favor"], ["contra", "Contra"], ["neutro", "Não ajuda"]], S.ev[i])}</div>`).join("")}${this.pe("Tomar a decisão")}</div></div>`;
+      return `<div class="mesa2">${this.dossie()}<div class="analise"><h1>${K.textos.pergunta}</h1>${K.textos.diagnosticar}${this.ops("radio", "causa", K.causas, (k) => S.causa === k)}<h3>O que cada fato diz sobre essa causa?</h3><p>"A favor" reforça a causa que você escolheu. "Contra" a enfraquece. "Não ajuda" vale para o fato que seria verdade de qualquer jeito.</p>${K.fatos.map(
+        (e, i) => `<div class="ev"><p>${e[0]}</p>${this.trio(
+          "ev" + i,
+          [
+            ["favor", "A favor"],
+            ["contra", "Contra"],
+            ["neutro", "Não ajuda"]
+          ],
+          S.ev[i]
+        )}</div>`
+      ).join("")}${this.pe("Tomar a decisão")}</div></div>`;
     },
     function() {
       const S = this.S, K = this.K;
@@ -18565,28 +19015,48 @@ var TelaCaso = {
     function() {
       const S = this.S, K = this.K, livre = this.livre(), l = Caso.avaliacao(this.atual, S, K), ruim = S.dims.map((d, i) => d === "c" ? l[i].k.toLowerCase() : "").filter(Boolean);
       return `<div class="larga"><h1>Antes do resultado, o seu raciocínio</h1><p class="intro">Esta análise olha só para o que você podia saber na hora de decidir. O resultado ainda não existe: uma boa decisão pode dar errado, e uma ruim pode dar certo por sorte.</p>${l.map((d) => `<section class="dim"><div><h3>${d.k}</h3><span class="nv ${d.n}">${this.FORCA[d.n]}</span></div><div>${livre || d.n === "a" ? d.h : d.pista}</div></section>`).join("")}
-      <section class="dim"><div><h3>Argumentação</h3><span class="nv">Você avalia</span></div><div><p>A SOPHIA não consegue julgar um texto livre. Compare o seu com dois exemplos e diga de qual ele mais se aproxima.</p><p class="pre seu-texto">${esc(S.porque)}</p>${livre ? "" : '<p class="calib">Os exemplos são de outra empresa, uma padaria, para não entregar nada deste caso.</p>'}${this.ops("radio", "arg", livre ? K.exemplos : this.NEUTROS, (k) => S.arg === k, () => !!this.ver)}<p>${S.arg === "solida" ? "Confira se o seu texto também tem um número, uma alternativa descartada e uma condição para mudar de ideia." : S.arg ? "Faltam três coisas nesse tipo de resposta: um número que sustente, o motivo de descartar as outras e o que faria você mudar de ideia." : ""}</p></div></section>
+      <section class="dim"><div><h3>Argumentação</h3><span class="nv">Você avalia</span></div><div><p>A SOPHIA não consegue julgar um texto livre. Compare o seu com dois exemplos e diga de qual ele mais se aproxima.</p><p class="pre seu-texto">${esc(S.porque)}</p>${livre ? "" : '<p class="calib">Os exemplos são de outra empresa, uma padaria, para não entregar nada deste caso.</p>'}${this.ops(
+        "radio",
+        "arg",
+        livre ? K.exemplos : this.NEUTROS,
+        (k) => S.arg === k,
+        () => !!this.ver
+      )}<p>${S.arg === "solida" ? "Confira se o seu texto também tem um número, uma alternativa descartada e uma condição para mudar de ideia." : S.arg ? "Faltam três coisas nesse tipo de resposta: um número que sustente, o motivo de descartar as outras e o que faria você mudar de ideia." : ""}</p></div></section>
       ${this.atual.piloto ? `<section class="veredito"><span class="louros">${ICO.casos}</span><div><h2>${S.coroa ? "Este raciocínio valeria uma coroa" : "Num caso para valer, ainda faltaria um pouco"}</h2><p>${S.coroa ? "Nenhuma dimensão frágil e pelo menos três sólidas." : ruim.length ? `Ficou frágil em: ${ruim.join(", ")}.` : "Nada ficou frágil, mas seriam precisas três dimensões sólidas."} Pilotos não dão coroa. Aqui, as explicações já aparecem completas.</p></div></section>` : `<section class="veredito ${S.coroa ? "ouro" : ""}">${this.coroaSvg(this.atual.id)}<div><h2>${S.coroa ? "A coroa deste caso é sua" : "Ainda sem coroa"}</h2><p>${S.coroa ? `Nenhuma dimensão frágil e ${S.dims.filter((d) => d === "a").length} sólidas. Isso vale qualquer que seja o resultado a seguir.` : `${ruim.length ? `Ficou frágil em: ${ruim.join(", ")}.` : "Nada ficou frágil, mas são precisas três dimensões sólidas."} O caso volta em ${Caso.data(S.fechada + Caso.ESPERA * DIA)}, com outros números e outro mercado. Até lá, as explicações completas ficam guardadas, para você não voltar com a resposta pronta.`}</p></div></section>`}${this.pe("Ver o que aconteceu")}</div>`;
     },
     function() {
       const S = this.S, K = this.K, me = K.meio, m = this.atual.mercados[S.cen];
       if (!S.med2) {
         const r2 = K.simular(S.med, S.cen);
-        return `<div class="larga"><h1>Depois de ${me} meses</h1>${this.fatos(r2, me)}${this.conta(r2, me)}<h3>O que aconteceu no caminho</h3>${Caso.diario(K.comeco(S, r2))}<section class="vire"><h2>${m.titulo}</h2><p>${m.texto}</p></section><h3>Você muda alguma coisa?</h3>${K.textos.mudar}${this.ops("checkbox", "med2", Object.fromEntries(Object.entries(K.medidas).map(([k, v]) => [k, S.med.includes(k) ? v : K.depoisMedida?.[k] || v])), (k) => S.med.includes(k) || S.tmp.includes(k), (k) => S.med.includes(k))}${this.pe(`Seguir até o mês ${K.fim}`, "casoFim")}</div>`;
+        return `<div class="larga"><h1>Depois de ${me} meses</h1>${this.fatos(r2, me)}${this.conta(r2, me)}<h3>O que aconteceu no caminho</h3>${Caso.diario(K.comeco(S, r2))}<section class="vire"><h2>${m.titulo}</h2><p>${m.texto}</p></section><h3>Você muda alguma coisa?</h3>${K.textos.mudar}${this.ops(
+          "checkbox",
+          "med2",
+          Object.fromEntries(Object.entries(K.medidas).map(([k, v]) => [k, S.med.includes(k) ? v : K.depoisMedida?.[k] || v])),
+          (k) => S.med.includes(k) || S.tmp.includes(k),
+          (k) => S.med.includes(k)
+        )}${this.pe(`Seguir até o mês ${K.fim}`, "casoFim")}</div>`;
       }
       const r = K.simular(S.med, S.cen, S.med2);
-      return `<div class="larga"><h1>Depois de ${K.fim} meses</h1>${this.fatos(r, K.fim)}${this.conta(r, K.fim)}<h3>O que aconteceu no caminho</h3>${Caso.diario(K.depois(S, r, m))}<h3>${K.valor?.nome || "Caixa"}, mês a mês</h3>${this.grafico(S.med, S.med2, S.cen)}<p class="calib">A linha é o que aconteceu. A faixa mostra onde ela poderia estar se o mercado tivesse ido para outro lado.</p><h3>O que não se mede em reais</h3><ul class="efs">${K.efeitos(S, r).map(([d, t, p]) => `<li>${this.seta(d)}<strong>${t}</strong><p>${p}</p></li>`).join("")}</ul><p class="calib">Sem números de propósito: aqui o modelo só indica a direção e o motivo.</p>${this.pe("Comparar com as outras decisões")}</div>`;
+      return `<div class="larga"><h1>Depois de ${K.fim} meses</h1>${this.fatos(r, K.fim)}${this.conta(r, K.fim)}<h3>O que aconteceu no caminho</h3>${Caso.diario(K.depois(S, r, m))}<h3>${K.valor?.nome || "Caixa"}, mês a mês</h3>${this.grafico(S.med, S.med2, S.cen)}<p class="calib">A linha é o que aconteceu. A faixa mostra onde ela poderia estar se o mercado tivesse ido para outro lado.</p><h3>O que não se mede em reais</h3><ul class="efs">${K.efeitos(
+        S,
+        r
+      ).map(([d, t, p]) => `<li>${this.seta(d)}<strong>${t}</strong><p>${p}</p></li>`).join(
+        ""
+      )}</ul><p class="calib">Sem números de propósito: aqui o modelo só indica a direção e o motivo.</p>${this.pe("Comparar com as outras decisões")}</div>`;
     },
     function() {
       const S = this.S, K = this.K;
-      if (!this.livre()) return `<div class="larga"><h1>E se tivesse sido diferente?</h1><section class="guardado">${ICO.trava}<div><h2>Guardado até a coroa</h2><p>Aqui você vai comparar a sua decisão com as outras, em todos os mercados, e mexer nas premissas mais frágeis. Abrir agora entregaria a resposta da próxima tentativa.</p></div></section>${this.pe("Refletir")}</div>`;
+      if (!this.livre())
+        return `<div class="larga"><h1>E se tivesse sido diferente?</h1><section class="guardado">${ICO.trava}<div><h2>Guardado até a coroa</h2><p>Aqui você vai comparar a sua decisão com as outras, em todos os mercados, e mexer nas premissas mais frágeis. Abrir agora entregaria a resposta da próxima tentativa.</p></div></section>${this.pe("Refletir")}</div>`;
       return `<div class="larga"><h1>E se tivesse sido diferente?</h1><p class="intro">${K.rotulo ? "" : `Caixa no mês ${K.fim} se a decisão fosse tomada no início e nada mudasse depois. `}O traço dourado marca o maior valor de cada mercado, entre as ${2 ** Object.keys(K.medidas).length} combinações possíveis. Dinheiro não é tudo: veja também as outras linhas.</p>${K.rotulo ? `<p>${K.rotulo.texto} A tabela supõe que a decisão foi tomada no início e nada mudou depois.</p>` : ""}${this.tabela()}<p class="calib">${K.rotulo?.vermelho || "Em vermelho, o caixa ficou negativo em algum mês."}</p><section class="prem"><h3>Mexa nas premissas mais frágeis</h3>${K.premissas.map((p) => `<p><label for="pr-${p.k}">${p.t}: <strong id="prv-${p.k}">${p.f(S.prem[p.k])}</strong></label></p><p><input type="range" id="pr-${p.k}" data-k="prem-${p.k}" min="${p.min}" max="${p.max}" step="${p.passo}" value="${S.prem[p.k]}"></p>`).join("")}<p class="calib">Ninguém sabe esses números na hora de decidir. Se a melhor decisão muda quando você mexe neles, vale investigar antes.</p></section><details class="abre-conta"><summary>Todas as premissas deste modelo</summary>${K.modelo}</details>${this.pe("Refletir")}</div>`;
     },
     function() {
       const S = this.S, K = this.K, r = K.simular(S.med, S.cen, S.med2), o = K.prever(r), bom = K.foiBem(r), nome = (p, v, i) => p.ops.find((x) => x[0] === v)?.[i] || "";
       return `<div class="larga"><h1>O que fica</h1><h3>O que você previu e o que ocorreu</h3><table class="p"><tr><th></th><th>Você esperava</th><th>Aconteceu</th></tr>${K.previsoes.map((p) => `<tr><td>${p.nome[0].toUpperCase() + p.nome.slice(1)}</td><td>${nome(p, S.prev[p.k], 1)}</td><td>${nome(p, o[p.k], 2) || nome(p, o[p.k], 1)}</td></tr>`).join("")}</table>
       <h3>Raciocínio e resultado</h3><p>${S.coroa ? bom ? "Raciocínio firme e bom resultado. Veja na comparação se ele também resistiria aos outros mercados." : "O raciocínio foi firme, e o resultado não ajudou. Volte ao mês em que as coisas mudaram: ainda dava tempo de agir?" : bom ? "O resultado foi bom, mas o raciocínio teve pontos frágeis. Parte disso foi sorte. Em outro mercado, a mesma decisão poderia ter custado caro." : "O raciocínio teve pontos frágeis, e o resultado mostrou isso."}</p><p>Desta vez, o mercado foi: <strong>${this.atual.mercados[S.cen].nome.toLowerCase()}</strong>.</p>
-      <h3>Para reforçar</h3>${S.rever.length ? `<p>${this.atual.piloto ? "Estas unidades da Biblioteca tratam do que ficou menos firme." : S.coroa ? "Você ganhou a coroa. Estas unidades ajudam a firmar o que ficou parcial." : "Estas unidades voltam às suas Revisões."}</p><ul class="usa">${S.rever.filter((u) => UID[u]).map((u) => `<li><a href="#/unidade/${u}/0"><span class="caixa"></span><span><b>${u}</b> ${UID[u].titulo}</span>${ICO.seta}</a></li>`).join("")}</ul>` : `<p>Nenhuma lacuna clara neste caso.${this.atual.piloto ? ` Ele usa as unidades ${this.atual.unidades.join(", ")}, na Biblioteca.` : ""}</p>`}<label class="rot2" for="cs-ref">O que você faria diferente?</label><textarea id="cs-ref" rows="4" data-k="ref">${esc(S.ref)}</textarea>${this.pe(this.ver ? "Voltar aos casos" : "Encerrar o caso", "casoEncerra")}</div>`;
+      <h3>Para reforçar</h3>${S.rever.length ? `<p>${this.atual.piloto ? "Estas unidades da Biblioteca tratam do que ficou menos firme." : S.coroa ? "Você ganhou a coroa. Estas unidades ajudam a firmar o que ficou parcial." : "Estas unidades voltam às suas Revisões."}</p><ul class="usa">${S.rever.filter((u) => UID[u]).map(
+        (u) => `<li><a href="#/unidade/${u}/0"><span class="caixa"></span><span><b>${u}</b> ${UID[u].titulo}</span>${ICO.seta}</a></li>`
+      ).join("")}</ul>` : `<p>Nenhuma lacuna clara neste caso.${this.atual.piloto ? ` Ele usa as unidades ${this.atual.unidades.join(", ")}, na Biblioteca.` : ""}</p>`}<label class="rot2" for="cs-ref">O que você faria diferente?</label><textarea id="cs-ref" rows="4" data-k="ref">${esc(S.ref)}</textarea>${this.pe(this.ver ? "Voltar aos casos" : "Encerrar o caso", "casoEncerra")}</div>`;
     }
   ],
   seta: (d) => `<svg viewBox="0 0 24 24" class="${d > 0 ? "sobe" : d < 0 ? "cai" : ""}" role="img" aria-label="${d > 0 ? "melhora" : d < 0 ? "piora" : "sem mudança clara"}"><path d="${d > 0 ? "M12 20V5M5 12l7-7 7 7" : d < 0 ? "M12 4v15M5 12l7 7 7-7" : "M4 12h16"}"/></svg>`,
@@ -18698,12 +19168,16 @@ var TelaCaso = {
 document.addEventListener("input", (e) => {
   if (e.target.dataset.k && TelaCaso.S && rota()[0] === "caso") TelaCaso.muda(e.target);
 });
-document.addEventListener("toggle", (e) => {
-  const d = e.target.dataset?.doc;
-  if (d === void 0 || !TelaCaso.S || TelaCaso.ver) return;
-  const S = TelaCaso.S, i = +d;
-  S.abertos = e.target.open ? [.../* @__PURE__ */ new Set([...S.abertos, i])] : S.abertos.filter((x) => x !== i);
-}, true);
+document.addEventListener(
+  "toggle",
+  (e) => {
+    const d = e.target.dataset?.doc;
+    if (d === void 0 || !TelaCaso.S || TelaCaso.ver) return;
+    const S = TelaCaso.S, i = +d;
+    S.abertos = e.target.open ? [.../* @__PURE__ */ new Set([...S.abertos, i])] : S.abertos.filter((x) => x !== i);
+  },
+  true
+);
 
 // src/nucleo/ferramentas.js
 var Ferramenta = {
@@ -18758,16 +19232,33 @@ var Ferramenta = {
   conta: {
     gut: (r) => r.g && r.u && r.t ? [r.g * r.u * r.t, String(r.g * r.u * r.t)] : [-1, "–"],
     lnd: (r) => r.h && r.n ? [r.n - r.h, r.n > r.h ? String(r.n - r.h) : "Já atende"] : [-99, "–"],
-    eisenhower: (r) => [0, r.u && r.i ? { simsim: "Fazer agora", naosim: "Marcar um horário", simnao: "Delegar ou simplificar", naonao: "Cortar" }[r.u + r.i] : "–"],
-    pestel: (r) => [0, r.m && r.c ? { simsim: "Agir agora", simnao: "Criar um cenário", naosim: "Ajustar na rotina", naonao: "Deixar de lado" }[r.m + r.c] : "–"],
+    eisenhower: (r) => [
+      0,
+      r.u && r.i ? { simsim: "Fazer agora", naosim: "Marcar um horário", simnao: "Delegar ou simplificar", naonao: "Cortar" }[r.u + r.i] : "–"
+    ],
+    pestel: (r) => [
+      0,
+      r.m && r.c ? { simsim: "Agir agora", simnao: "Criar um cenário", naosim: "Ajustar na rotina", naonao: "Deixar de lado" }[r.m + r.c] : "–"
+    ],
     porques: (r) => [0, !r.item?.trim() ? "–" : r.ok === "sim" && r.prova?.trim() ? "Pode seguir" : "Ainda é palpite"],
-    kpi: (r) => [0, !r.item?.trim() ? "–" : !r.hoje?.trim() ? "Falta o valor de hoje" : !r.meta?.trim() ? "Falta a meta" : !r.dec?.trim() ? "Falta a decisão" : "Completo"],
+    kpi: (r) => [
+      0,
+      !r.item?.trim() ? "–" : !r.hoje?.trim() ? "Falta o valor de hoje" : !r.meta?.trim() ? "Falta a meta" : !r.dec?.trim() ? "Falta a decisão" : "Completo"
+    ],
     bpmn: (r, i) => [0, String(i + 1)],
     pareto(r, i, l) {
       const p = Ferramenta.partes(l).find((x) => x.r === r);
       return p ? [p.n, `${Math.round(p.p * 100)}% · ${Math.round(p.ac * 100)}%`] : [-1, "–"];
     },
-    lnt: (r) => [0, { "Não sabe fazer": "Treinar", "Falta tempo ou ferramenta": "Mudar a condição", "Uma regra ou prêmio atrapalha": "Rever a regra", "Ainda não sei": "Observar o trabalho" }[r.causa] || "–"]
+    lnt: (r) => [
+      0,
+      {
+        "Não sabe fazer": "Treinar",
+        "Falta tempo ou ferramenta": "Mudar a condição",
+        "Uma regra ou prêmio atrapalha": "Rever a regra",
+        "Ainda não sei": "Observar o trabalho"
+      }[r.causa] || "–"
+    ]
   },
   dados(chave) {
     const [id, n] = chave.split("/");
@@ -18776,12 +19267,22 @@ var Ferramenta = {
       return [e2.p, e2.ops, e2.ops.findIndex((o) => o[2]), e2.fim];
     }
     const e = FERRAMENTAS.escolher[n];
-    return [e.p + " Qual ferramenta ajuda mais agora?", e.ops.map((o) => [`<b>${this.POR[o].sigla}</b> · ${this.POR[o].nome}`, e.d[o]]), e.ops.indexOf(e.certa), ""];
+    return [
+      e.p + " Qual ferramenta ajuda mais agora?",
+      e.ops.map((o) => [`<b>${this.POR[o].sigla}</b> · ${this.POR[o].nome}`, e.d[o]]),
+      e.ops.indexOf(e.certa),
+      ""
+    ];
   },
   texto(f) {
     const m = f.modelo, x = this.meu(f.id), nome = { sim: "Sim", nao: "Não" }, bl = (l) => (l || []).filter((c) => x.v[c[0]]?.trim()).map((c) => `${c[1]}
 ${x.v[c[0]].trim()}`);
-    const ls = m.linhas ? x.l.filter((r) => Object.values(r).some((v) => v.trim())).map((r, i, l) => [...m.linhas.colunas.filter((c) => r[c[0]]?.trim()).map((c) => `${c[1]}: ${nome[r[c[0]]] && c[2] === "sim" ? nome[r[c[0]]] : (r[c[0]] || "–").trim()}`), `${m.linhas.titulo}: ${this.conta[m.linhas.calculo](r, i, l)[1]}`].join("\n")) : [];
+    const ls = m.linhas ? x.l.filter((r) => Object.values(r).some((v) => v.trim())).map(
+      (r, i, l) => [
+        ...m.linhas.colunas.filter((c) => r[c[0]]?.trim()).map((c) => `${c[1]}: ${nome[r[c[0]]] && c[2] === "sim" ? nome[r[c[0]]] : (r[c[0]] || "–").trim()}`),
+        `${m.linhas.titulo}: ${this.conta[m.linhas.calculo](r, i, l)[1]}`
+      ].join("\n")
+    ) : [];
     return [`${f.sigla}: ${f.nome}`, ...bl(m.antes), ...bl(m.campos), ...ls, ...bl(m.depois)].join("\n\n");
   },
   /* Cada item com a sua parte e o acumulado, do maior para o menor. */
@@ -18830,7 +19331,14 @@ var Desenho = {
       <path class="linha-p" d="M${v.map((z, i) => `${x(i)} ${y(z.ac)}`).join("L")}"/>${v.map((z, i) => `<circle class="ponto-p" cx="${x(i)}" cy="${y(z.ac)}" r="5"/><text class="forte" x="${x(i)}" y="${y(z.ac) - 12}" text-anchor="middle">${Math.round(z.ac * 100)}%</text>`).join("")}</svg>`;
   },
   peixe(v, efeito) {
-    const fam = [["met", "Método"], ["maq", "Máquina"], ["pes", "Pessoas"], ["mat", "Material"], ["med", "Medida"], ["amb", "Ambiente"]];
+    const fam = [
+      ["met", "Método"],
+      ["maq", "Máquina"],
+      ["pes", "Pessoas"],
+      ["mat", "Material"],
+      ["med", "Medida"],
+      ["amb", "Ambiente"]
+    ];
     const osso = ([k, t], i) => {
       const c = i % 3, cima = i < 3, x = 250 + c * 235, s = cima ? -1 : 1, y0 = 200, y1 = y0 + s * 140, cs = String(v[k] || "").split(/\n|;/).map((z) => z.trim()).filter(Boolean).slice(0, 2);
       return `<path class="osso" d="M${x} ${y0}L${x - 62} ${y1}"/><text class="forte" x="${x - 62}" y="${y1 + (cima ? -10 : 24)}" text-anchor="middle">${t}</text>${cs.map((z, j) => {
@@ -18908,7 +19416,9 @@ var TelaFerramenta = {
     const card = (f) => `<li class="caso-c fer-c">${`<div class="cc-topo">${this.sinal(f.id)}<h3>${f.sigla}</h3></div>`}<p class="fer-n">${f.nome}</p><p class="cc-res">${f.frase}</p><div class="acao"><a class="bt2" href="#/ferramenta/${f.id}">${Ferramenta.tem(f.id) ? "Continuar o meu modelo" : "Aprender e usar"}${ICO.seta}</a></div></li>`;
     return `<h1>Ferramentas</h1><p class="intro">Métodos para analisar uma situação, escolher prioridades e agir. Cada um traz os limites, um exemplo e um modelo para você preencher com o seu próprio caso.</p>
     <a class="bt seguir fer-ir" href="#/ferramentas/escolher"><span><b>Qual ferramenta usar?</b><span>${FERRAMENTAS.escolher.length} situações para treinar a escolha</span></span>${ICO.seta}</a>
-    ${FERRAMENTAS.grupos.map(([g, t]) => `<section class="cc-grupo"><h3>${t}</h3><ul class="casos">${FERRAMENTAS.lista.filter((f) => f.grupo === g).map(card).join("")}</ul></section>`).join("")}`;
+    ${FERRAMENTAS.grupos.map(
+      ([g, t]) => `<section class="cc-grupo"><h3>${t}</h3><ul class="casos">${FERRAMENTAS.lista.filter((f) => f.grupo === g).map(card).join("")}</ul></section>`
+    ).join("")}`;
   },
   exemplo(f) {
     const [t, pares, tab, des] = f.exemplo;
@@ -18918,7 +19428,10 @@ var TelaFerramenta = {
     const m = f.modelo, x = Ferramenta.meu(f.id), campo = ([k, t, d]) => `<label class="fer-campo"><b>${t}</b><span>${d}</span><textarea rows="3" data-m="fcampo" data-k="${k}">${esc(x.v[k] || "")}</textarea></label>`, L = m.linhas;
     const celula = (c, r, i) => {
       const [k, t, tipo, ops] = c, v = r[k] || "", id = `f-${i}-${k}`;
-      return `<label class="c-${tipo}"><span class="rt">${t}</span>${tipo === "texto" ? `<textarea id="${id}" rows="1" data-m="flinha" data-i="${i}" data-k="${k}">${esc(v)}</textarea>` : tipo === "numero" ? `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" maxlength="12" data-m="flinha" data-i="${i}" data-k="${k}" value="${esc(v)}">` : `<select id="${id}" data-m="flinha" data-i="${i}" data-k="${k}"><option value="">–</option>${(tipo === "nota" ? ["1", "2", "3", "4", "5"].map((n) => [n, n]) : tipo === "sim" ? [["sim", "Sim"], ["nao", "Não"]] : ops.map((o) => [o, o])).map(([a, b]) => `<option value="${a}"${a === v ? " selected" : ""}>${b}</option>`).join("")}</select>`}</label>`;
+      return `<label class="c-${tipo}"><span class="rt">${t}</span>${tipo === "texto" ? `<textarea id="${id}" rows="1" data-m="flinha" data-i="${i}" data-k="${k}">${esc(v)}</textarea>` : tipo === "numero" ? `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" maxlength="12" data-m="flinha" data-i="${i}" data-k="${k}" value="${esc(v)}">` : `<select id="${id}" data-m="flinha" data-i="${i}" data-k="${k}"><option value="">–</option>${(tipo === "nota" ? ["1", "2", "3", "4", "5"].map((n) => [n, n]) : tipo === "sim" ? [
+        ["sim", "Sim"],
+        ["nao", "Não"]
+      ] : ops.map((o) => [o, o])).map(([a, b]) => `<option value="${a}"${a === v ? " selected" : ""}>${b}</option>`).join("")}</select>`}</label>`;
     };
     const ls = L && Ferramenta.linhas(f.id);
     return (m.antes || []).map(campo).join("") + (m.campos ? `<div class="fer-campos${m.quadro ? " quadros" : ""}">${m.campos.map(campo).join("")}</div>` : "") + (L ? `${L.ajuda ? `<p class="m2">${L.ajuda}</p>` : ""}<ol class="fer-linhas" style="--cols:${L.colunas.map((c) => c[2] === "texto" ? "minmax(0,2fr)" : c[2] === "escolha" ? "minmax(0,1.6fr)" : c[2] === "numero" ? "118px" : "92px").join(" ")} ${["gut", "lnd", "bpmn"].includes(L.calculo) ? "92px" : "minmax(0,1fr)"} 44px">${ls.map((r, i) => `<li>${L.colunas.map((c) => celula(c, r, i)).join("")}<div class="c-res"><span class="rt">${L.titulo}</span><output id="f-res-${i}">${Ferramenta.conta[L.calculo](r, i, ls)[1]}</output></div><button type="button" class="remove" data-a="ferTira" data-i="${i}" aria-label="Remover a linha ${i + 1}">${ICO.x}</button></li>`).join("")}</ol>
@@ -18932,7 +19445,8 @@ var TelaFerramenta = {
   pergunta(chave, p, ops, certa, fim, titulo) {
     const o = this.ordens[chave] ||= embaralha(ops.map((_, i) => i)), r = this.resp[chave] || {}, k = "p-" + chave.replace("/", "-");
     let h = `<section class="fer-perg" id="${k}" tabindex="-1"><p class="sobre">${titulo}</p><h3 class="enunciado">${p}</h3>`;
-    if (!r.feito) return h + `<fieldset class="ops"><legend class="so-leitor">Alternativas</legend>${o.map((i) => `<label class="op"><input type="radio" name="${k}" value="${i}" data-m="fop" data-k="${chave}" ${r.sel === i ? "checked" : ""}><span>${ops[i][0]}</span></label>`).join("")}</fieldset><p class="erro" role="alert">${r.erro || ""}</p><button type="button" class="bt" data-a="ferResponde" data-k="${chave}">Responder ${ICO.seta}</button></section>`;
+    if (!r.feito)
+      return h + `<fieldset class="ops"><legend class="so-leitor">Alternativas</legend>${o.map((i) => `<label class="op"><input type="radio" name="${k}" value="${i}" data-m="fop" data-k="${chave}" ${r.sel === i ? "checked" : ""}><span>${ops[i][0]}</span></label>`).join("")}</fieldset><p class="erro" role="alert">${r.erro || ""}</p><button type="button" class="bt" data-a="ferResponde" data-k="${chave}">Responder ${ICO.seta}</button></section>`;
     const ok = r.sel === certa, bloco = (i, t) => `<div class="esc"><p class="rot">${t}</p><p class="tx">${ops[i][0]}</p><p>${ops[i][1]}</p></div>`;
     return h + `<div class="retorno"><h3 class="${ok ? "solido" : "rever"}">${ok ? "Raciocínio sólido" : "Vale rever"}</h3>${bloco(r.sel, "Sua escolha")}${ok ? "" : bloco(certa, "A mais forte")}<details><summary>Ver as outras alternativas</summary>${o.filter((i) => i !== r.sel && i !== certa).map((i) => bloco(i, "Alternativa")).join("")}</details>${fim ? `<p class="principio">${fim}</p>` : ""}</div></section>`;
   },
@@ -18948,12 +19462,23 @@ var TelaFerramenta = {
     const f = Ferramenta.POR[id], par = f.par && Ferramenta.POR[f.par], sw = id === "tows" && Ferramenta.tem("swot") && Ferramenta.meu("swot").v;
     return `<a class="volta" href="#/ferramentas">${ICO.seta}Ferramentas</a><div class="fer-topo">${this.sinal(id)}<div><h1>${f.sigla}</h1><p>${f.nome}</p></div></div>
     <p class="intro">${f.intro}</p>
-    <div class="atalhos fer-ind">${[["passos", "Passo a passo"], ["exemplo", "Exemplo"], ["modelo", "Meu modelo"], ["praticar", "Praticar"], ["origem", "Origem"]].map(([k, t]) => `<button type="button" data-a="ferVai" data-k="${k}">${t}</button>`).join("")}</div>
+    <div class="atalhos fer-ind">${[
+      ["passos", "Passo a passo"],
+      ["exemplo", "Exemplo"],
+      ["modelo", "Meu modelo"],
+      ["praticar", "Praticar"],
+      ["origem", "Origem"]
+    ].map(([k, t]) => `<button type="button" data-a="ferVai" data-k="${k}">${t}</button>`).join("")}</div>
     <div class="fer-duas"><section><h2>Quando usar</h2><ul>${f.quando.map((x) => `<li>${x}</li>`).join("")}</ul></section><section><h2>Quando não usar</h2><ul>${f.nao.map((x) => `<li>${x}</li>`).join("")}</ul></section></div>
     <section id="fer-passos" tabindex="-1"><h2>Passo a passo</h2><ol class="fer-passos">${f.passos.map((x) => `<li><span>${x}</span></li>`).join("")}</ol></section>
     <section id="fer-exemplo" tabindex="-1"><h2>Exemplo preenchido</h2>${this.exemplo(f)}</section>
     <section id="fer-modelo" tabindex="-1"><h2>Meu modelo</h2><p>Use uma situação sua: do trabalho, de um projeto ou de um negócio que você conhece.</p>
-    ${sw ? `<details class="abre-swot"><summary>Ver a minha SWOT</summary>${[["s", "Forças"], ["w", "Fraquezas"], ["o", "Oportunidades"], ["t", "Ameaças"]].map(([k, t]) => `<p class="rot">${t}</p><p class="pre">${esc(sw[k] || "Em branco")}</p>`).join("")}</details>` : ""}${this.modelo(f)}</section>
+    ${sw ? `<details class="abre-swot"><summary>Ver a minha SWOT</summary>${[
+      ["s", "Forças"],
+      ["w", "Fraquezas"],
+      ["o", "Oportunidades"],
+      ["t", "Ameaças"]
+    ].map(([k, t]) => `<p class="rot">${t}</p><p class="pre">${esc(sw[k] || "Em branco")}</p>`).join("")}</details>` : ""}${this.modelo(f)}</section>
     <section id="fer-praticar" tabindex="-1"><h2>Praticar</h2>${f.exs.map((e, i) => this.pergunta(`${id}/${i}`, ...Ferramenta.dados(`${id}/${i}`), `Situação ${i + 1} de ${f.exs.length}`)).join("")}</section>
     <section id="fer-origem" tabindex="-1"><h2>De onde vem</h2><p>${f.origem}</p><details><summary>Fontes</summary><ul class="fer-fontes">${f.fontes.map((x) => `<li>${x}</li>`).join("")}</ul></details></section>
     <section><h2>Continue por aqui</h2><ul class="usa">${par ? `<li><a href="#/ferramenta/${par.id}">${ICO.ferramentas}<span>${par.sigla}<small>${par.nome}</small></span>${ICO.seta}</a></li>` : ""}${f.unidades.map((u) => `<li><a href="#/unidade/${u}/0">${ICO.biblioteca}<span>${UID[u].titulo}<small>Unidade ${u}</small></span>${ICO.seta}</a></li>`).join("")}</ul></section>`;
@@ -18984,29 +19509,32 @@ var TelaFerramenta = {
         else delete r[k];
       }
     });
-    if (m === "flinha") Ferramenta.meu(f.id).l.forEach((r, n, l) => {
-      const o = document.getElementById("f-res-" + n);
-      if (o) o.textContent = Ferramenta.conta[f.modelo.linhas.calculo](r, n, l)[1];
-    });
+    if (m === "flinha")
+      Ferramenta.meu(f.id).l.forEach((r, n, l) => {
+        const o = document.getElementById("f-res-" + n);
+        if (o) o.textContent = Ferramenta.conta[f.modelo.linhas.calculo](r, n, l)[1];
+      });
     const d = document.getElementById("f-des");
     if (d) d.innerHTML = this.desenho(f);
   },
   async copia() {
     const f = Ferramenta.POR[rota()[1]], s = Ferramenta.texto(f);
     let ok = Ferramenta.tem(f.id);
-    if (ok) try {
-      await navigator.clipboard.writeText(s);
-    } catch (e) {
-      const t = document.createElement("textarea");
-      t.value = s;
-      document.body.append(t);
-      t.select();
-      ok = document.execCommand("copy");
-      t.remove();
-      document.getElementById("f-copia")?.focus({ preventScroll: true });
-    }
+    if (ok)
+      try {
+        await navigator.clipboard.writeText(s);
+      } catch (e) {
+        const t = document.createElement("textarea");
+        t.value = s;
+        document.body.append(t);
+        t.select();
+        ok = document.execCommand("copy");
+        t.remove();
+        document.getElementById("f-copia")?.focus({ preventScroll: true });
+      }
     const a = document.getElementById("f-aviso");
-    if (a) a.textContent = !Ferramenta.tem(f.id) ? "O modelo ainda está em branco." : ok ? "Modelo copiado. Cole em um documento ou em uma mensagem." : "O navegador não deixou copiar.";
+    if (a)
+      a.textContent = !Ferramenta.tem(f.id) ? "O modelo ainda está em branco." : ok ? "Modelo copiado. Cole em um documento ou em uma mensagem." : "O navegador não deixou copiar.";
   },
   acoes: {
     ferVai(b) {
@@ -19030,18 +19558,26 @@ var TelaFerramenta = {
       TelaFerramenta.redesenha(`f-${E.modelos[id].l.length - 1}-item`);
     },
     ferTira(b) {
-      Ferramenta.mudar(rota()[1], (m) => {
-        m.l.splice(+b.dataset.i, 1);
-        if (!m.l.length) m.l.push({});
-      }, 1);
+      Ferramenta.mudar(
+        rota()[1],
+        (m) => {
+          m.l.splice(+b.dataset.i, 1);
+          if (!m.l.length) m.l.push({});
+        },
+        1
+      );
       TelaFerramenta.redesenha("f-mais");
     },
     ferOrdena() {
       const id = rota()[1], c = Ferramenta.conta[Ferramenta.POR[id].modelo.linhas.calculo];
-      Ferramenta.mudar(id, (m) => {
-        const o = new Map(m.l.map((r, i) => [r, c(r, i, m.l)[0]]));
-        m.l.sort((a, b) => o.get(b) - o.get(a));
-      }, 1);
+      Ferramenta.mudar(
+        id,
+        (m) => {
+          const o = new Map(m.l.map((r, i) => [r, c(r, i, m.l)[0]]));
+          m.l.sort((a, b) => o.get(b) - o.get(a));
+        },
+        1
+      );
       TelaFerramenta.redesenha("f-ord");
     },
     ferCopia() {
@@ -19055,10 +19591,14 @@ var TelaFerramenta = {
       } else {
         TelaFerramenta.apagar = "";
         TelaFerramenta.aviso = "Modelo apagado.";
-        Ferramenta.mudar(id, (m) => {
-          m.v = {};
-          m.l = [];
-        }, 1);
+        Ferramenta.mudar(
+          id,
+          (m) => {
+            m.v = {};
+            m.l = [];
+          },
+          1
+        );
       }
       TelaFerramenta.redesenha("f-apaga");
     }
@@ -19073,11 +19613,13 @@ var TelaFerramenta = {
 // src/telas/biblioteca.js
 function biblioteca() {
   return `<h1>Biblioteca</h1><p class="intro">São ${CONTEUDO.modulos.length} módulos e ${CONTEUDO.unidades.length} unidades. Você pode seguir a ordem ou começar pelo que mais lhe interessa.</p><div class="atalhos"><button type="button" data-a="glossario">${ICO.biblioteca}Abrir o glossário<span id="gl-selo"></span></button></div>
-  <div class="mods">${CONTEUDO.modulos.map((m) => `<section id="mod-${m.n}">${recorte(m.n, 3, 2.6, doModulo(m.n).length ? "" : "breve")}<h2><span>${m.n}</span> ${m.t}</h2><ul class="unids">${m.u.map((t, i) => {
-    const id = m.n + "." + (i + 1);
-    const u = UID[id], ok = u && pronta(u);
-    return u ? `<li><a class="${ok ? "feita" : ""}" href="#/unidade/${id}/${ok ? 0 : un(id).sec}"><span class="n">${id}</span><span class="t">${t}${ok ? '<span class="so-leitor">, concluída</span>' : ""}</span>${ok ? ICO.certo : ICO.seta}</a></li>` : `<li><span class="linha-b"><span class="n">${id}</span><span class="t">${t}</span></span></li>`;
-  }).join("")}</ul></section>`).join("")}</div>
+  <div class="mods">${CONTEUDO.modulos.map(
+    (m) => `<section id="mod-${m.n}">${recorte(m.n, 3, 2.6, doModulo(m.n).length ? "" : "breve")}<h2><span>${m.n}</span> ${m.t}</h2><ul class="unids">${m.u.map((t, i) => {
+      const id = m.n + "." + (i + 1);
+      const u = UID[id], ok = u && pronta(u);
+      return u ? `<li><a class="${ok ? "feita" : ""}" href="#/unidade/${id}/${ok ? 0 : un(id).sec}"><span class="n">${id}</span><span class="t">${t}${ok ? '<span class="so-leitor">, concluída</span>' : ""}</span>${ok ? ICO.certo : ICO.seta}</a></li>` : `<li><span class="linha-b"><span class="n">${id}</span><span class="t">${t}</span></span></li>`;
+    }).join("")}</ul></section>`
+  ).join("")}</div>
   ${Livro.html()}`;
 }
 function unidade(id, n) {
@@ -19110,15 +19652,20 @@ function telaExercicio() {
   let h = `<p class="sobre">${X.origem === "oraculo" ? X.inedito ? "Desafio inédito" : "Já respondido antes" : X.origem === "revisao" ? "Revisão" : `Exercício ${u.exercicios.filter((x) => !x.oraculo).findIndex((x) => x.id === q.id) + 1} de ${u.exercicios.filter((x) => !x.oraculo).length}`}${oculto || X.origem === "unidade" ? "" : " · " + (q.liga || [q.unidade]).map((i) => esc(UID[i].titulo)).join(" + ")}</p>
   <h2 class="enunciado">${q.tipo === "calculo" ? q.enunciado(X.vars) : q.enunciado}</h2>`;
   if (q.tipo === "escrita") return h + telaEscrita(q);
-  if (X.fase === "dica") h += `<div class="aviso" id="resultado" tabindex="-1"><strong class="rever">Vale rever.</strong> ${q.dica} <span>Tente mais uma vez.</span></div>`;
+  if (X.fase === "dica")
+    h += `<div class="aviso" id="resultado" tabindex="-1"><strong class="rever">Vale rever.</strong> ${q.dica} <span>Tente mais uma vez.</span></div>`;
   if (!fim) {
-    if (q.tipo === "escolha") h += `<fieldset class="ops"><legend class="so-leitor">Alternativas</legend>${X.ordem.map((i) => {
-      const usada = X.fase === "dica" && X.primeira === i;
-      return `<label class="op${usada ? " usada" : ""}"><input type="radio" name="op" value="${i}" data-m="sel" ${X.sel === i ? "checked" : ""} ${usada ? "disabled" : ""}><span>${q.ops[i].t}${usada ? " <em>(primeira tentativa)</em>" : ""}</span></label>`;
-    }).join("")}</fieldset>`;
-    if (q.tipo === "calculo") h += `<label class="campo">${q.rotulo || "Sua resposta, em reais"}<input id="valor" inputmode="decimal" autocomplete="off" value="${esc(X.valor)}" data-m="valor"></label>`;
-    if (q.tipo === "ordem") h += `<ol class="ordem">${X.ordem.map((v, i) => `<li><span>${q.itens[v][0]}</span><span class="setas"><button type="button" data-a="sobe" data-i="${i}" id="s${v}" ${i ? "" : "disabled"} aria-label="Subir: ${esc(q.itens[v][0])}">↑</button><button type="button" data-a="desce" data-i="${i}" id="d${v}" ${i < X.ordem.length - 1 ? "" : "disabled"} aria-label="Descer: ${esc(q.itens[v][0])}">↓</button></span></li>`).join("")}</ol>`;
-    if (X.fase === "responder") h += `<div class="pe"><fieldset class="nivel"><legend>Qual é a sua confiança?</legend>${[1, 2, 3].map((n) => `<label><input type="radio" name="conf" value="${n}" data-m="conf" ${X.conf === n ? "checked" : ""}><span>${CONF[n][0].toUpperCase() + CONF[n].slice(1)}</span></label>`).join("")}</fieldset>`;
+    if (q.tipo === "escolha")
+      h += `<fieldset class="ops"><legend class="so-leitor">Alternativas</legend>${X.ordem.map((i) => {
+        const usada = X.fase === "dica" && X.primeira === i;
+        return `<label class="op${usada ? " usada" : ""}"><input type="radio" name="op" value="${i}" data-m="sel" ${X.sel === i ? "checked" : ""} ${usada ? "disabled" : ""}><span>${q.ops[i].t}${usada ? " <em>(primeira tentativa)</em>" : ""}</span></label>`;
+      }).join("")}</fieldset>`;
+    if (q.tipo === "calculo")
+      h += `<label class="campo">${q.rotulo || "Sua resposta, em reais"}<input id="valor" inputmode="decimal" autocomplete="off" value="${esc(X.valor)}" data-m="valor"></label>`;
+    if (q.tipo === "ordem")
+      h += `<ol class="ordem">${X.ordem.map((v, i) => `<li><span>${q.itens[v][0]}</span><span class="setas"><button type="button" data-a="sobe" data-i="${i}" id="s${v}" ${i ? "" : "disabled"} aria-label="Subir: ${esc(q.itens[v][0])}">↑</button><button type="button" data-a="desce" data-i="${i}" id="d${v}" ${i < X.ordem.length - 1 ? "" : "disabled"} aria-label="Descer: ${esc(q.itens[v][0])}">↓</button></span></li>`).join("")}</ol>`;
+    if (X.fase === "responder")
+      h += `<div class="pe"><fieldset class="nivel"><legend>Qual é a sua confiança?</legend>${[1, 2, 3].map((n) => `<label><input type="radio" name="conf" value="${n}" data-m="conf" ${X.conf === n ? "checked" : ""}><span>${CONF[n][0].toUpperCase() + CONF[n].slice(1)}</span></label>`).join("")}</fieldset>`;
     else h += '<div class="pe">';
     return h + `<p class="erro" id="erro" role="alert">${X.erro}</p>${X.origem === "oraculo" && X.fase === "responder" ? '<button type="button" class="bt2" data-a="sortear">Sortear outra</button>' : ""}<button type="button" class="bt" data-a="confirmar">Responder ${ICO.seta}</button></div>`;
   }
@@ -19129,18 +19676,22 @@ function telaExercicio() {
     h += X.ok1 ? bloco(f, "Sua escolha") : bloco(X.primeira, "Sua primeira escolha") + (X.ok2 ? "" : bloco(X.segunda, "Sua segunda escolha")) + bloco(f, X.ok2 ? "Sua segunda escolha, a mais forte" : "A mais forte");
     h += `<p><strong>Comparação:</strong> ${q.comp_txt}</p>`;
     const resto = q.ops.map((_, i) => i).filter((i) => i !== f && i !== X.primeira && i !== X.segunda);
-    if (resto.length) h += `<details><summary>Ver as outras alternativas</summary>${resto.map((i) => bloco(i, "Alternativa")).join("")}</details>`;
+    if (resto.length)
+      h += `<details><summary>Ver as outras alternativas</summary>${resto.map((i) => bloco(i, "Alternativa")).join("")}</details>`;
   } else if (q.tipo === "calculo") {
     if (!X.ok1) h += `<p><strong>Sua primeira resposta, ${comUnidade(q, X.primeira)}:</strong> ${msgErro(q)}</p>`;
     h += `<p><strong>Resolução:</strong> ${q.resolucao(X.vars)}</p>`;
-  } else h += (X.ok1 ? "" : `<details><summary>Ver a sua primeira ordem</summary><ol>${X.primeira.map((i) => `<li>${q.itens[i][0]}</li>`).join("")}</ol></details>`) + `<p>Uma ordem bem justificada:</p><ol class="just">${q.itens.map((i) => `<li><strong>${i[0]}</strong> ${i[1]}</li>`).join("")}</ol>`;
+  } else
+    h += (X.ok1 ? "" : `<details><summary>Ver a sua primeira ordem</summary><ol>${X.primeira.map((i) => `<li>${q.itens[i][0]}</li>`).join("")}</ol></details>`) + `<p>Uma ordem bem justificada:</p><ol class="just">${q.itens.map((i) => `<li><strong>${i[0]}</strong> ${i[1]}</li>`).join("")}</ol>`;
   h += `<p class="principio">${q.principio}</p><p class="calib">${cal}</p></div>`;
   return h + (X.concluiu ? `<p class="conclui">${ICO.certo}Unidade ${u.id} concluída. ${Caso.abriu(u.id).length ? `Caso liberado: ${Caso.abriu(u.id).join(", ")}.` : "Os outros exercícios são treino."}</p>` : "") + `<div class="acoes">${proximo()}<a class="bt2" href="#/unidade/${q.unidade}/${u.secoes.findIndex((s) => s.id === q.secao)}">Reler: ${u.secoes.find((s) => s.id === q.secao).t}</a></div>`;
 }
 function proximo() {
   const q = X.q, u = UID[q.unidade];
-  if (X.origem === "oraculo") return `<button type="button" class="bt" data-a="sortear">Outra pergunta ${ICO.seta}</button><button type="button" class="bt2" data-a="limiar">Mudar o sorteio</button>`;
-  if (X.origem === "revisao") return pendentes().length ? `<button type="button" class="bt" data-a="revisar">Próxima revisão</button>` : `<a class="bt" href="#/agora">Revisões concluídas</a>`;
+  if (X.origem === "oraculo")
+    return `<button type="button" class="bt" data-a="sortear">Outra pergunta ${ICO.seta}</button><button type="button" class="bt2" data-a="limiar">Mudar o sorteio</button>`;
+  if (X.origem === "revisao")
+    return pendentes().length ? `<button type="button" class="bt" data-a="revisar">Próxima revisão</button>` : `<a class="bt" href="#/agora">Revisões concluídas</a>`;
   const l = u.exercicios.filter((x) => !x.oraculo), p = l[l.findIndex((x) => x.id === q.id) + 1];
   const v = X.concluiu && CONTEUDO.unidades[CONTEUDO.unidades.indexOf(u) + 1];
   return p ? `<a class="bt" href="#/exercicio/${p.id}">Próximo exercício</a>${v && !un(v.id).conceito ? `<a class="bt2" href="#/unidade/${v.id}/${un(v.id).sec}">Próxima unidade: ${v.id}</a>` : ""}` : un(u.id).conceito ? (() => {
@@ -19149,7 +19700,8 @@ function proximo() {
   })() : `<a class="bt" href="#/unidade/${u.id}/${un(u.id).sec}">Voltar à unidade</a>`;
 }
 function telaEscrita(q) {
-  if (X.fase !== "retorno") return `<label class="campo largo">Sua resposta<textarea id="texto" rows="9" data-m="texto">${esc(X.texto)}</textarea></label>${X.retomado ? '<p class="calib">Continuando do seu rascunho.</p>' : ""}<p class="erro" id="erro" role="alert">${X.erro}</p><button type="button" class="bt" data-a="escrever">Comparar com a referência</button>`;
+  if (X.fase !== "retorno")
+    return `<label class="campo largo">Sua resposta<textarea id="texto" rows="9" data-m="texto">${esc(X.texto)}</textarea></label>${X.retomado ? '<p class="calib">Continuando do seu rascunho.</p>' : ""}<p class="erro" id="erro" role="alert">${X.erro}</p><button type="button" class="bt" data-a="escrever">Comparar com a referência</button>`;
   return `<div class="retorno" id="resultado" tabindex="-1"><h3>Compare as duas respostas</h3><div class="duas"><div class="esc"><p class="rot">A sua</p><p class="pre">${esc(X.texto)}</p></div><div class="esc"><p class="rot">Uma referência</p><p>${q.referencia}</p></div></div>
   <fieldset class="crit"><legend>O que a sua resposta já faz?</legend>${q.criterios.map((c, i) => `<label><input type="checkbox" value="${i}" data-m="crit" ${X.crit.includes(i) ? "checked" : ""}><span>${c}</span></label>`).join("")}</fieldset>
   <p class="principio">${q.principio}</p><p class="calib">Sua resposta foi guardada em Progresso. A autoavaliação não conta para as competências.</p></div><div class="acoes">${proximo()}<button type="button" class="bt2" data-a="reescrever">Reescrever minha resposta</button></div>`;
@@ -19174,7 +19726,8 @@ function exercicio(id) {
 function revisar() {
   if (!X || X.origem !== "revisao") {
     const p = pendentes();
-    if (!p.length) return `<h1>Revisões</h1><p>Nenhuma questão para revisar agora. As questões voltam com o tempo, conforme suas respostas.</p><a class="bt" href="#/agora">Voltar ao mapa</a>`;
+    if (!p.length)
+      return `<h1>Revisões</h1><p>Nenhuma questão para revisar agora. As questões voltam com o tempo, conforme suas respostas.</p><a class="bt" href="#/agora">Voltar ao mapa</a>`;
     comecar(p[0], "revisao");
   }
   return `<div class="exer quadro">${telaExercicio()}</div>`;
@@ -19193,10 +19746,12 @@ function laboratorio(id) {
     return `<h1>Laboratório</h1><p class="intro">Responda sem consultar. Você tem duas tentativas, com uma dica entre elas. O registro considera a primeira.</p>
     <a class="bt seguir lab-ir" href="#/exercicio/${prox2.id}"><span><b>${ini ? "Continuar praticando" : "Praticar agora"}</b><span>${s.u.id} ${s.u.titulo}</span></span>${ICO.seta}</a>
     <p class="legenda"><span><i class="m solida"></i>Raciocínio sólido</span><span><i class="m revisar-m"></i>Vale rever</span><span><i class="m escrita-m"></i>Resposta escrita</span><span><i class="m"></i>A fazer</span></p>
-    ${CONTEUDO.modulos.filter((m) => doModulo(m.n).length).map((m) => `<section class="bancada">${recorte(m.n, 3.4, 1.05)}<div><h2><span>${m.n}</span> ${m.t}</h2><ol>${doModulo(m.n).map((u2) => {
-      const l3 = comuns(u2), n2 = l3.filter(feito).length;
-      return `<li><a href="#/laboratorio/${u2.id}"><span class="n">${u2.id}</span><span class="t">${u2.titulo}</span><span class="marcas" aria-hidden="true">${l3.map((q) => `<i class="m ${marca(q)[0]}"></i>`).join("")}</span><span class="st">${n2 === l3.length ? "Completo" : n2 ? `${n2} de ${l3.length} feitos` : `${l3.length} exercícios`}</span></a></li>`;
-    }).join("")}</ol></div></section>`).join("")}
+    ${CONTEUDO.modulos.filter((m) => doModulo(m.n).length).map(
+      (m) => `<section class="bancada">${recorte(m.n, 3.4, 1.05)}<div><h2><span>${m.n}</span> ${m.t}</h2><ol>${doModulo(m.n).map((u2) => {
+        const l3 = comuns(u2), n2 = l3.filter(feito).length;
+        return `<li><a href="#/laboratorio/${u2.id}"><span class="n">${u2.id}</span><span class="t">${u2.titulo}</span><span class="marcas" aria-hidden="true">${l3.map((q) => `<i class="m ${marca(q)[0]}"></i>`).join("")}</span><span class="st">${n2 === l3.length ? "Completo" : n2 ? `${n2} de ${l3.length} feitos` : `${l3.length} exercícios`}</span></a></li>`;
+      }).join("")}</ol></div></section>`
+    ).join("")}
     ${portal(QS)}`;
   }
   const nome = { escolha: "Escolha comentada", calculo: "Cálculo", ordem: "Ordenar", escrita: "Resposta escrita" };
@@ -19206,7 +19761,10 @@ function laboratorio(id) {
   <ol class="fichas">${l.map((q, i) => {
     const [c, tx] = marca(q);
     return `<li><a class="${c}" href="#/exercicio/${q.id}"><span class="num-ex">${i + 1}</span><span class="corpo"><span class="tp">${ICO[q.tipo]}${nome[q.tipo]}</span><span class="en">${q.tipo === "calculo" ? q.titulo || "Problema com números sorteados" : q.enunciado}</span></span><span class="st">${tx}</span></a></li>`;
-  }).join("")}</ol>${TelaCaso.aviso(id)}${portal(QS.filter((q) => q.unidade === id), "desta unidade")}`;
+  }).join("")}</ol>${TelaCaso.aviso(id)}${portal(
+    QS.filter((q) => q.unidade === id),
+    "desta unidade"
+  )}`;
 }
 
 // src/telas/mapa.js
@@ -19219,7 +19777,11 @@ function agora() {
   return `<div class="cena"><div class="abre"><p class="olho">${SOL}Seus estudos</p><h1>Mapa</h1><p class="lema">Negócios e pensamento crítico</p>
   <p class="conta-un"><strong>${n} de ${us.length}</strong> unidades concluídas</p><div class="passos" aria-hidden="true">${us.map((u) => `<i class="${pronta(u) ? "pronta" : un(u.id).conceito ? "lida" : ""}"></i>`).join("")}</div>
   ${fim ? `<a class="retomar" href="#/oraculo"><span class="rt-un"><span class="rt-n fim">${ICO.certo}</span><span class="rt-t"><b>Você percorreu toda a ilha</b><span>O Oráculo agora mistura tudo o que você estudou.</span></span></span><span class="rt-ir">Sortear um desafio${ICO.seta}</span></a>` : `<a class="retomar" href="${s.a}"><span class="rt-un"><span class="rt-n">${s.u.id}</span><span class="rt-t"><b>${s.u.titulo}</b><span>${s.d}</span></span></span><span class="rt-ir">${s.r}${ICO.seta}</span></a>`}
-  <div class="atalhos">${fim ? `<a href="#/biblioteca">${ICO.biblioteca}Rever uma unidade</a>` : tem ? `<a href="#/oraculo">${ICO.oraculo}Sortear um desafio</a>` : ""}${!tem && CASOS.some((c) => c.piloto && Caso.situacao(c) === "aberto") && !CASOS.some((c) => Caso.situacao(c) === "andamento") ? `<a href="#/casos">${ICO.casos}Experimentar um caso</a>` : ""}${CASOS.filter((c) => Caso.situacao(c) === "andamento" || !c.piloto && ["aberto", "refazer"].includes(Caso.situacao(c))).slice(0, 1).map((c) => `<a href="#/casos">${ICO.casos}${Caso.situacao(c) === "andamento" ? "Continuar o caso" : "Caso liberado:"} ${c.empresa}</a>`).join("")}${p ? `<a href="#/revisar" title="Revisões">${ICO.revisoes}${plural(p, "questão", "questões")} para revisar</a>` : ""}</div></div>
+  <div class="atalhos">${fim ? `<a href="#/biblioteca">${ICO.biblioteca}Rever uma unidade</a>` : tem ? `<a href="#/oraculo">${ICO.oraculo}Sortear um desafio</a>` : ""}${!tem && CASOS.some((c) => c.piloto && Caso.situacao(c) === "aberto") && !CASOS.some((c) => Caso.situacao(c) === "andamento") ? `<a href="#/casos">${ICO.casos}Experimentar um caso</a>` : ""}${CASOS.filter(
+    (c) => Caso.situacao(c) === "andamento" || !c.piloto && ["aberto", "refazer"].includes(Caso.situacao(c))
+  ).slice(0, 1).map((c) => `<a href="#/casos">${ICO.casos}${Caso.situacao(c) === "andamento" ? "Continuar o caso" : "Caso liberado:"} ${c.empresa}</a>`).join(
+    ""
+  )}${p ? `<a href="#/revisar" title="Revisões">${ICO.revisoes}${plural(p, "questão", "questões")} para revisar</a>` : ""}</div></div>
   <div class="mapa"><svg class="rota" viewBox="0 0 900 600" aria-hidden="true"><path class="viva" d="M184 314C280 300 286 385 397 390S575 350 683 412"/><path d="M683 412C820 386 803 310 758 276S628 318 552 292S456 213 390 239S209 225 215 164S327 146 378 128S467 195 523 165S585 90 689 98"/></svg>${CONTEUDO.modulos.map(pino).join("")}</div></div>`;
 }
 function abrirModulo(n) {
@@ -19299,7 +19861,9 @@ function peso(q) {
   return !t || t.ok1 ? 1 : t.conf === 3 ? 5 : 3;
 }
 function elegiveis(modo) {
-  return QS.filter((q) => q.tipo !== "escrita" && (q.liga || [q.unidade]).every((u) => un(u).conceito) && (modo === "misto" || feito(q) === (modo === "respondidos")));
+  return QS.filter(
+    (q) => q.tipo !== "escrita" && (q.liga || [q.unidade]).every((u) => un(u).conceito) && (modo === "misto" || feito(q) === (modo === "respondidos"))
+  );
 }
 function sortear(modo) {
   if (!elegiveis("misto").length) return { vazio: "nada" };
@@ -19341,9 +19905,18 @@ function oraculo() {
     return `${CENARIO}<div class="exer desafio${nova ? " surge" : ""}"><div class="selo-olho" aria-hidden="true">${Olhar.svg(humor, reage)}</div><h1 class="so-leitor">Oráculo</h1>${telaExercicio()}</div>`;
   }
   const m = E.oraculo.modo, livre = elegiveis("misto").length, u = CONTEUDO.unidades.find((u2) => !un(u2.id).conceito);
-  const msg = { ineditos: "Você já respondeu a todos os desafios disponíveis. Novos aparecem quando você estuda outra unidade.", respondidos: "Você ainda não respondeu a nenhum exercício. Comece por um inédito." }[X.vazio];
+  const msg = {
+    ineditos: "Você já respondeu a todos os desafios disponíveis. Novos aparecem quando você estuda outra unidade.",
+    respondidos: "Você ainda não respondeu a nenhum exercício. Comece por um inédito."
+  }[X.vazio];
   return `${CENARIO}<div class="limiar"><div class="grande-olho" aria-hidden="true">${RAIOS}${Olhar.svg()}</div><h1>Oráculo</h1>${livre ? `<p class="convite">Uma pergunta sorteada entre os assuntos que você já estudou. O tema só é revelado depois da resposta.</p>
-      <fieldset class="sorte"><legend class="so-leitor">O que você quer enfrentar?</legend>${[["misto", "Misto", "O que vier"], ["ineditos", "Inéditos", "Só novas"], ["respondidos", "Já respondidos", "Erros aparecem mais"]].map(([k, t, d]) => `<label><input type="radio" name="modo" value="${k}" data-m="modo" ${m === k ? "checked" : ""}><span><b>${t}</b><span>${d}</span></span><em>${elegiveis(k).length}</em></label>`).join("")}</fieldset>
+      <fieldset class="sorte"><legend class="so-leitor">O que você quer enfrentar?</legend>${[
+    ["misto", "Misto", "O que vier"],
+    ["ineditos", "Inéditos", "Só novas"],
+    ["respondidos", "Já respondidos", "Erros aparecem mais"]
+  ].map(
+    ([k, t, d]) => `<label><input type="radio" name="modo" value="${k}" data-m="modo" ${m === k ? "checked" : ""}><span><b>${t}</b><span>${d}</span></span><em>${elegiveis(k).length}</em></label>`
+  ).join("")}</fieldset>
       <p class="erro" role="alert">${msg || ""}</p><button type="button" class="bt" data-a="sortear">Consultar o Oráculo ${ICO.seta}</button>` : `<p class="convite">O Oráculo só pergunta sobre o que você já estudou. Conclua a leitura de uma unidade para receber desafios.</p><a class="bt" href="#/unidade/${u.id}/${un(u.id).sec}">Ir para a unidade ${u.id} ${ICO.seta}</a>`}</div>`;
 }
 
@@ -19407,7 +19980,9 @@ function arete() {
   <h2 class="sep">Para rever</h2>${erros.length ? `<ul class="notas">${erros.slice(0, 6).map((q) => {
     const u = UID[q.unidade];
     return `<li><a href="#/unidade/${u.id}/${u.secoes.findIndex((s) => s.id === q.secao)}"><span class="fala">${q.principio}</span><span class="onde">${u.id} ${u.titulo}</span><span class="reler">Reler${ICO.seta}</span></a></li>`;
-  }).join("")}</ul>${erros.length > 6 ? `<p class="calib">E mais ${erros.length - 6}. Eles voltam nas revisões e no Oráculo.</p>` : ""}` : '<p class="calib">Nenhum ponto pendente.</p>'}
+  }).join(
+    ""
+  )}</ul>${erros.length > 6 ? `<p class="calib">E mais ${erros.length - 6}. Eles voltam nas revisões e no Oráculo.</p>` : ""}` : '<p class="calib">Nenhum ponto pendente.</p>'}
   <h2 class="sep">Minhas respostas escritas</h2>${esc_.length ? `<div class="escritos">${esc_.map(([id, x]) => `<details><summary><span class="data">${new Date(x.t).toLocaleDateString("pt-BR")}</span><span>${QID[id].enunciado}</span></summary><p class="pre">${esc(x.texto)}</p><p class="calib">Critérios marcados: ${x.crit.length} de ${QID[id].criterios.length}</p></details>`).join("")}</div>` : '<p class="calib">Nenhuma ainda. Elas aparecem aqui quando você faz um exercício de resposta escrita.</p>'}
   <section class="guarda"><div><h2>Cópia de segurança</h2><p>Seu progresso fica guardado somente neste navegador, neste computador. Limpar os dados do navegador apaga tudo. Salve uma cópia de vez em quando.</p><p>${ondeCopia()}</p>${naWeb ? `<p>Para estudar sem internet, <a href="${esc(location.pathname)}" download="SOPHIA.html">baixe a SOPHIA</a> e abra o arquivo no computador. O site e o arquivo guardam progressos separados: para levar o seu, salve uma cópia aqui e restaure lá.</p>` : ""}</div><div class="acoes"><button type="button" class="bt" data-a="exportar">${ICO.baixar}Salvar uma cópia</button><button type="button" class="bt2" data-a="importar">${ICO.subir}Restaurar uma cópia</button>${Arquivo.ler(".anterior") ? '<button type="button" class="bt2" data-a="anterior">Voltar ao anterior</button>' : ""}${Arquivo.ilegiveis().length ? '<button type="button" class="bt2" data-a="ilegivel">Baixar o progresso que não pôde ser lido</button>' : ""}${deAntes() ? '<button type="button" class="bt2" data-a="antes">Voltar para antes da atualização</button>' : ""}<button type="button" class="bt2 perigo" data-a="zerar">${zerando ? "Confirmar: apagar tudo" : "Recomeçar do zero"}</button></div><input type="file" id="arq" accept=".json,application/json" hidden><p id="arq-msg" role="status">${msgArq}</p></section>`;
 }
@@ -19457,7 +20032,8 @@ async function restaurar(arquivo) {
   } catch (x) {
   }
   if (d && !substituir(d)) msgArq = NAO_COUBE;
-  else if (d) msgArq = `Progresso restaurado: ${plural(Object.values(d.unidades).filter((u) => u.conceito).length, "unidade lida", "unidades lidas")} e ${plural(d.tentativas.length, "resposta", "respostas")}.${d.perdas ? ` O arquivo tinha ${plural(d.perdas, "item estragado, que foi ignorado", "itens estragados, que foram ignorados")}. Guarde o arquivo original.` : ""}`;
+  else if (d)
+    msgArq = `Progresso restaurado: ${plural(Object.values(d.unidades).filter((u) => u.conceito).length, "unidade lida", "unidades lidas")} e ${plural(d.tentativas.length, "resposta", "respostas")}.${d.perdas ? ` O arquivo tinha ${plural(d.perdas, "item estragado, que foi ignorado", "itens estragados, que foram ignorados")}. Guarde o arquivo original.` : ""}`;
   else msgArq = "Esse arquivo não é uma cópia válida da SOPHIA. Nada foi alterado.";
   pintar();
 }
@@ -19522,8 +20098,11 @@ function abertura() {
     voando = true;
     const o = { duration: 720, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" };
     tela.firstChild.animate({ opacity: [1, 0] }, { ...o, easing: "ease-in" });
-    m.animate({ transform: [centro, "none"] }, o).finished.then(() => foi || fim(), () => {
-    });
+    m.animate({ transform: [centro, "none"] }, o).finished.then(
+      () => foi || fim(),
+      () => {
+      }
+    );
   }, 1950);
 }
 
@@ -19544,7 +20123,22 @@ var Assinatura = {
   },
   astros() {
     const lua = `<svg viewBox="-75 -75 150 150"><path class="lua" d="M20-52A56 56 0 1 0 20 52A45 45 0 1 1 20-52Z"/>${Array.from({ length: 16 }, (_, i) => `<circle class="halo" r="${i % 2 ? 1.9 : 3}" cx="${(68 * Math.cos(i * Math.PI / 8)).toFixed(1)}" cy="${(68 * Math.sin(i * Math.PI / 8)).toFixed(1)}"/>`).join("")}</svg>`;
-    const est = [[6, 60, 9], [13, 28, 6], [20, 92, 6], [27, 44, 10], [33, 18, 5], [48, 30, 7], [51, 84, 5], [72, 22, 6], [77, 78, 10], [84, 40, 7], [90, 96, 6], [95, 30, 9]].map(([x, y, r], i) => `<svg viewBox="-10 -10 20 20" style="left:${x}%;top:${y}px;width:${r * 2}px;animation-delay:${-i * 0.7}s"><path d="M0-10Q1.4-1.4 10 0Q1.4 1.4 0 10Q-1.4 1.4-10 0Q-1.4-1.4 0-10Z"/></svg>`).join("");
+    const est = [
+      [6, 60, 9],
+      [13, 28, 6],
+      [20, 92, 6],
+      [27, 44, 10],
+      [33, 18, 5],
+      [48, 30, 7],
+      [51, 84, 5],
+      [72, 22, 6],
+      [77, 78, 10],
+      [84, 40, 7],
+      [90, 96, 6],
+      [95, 30, 9]
+    ].map(
+      ([x, y, r], i) => `<svg viewBox="-10 -10 20 20" style="left:${x}%;top:${y}px;width:${r * 2}px;animation-delay:${-i * 0.7}s"><path d="M0-10Q1.4-1.4 10 0Q1.4 1.4 0 10Q-1.4 1.4-10 0Q-1.4-1.4 0-10Z"/></svg>`
+    ).join("");
     return `<span class="estrelas">${est}</span><span class="roda"><span class="astro sol">${SOL}</span><span class="astro noite">${lua}</span></span>`;
   },
   montar() {
@@ -19560,13 +20154,16 @@ var Assinatura = {
     const f = document.getElementById("assinatura");
     f.innerHTML = `<div class="cena-mar" aria-hidden="true">${this.astros()}<span class="onda o1">${onda(15, 30)}</span><span class="barco"><span>${barco}</span></span><span class="onda o2">${onda(19, 34)}</span><span class="onda o3">${onda(13, 30)}</span></div>
       <div class="credito"><p>Idealizado e criado por</p><p class="nome"><span>${esc(AUTOR.nome)}</span></p><svg class="floreio" viewBox="0 0 320 22" aria-hidden="true"><path pathLength="1" d="M4 13C60 2 104 2 144 12S176 20 166 11S140 6 160 13S262 20 316 7"/></svg>${AUTOR.linkedin ? `<a class="bt" href="${esc(AUTOR.linkedin)}" target="_blank" rel="noopener">Falar comigo no LinkedIn ${ICO.seta}</a>` : ""}</div>`;
-    new IntersectionObserver(([e]) => {
-      f.classList.toggle("vista", e.isIntersecting);
-      if (e.intersectionRatio >= 0.45 && !f.classList.contains("viva")) {
-        f.classList.add("viva");
-        this.ceu();
-      }
-    }, { threshold: [0, 0.45] }).observe(f);
+    new IntersectionObserver(
+      ([e]) => {
+        f.classList.toggle("vista", e.isIntersecting);
+        if (e.intersectionRatio >= 0.45 && !f.classList.contains("viva")) {
+          f.classList.add("viva");
+          this.ceu();
+        }
+      },
+      { threshold: [0, 0.45] }
+    ).observe(f);
     this.recomecar();
   },
   /* Ao chegar, o astro errado está no céu: ele se põe e o do tema atual nasce. */
