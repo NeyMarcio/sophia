@@ -22,6 +22,13 @@ Se preferir, copie só o `index.html` para onde quiser: os outros arquivos serve
 
 > **Vai jogar os casos?** Não abra os arquivos de `src/conteudo/casos`: eles contam o problema e as consequências.
 
+## Como ela ensina
+
+- **Perguntas que fazem pensar.** As alternativas são plausíveis, e a explicação mostra por que cada uma ajuda ou atrapalha.
+- **Decisões com consequência.** Nos casos, você escolhe com informação incompleta e convive com o resultado.
+- **Raciocínio antes da sorte.** Uma boa decisão pode dar errado. A SOPHIA avalia como você pensou, e não só o fim da história.
+- **Saber o que se sabe.** Você declara a sua confiança em cada resposta, e as revisões voltam conforme ela.
+
 ## O que tem dentro
 
 | | |
@@ -57,31 +64,28 @@ Quem está começando a faculdade consegue acompanhar desde a primeira unidade. 
 ```
 index.html      a SOPHIA pronta (gerada, não edite à mão)
 construir.py    junta tudo e gera o index.html
-src/            conteúdo (um arquivo por unidade), código e estilo
+src/            conteúdo, regras, telas, efeitos e estilo
 arte/           ilustração do mapa e textura do papel
 fontes/ icones/ fontes e ícones, com as licenças
-testes/         conferência do conteúdo, das telas e do progresso
+testes/         regras, conteúdo, telas, casos e acessibilidade
+docs/           como o projeto funciona por dentro
 ```
 
-É HTML, CSS e JavaScript puro, sem bibliotecas. Depois de alterar algo em `src/`:
+A página é HTML, CSS e JavaScript puro, sem bibliotecas. Para gerar o `index.html`, instale o [Node](https://nodejs.org) 20 e o Python 3.10, ou mais novos:
 
 ```
+npm ci
 python3 construir.py
+npm test
 ```
 
-Para conferir se nada quebrou (opcional):
-
-```
-pip install playwright
-playwright install chromium
-python3 testes/conferir.py
-```
+O `npm ci` instala duas ferramentas de desenvolvimento: o esbuild, que reúne os módulos, e o axe-core, que confere a acessibilidade. Nenhuma vai para a página. Os outros testes e a organização do código estão em **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)**.
 
 As unidades ficam em arquivos como `src/conteudo/unidades/u76.js` (unidade 7.6) e `u101.js` (unidade 10.1). A 1.1 está em `src/conteudo/base.js`.
 
 ## Achou um erro?
 
-Me avise pelo [LinkedIn](https://www.linkedin.com/in/ney-marcio), dizendo a unidade ou o código do exercício (por exemplo, 7.6-03), o que está errado e, se possível, uma fonte. Correções são muito bem-vindas.
+Me avise pelo [LinkedIn](https://www.linkedin.com/in/ney-marcio), dizendo a unidade ou o código do exercício (por exemplo, 7.6-03), o que está errado e, se possível, uma fonte. Correções são muito bem-vindas. O repositório não recebe contribuições diretas: veja [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Avisos
 
