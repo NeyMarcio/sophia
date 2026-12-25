@@ -1,0 +1,103 @@
+/* ATENÇÃO: este arquivo revela o caso. Se você pretende jogar, não leia. */
+{
+const FATOR = { normal: 1, frio: .84, calor: 1.2 }, MES = ['março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro', 'janeiro', 'fevereiro'];
+const EST = [.95, .75, .6, .5, .5, .6, .8, .95, 1.1, 1.5, 1.7, 1.4], INV = t => t >= 2 && t <= 7;
+const BASE = { b: 3200, preco: 14, ing: 4.35, tx: .09, leite: .25, fixos: 19500, ret: 5000, caixa: 34000, vista: 20400, parc: 2000, luz: 1400, q0: 26000, qf: 8800, qv: 1260, resc: 5200, poupa: 4300, temp: 2000, cap: 2150, i0: 4500, im: 600, iv: 430, juros: .06 };
+CASOS.push({ id: 'sorveteria', empresa: 'Sorveteria Brisa', resumo: 'Uma sorveteria de praia enche no verão e pede dinheiro emprestado todo agosto. O verão acabou de terminar.', nivel: 'inicial', tempo: '30 a 40 minutos', unidades: ['2.3', '3.4'],
+  mercados: {
+    normal: { nome: 'Ano comum', titulo: 'O inverno veio como sempre', texto: 'Frio em julho, ventos em agosto. As vendas seguem o desenho de todo ano.' },
+    frio: { nome: 'Ano mais frio e chuvoso', titulo: 'O frio chegou cedo e a chuva ficou', texto: 'Até o fim do verão seguinte, a procura por sorvete fica 16% abaixo do comum. A vontade de um café quente aumenta.' },
+    calor: { nome: 'Ano mais quente', titulo: 'O inverno quase não apareceu', texto: 'Os dias de sol continuaram, e a procura por sorvete fica 20% acima do comum até o verão seguinte.' } },
+  versoes: [BASE,
+    { ...BASE, b: 3050, preco: 15, ing: 4.7, fixos: 20100, caixa: 36000, vista: 21600, parc: 2100, poupa: 4500, cap: 2050 },
+    { ...BASE, b: 3400, preco: 13, ing: 3.95, fixos: 19300, caixa: 32000, vista: 19200, parc: 1900, qv: 1360, cap: 2300 }],
+  montar(P) {
+const { mil, rs, un$, pc, int, dez, tab, nivel } = Caso, mc = P.preco * (1 - P.tx) - P.ing, eq = P.fixos / mc, eqR = (P.fixos + P.ret) / mc;
+/* Taxa escondida nas parcelas. */
+let a = 0, z = .2; for (let i = 0; i < 60; i++) { const m = (a + z) / 2; P.parc * (1 - (1 + m) ** -12) / m > P.vista ? a = m : z = m; } const taxa = a;
+function simular(m1, cen, m2 = m1, { qv = P.qv, iv = P.iv, luz = P.luz } = {}) {
+  let cx = P.caixa, div = 0; const pt = [cx], o = [], fatos = [], ini = k => m1.includes(k) ? 1 : m2.includes(k) ? 4 : 99;
+  for (let t = 1; t <= 12; t++) {
+    const id = k => t - ini(k), on = k => id(k) >= 0, m = t > 3 ? FATOR[cen] : 1, avista = ini('vista') <= ini('prazo') && ini('vista') < 99, pz = !avista && ini('prazo') < 99;
+    const quer = P.b * EST[t - 1] * m, v = on('equipe') && INV(t) ? Math.min(quer, P.cap) : quer, q = id('quiosque') >= 1 ? qv * (.6 + .4 * EST[t - 1]) * m * (id('quiosque') === 1 ? .7 : 1) : 0;
+    const w = on('inverno') && INV(t) ? iv * Math.min(1, (id('inverno') + 1) / 2) * (t > 3 && cen === 'frio' ? 1.35 : t > 3 && cen === 'calor' ? .7 : 1) : 0;
+    const tem = (avista && t >= ini('vista')) || (pz && t >= ini('prazo')), eco = tem ? luz : 0, parc = pz && t > ini('prazo') ? P.parc : 0, eq2 = on('equipe') ? (INV(t) ? -P.poupa : t >= 10 ? P.temp : 0) : 0, ex = (id('quiosque') >= 1 ? P.qf : 0) + (on('inverno') && INV(t) ? P.im : 0);
+    const inv = (avista && t === ini('vista') ? P.vista : 0) + (id('quiosque') === 0 ? P.q0 : 0) + (id('inverno') === 0 ? P.i0 : 0) + (id('equipe') === 0 ? P.resc : 0);
+    const base = cx - inv, j = base < 0 ? -base * P.juros : 0, gv = v * mc, gq = q * mc, gw = w * 8, r = gv + gq + gw - P.fixos + eco - eq2 - ex - j;
+    if (pz && t === ini('prazo')) div = 12 * P.parc; div -= parc; cx += r - inv - parc - P.ret; pt.push(cx); o.push({ v, q, w, gv, gq, gw, eco, eq2, ex, inv, j, parc, r, quer, div });
+    if (cx < 0 && !fatos.length) fatos.push([t, `O dinheiro acabou em ${MES[t - 1]}. A sorveteria entrou no limite do banco, a 6% ao mês.`]);
+  }
+  /* Parcelas que ainda faltam entram na conta final, para comparar com quem pagou à vista. */
+  return { pt, o, fatos, div, fim: cx - div, min: Math.min(...pt) };
+}
+const H = simular([], 'normal'), jul = P.b * .5, jan = P.b * 1.7;
+const docs = [
+['Mensagem da dona', '<p>"Janeiro foi uma loucura, como sempre. A caixa registradora não parou. E eu já sei o fim da história: em agosto, vou estar no banco pedindo dinheiro.</p><p>Meu cunhado diz que cobro barato. Para mim, é o leite, que só sobe. O shopping me ofereceu um quiosque, e o vendedor de freezers está com uma promoção sem juros. As duas propostas vencem na sexta."</p><p>Iara, dona da Sorveteria Brisa</p>'],
+['Vendas do último ano', tab([['Janeiro', int(jan)], ['Março', int(P.b * .95)], ['Maio', int(P.b * .6)], ['Julho', int(jul)], ['Setembro', int(P.b * .8)], ['Dezembro', int(P.b * 1.5)]], ['Mês', 'Porções vendidas']) + '<p>O desenho se repete há seis anos. O último verão vendeu o mesmo que o anterior.</p>'],
+['Quanto deixa uma porção', tab([['Preço', un$(P.preco)], [`Sorvete, casquinha e copo (${un$(P.leite)} a mais do que há um ano, por causa do leite)`, un$(P.ing)], ['Imposto e cartão', pc(P.tx)]]) + '<p>Quatro sorveterias da orla cobram entre R$ 0,50 a menos e R$ 1,00 a mais.</p>'],
+['Gastos que não mudam com a venda', tab([['Equipe fixa: cinco pessoas', mil(P.fixos * .62)], ['Aluguel', mil(P.fixos * .22)], ['Energia, contador e outros', mil(P.fixos * .16)], ['Total por mês', mil(P.fixos)]]) + `<p>São os mesmos em janeiro e em julho. Iara retira ${mil(P.ret)} por mês para viver. Hoje, começo de março, há ${mil(P.caixa)} em caixa. O limite do banco custa 6% ao mês.</p>`],
+['Proposta dos freezers', `<p>"Freezers novos, que gastam menos energia. ${mil(P.vista)} à vista, ou 12 parcelas de ${rs(P.parc)}, <strong>sem juros</strong>. A primeira vence em 30 dias. Economia de até R$ 2 mil por mês na conta de luz."</p>`],
+['Proposta do shopping', `<p>"Quiosque pronto por ${mil(P.q0)}. Abre em um mês. Contrato de 12 meses." Iara calculou os gastos do quiosque, com duas pessoas e aluguel: ${mil(P.qf)} por mês. O shopping fala em 1.800 porções mensais.</p>`]];
+const perguntas = {
+  quiosque: ['Perguntar a quem teve quiosque naquele shopping', 'Quem já esteve lá', `<p>A antiga dona de um quiosque de sucos abriu as contas: vendia perto de ${dez(P.qv * .97)} unidades por mês, com mais gente no verão. "O shopping conta as pessoas que passam. Eu contava as que paravam."</p>`],
+  luz: ['Pedir a um eletricista que meça os freezers', 'Medição dos freezers', `<p>Os freezers antigos gastam cerca de ${rs(P.luz)} por mês a mais do que os novos gastariam. O "até R$ 2 mil" do vendedor vale para uma loja maior.</p>`],
+  equipe: ['Conversar com a equipe sobre o inverno', 'Conversa com a equipe', '<p>Duas pessoas contam que preferem trabalhar só na temporada: uma estuda, a outra tem trabalho na serra no inverno. As outras três dependem do salário o ano todo.</p>'],
+  quente: ['Oferecer café e bolo por uma semana', 'Uma semana de teste', `<p>Saíram 25 unidades por dia, quase todas no fim da tarde. Era março, com sol. Cada uma deixa cerca de R$ 8,00. Mantido o ritmo, seriam umas ${dez(P.iv * 1.6)} por mês, mas a novidade ajuda na primeira semana.</p>`] };
+const causas = { leite: 'O leite encareceu, e a porção deixou de dar lucro.', preco: 'O sorvete é vendido barato demais.', fixos: 'Os gastos são iguais o ano todo, e no inverno a venda não paga por eles.', verao: 'O último verão foi mais fraco do que os anteriores.' };
+const fatos = [
+[`Em julho, saem ${int(jul)} porções. Cada uma deixa ${un$(mc)}, e os gastos fixos são de ${mil(P.fixos)}.`, { leite: ['contra', 'neutro'], preco: ['neutro', 'favor'], fixos: ['favor'], verao: ['neutro'] }, `São precisas ${int(eq)} porções só para pagar os gastos fixos, e ${int(eqR)} para pagar também a retirada de Iara. Julho vende bem menos.`],
+[`O leite encareceu a porção em ${un$(P.leite)}.`, { leite: ['favor'], preco: ['neutro', 'favor'], fixos: ['neutro', 'contra'], verao: ['neutro'] }, `É verdade, e custa cerca de ${mil(P.leite * P.b * 11.35 / 12)} por mês, na média do ano. O aperto de agosto é muito maior e existe há seis anos.`],
+['As sorveterias da orla cobram preços parecidos.', { leite: ['neutro'], preco: ['contra'], fixos: ['neutro'], verao: ['neutro'] }, 'O preço está no meio do grupo. Subir um pouco talvez seja possível, mas não há sinal de que ele esteja errado.'],
+['A equipe e o aluguel custam o mesmo em janeiro e em julho.', { leite: ['neutro'], preco: ['neutro'], fixos: ['favor'], verao: ['neutro'] }, `Em janeiro, esse gasto se divide por ${int(jan)} porções. Em julho, por ${int(jul)}.`],
+['O último verão vendeu o mesmo que o anterior.', { leite: ['neutro'], preco: ['neutro'], fixos: ['neutro', 'favor'], verao: ['contra'] }, 'Tira uma suspeita do caminho. O aperto se repete mesmo depois de um verão normal.']];
+const medidas = {
+  vista: ['Trocar os freezers à vista', `${mil(P.vista)} agora. A economia de energia começa no mesmo mês, e não se sabe se será a que o vendedor promete.`],
+  prazo: ['Trocar os freezers a prazo', `12 parcelas de ${rs(P.parc)}, a partir do mês seguinte. A economia é a mesma. Se você marcar as duas formas de pagar, vale a que foi escolhida primeiro; se forem juntas, a compra é à vista.`],
+  quiosque: ['Abrir o quiosque no shopping', `${mil(P.q0)} agora, mais ${mil(P.qf)} por mês durante o contrato. Abre no mês seguinte. A venda prometida pelo shopping é só uma estimativa.`],
+  equipe: ['Ter uma equipe de inverno e outra de verão', `Encerrar dois contratos custa ${mil(P.resc)}. De abril a setembro, são ${mil(P.poupa)} a menos por mês, e a loja atende no máximo ${int(P.cap)} porções. De dezembro a fevereiro, os temporários custam ${mil(P.temp)} a mais por mês.`],
+  inverno: ['Vender café, bolo e doces quentes no frio', `${mil(P.i0)} em equipamento, mais ${rs(P.im)} por mês. Funciona de abril a setembro e leva um mês para pegar. Não se sabe quanta gente vai querer.`] };
+const riscos = { caixa: 'O dinheiro acabar antes de o verão voltar.', quiosque: 'O quiosque vender menos do que o shopping promete.', luz: 'A economia de energia ser menor do que a anunciada.', equipe: 'Faltar gente treinada quando o movimento voltar.', gosto: 'Poucos clientes quererem algo quente em uma sorveteria.', receita: 'Um rival copiar as receitas de sorvete.' };
+const previsoes = [
+  { k: 'agosto', nome: 'pior mês', t: 'No pior mês, o caixa vai ficar:', ops: [['folga', 'Acima de R$ 10 mil', 'Ficou acima de R$ 10 mil'], ['aperto', 'Entre zero e R$ 10 mil', 'Ficou entre zero e R$ 10 mil'], ['negativo', 'Negativo', 'Ficou negativo']] },
+  { k: 'fim', nome: 'fim do ano', t: `Em fevereiro, descontadas as parcelas que faltarem, o caixa será comparado aos ${mil(P.caixa)} de hoje:`, ops: [['sobe', 'Maior'], ['igual', 'Parecido'], ['cai', 'Menor']] },
+  { k: 'julho', nome: 'resultado de julho', t: 'Em julho, o resultado do mês, antes da retirada, vai ser:', ops: [['pos', 'Positivo', 'Foi positivo'], ['neg', 'Negativo', 'Foi negativo']] }];
+const prever = r => ({ agosto: r.min >= 10000 ? 'folga' : r.min >= 0 ? 'aperto' : 'negativo', fim: nivel(r.fim - P.caixa, 5000), julho: r.o[4].r >= 0 ? 'pos' : 'neg' });
+function avaliar(S) {
+  const h = k => S.med.includes(k), pesa = h('quiosque') && h('vista'), freezer = h('vista') || h('prazo');
+  return Caso.julgar(S, { fatos, riscos, certa: 'fixos', un: [['3.4'], ['3.4'], ['2.3', '3.4'], ['3.4']], pista: 'A causa que você apontou não explica por que janeiro sobra e agosto falta, com o mesmo preço e o mesmo custo por porção. Calcule quantas porções pagam um mês e compare com a tabela de vendas.',
+    diag: { fixos: `Cada porção deixa ${un$(mc)}. São precisas ${int(eq)} por mês para pagar os gastos fixos, e ${int(eqR)} com a retirada. De abril a setembro, nenhum mês cobre as duas coisas. O verão paga o inverno, e o caixa precisa atravessar seis meses.</p><p>O que ainda conta: o leite tira um pouco de cada porção, o ano todo.`, leite: `A porção ainda deixa ${un$(mc)}. O aumento do leite pesa ${un$(P.leite)} em cada uma, em janeiro e em agosto. Ele não explica a diferença entre os dois.`, preco: `O preço está no meio do que a orla cobra, e a porção deixa ${un$(mc)}. Com o mesmo preço, janeiro sobra dinheiro.`, verao: 'O último verão vendeu o mesmo que o anterior, e o aperto de agosto existe há seis anos.' },
+    dev: [(h('vista') || h('quiosque') || !S.med.length || (S.med.length === 1 && h('prazo'))) && 'caixa', h('quiosque') && 'quiosque', freezer && 'luz', h('equipe') && 'equipe', h('inverno') && 'gosto'].filter(Boolean),
+    alt: Caso.opcoes(S, [[pesa, `Juntas, as duas compras somam ${mil(P.vista + P.q0)}, e há ${mil(P.caixa)} em caixa, no começo dos meses fracos. A diferença viria do banco, a 6% ao mês.`, 'Some o que a sua decisão exige pagar agora. Depois compare com o caixa e com os meses que vêm pela frente.'], [h('quiosque') && !h('equipe') && !h('inverno'), `O quiosque traz mais ${mil(P.qf)} de gasto fixo por mês. São precisas ${int(P.qf / mc)} porções só para pagá-lo, e o problema da loja é justamente gasto fixo demais no inverno.`, 'Calcule quantas porções por mês a novidade precisa vender só para se pagar. Pergunte de onde veio a estimativa de vendas.']],
+      [[!S.med.length, 'Sem mudança, a história se repete: o verão enche o caixa, e o inverno o esvazia.', 'Não mudar nada também é uma decisão. Some os meses de abril a setembro e veja onde o caixa vai parar.'], [h('vista') && h('prazo'), 'É a mesma compra, com duas formas de pagar. Escolher as duas mostra que a comparação entre elas não foi feita.', 'Duas das medidas são a mesma compra. Compare as formas de pagar e fique com uma.'], [h('vista') && !h('equipe') && !h('inverno'), `À vista, os freezers saem por ${mil(12 * P.parc - P.vista)} a menos. A parcela "sem juros" esconde ${pc(taxa, 1)} ao mês. Mas pagar tudo agora leva o caixa embora antes do inverno, e o limite do banco custa 6%.`, 'O desconto à vista é real. Pergunte de onde virá o dinheiro em agosto, e quanto ele custa.']],
+      `As medidas mexem no que falta em agosto: o gasto que não muda ou a venda que some.${h('prazo') ? ` A parcela "sem juros" esconde ${pc(taxa, 1)} ao mês. Aqui, ela ainda custa menos do que o limite do banco.` : ''}`) });
+}
+const { comeco, depois } = Caso.diarios({
+  vista: () => [[0, `Os freezers chegaram, e ${mil(P.vista)} saíram da conta.`], [1, `A conta de luz veio ${rs(P.luz)} menor. Menos do que dizia o folheto.`]],
+  prazo: S => S.med.includes('vista') ? [] : [[0, 'Os freezers chegaram. Iara pregou o carnê na parede da cozinha.'], [1, `A primeira parcela foi paga. A conta de luz veio ${rs(P.luz)} menor.`]],
+  quiosque: () => [[0, 'Iara assinou o contrato do quiosque.'], [1, 'O quiosque abriu. Muita gente passa. Menos gente para.'], [4, 'O shopping mandou os números de visitantes do mês. Iara respondeu com os de vendas.']],
+  equipe: () => [[0, 'Dois contratos foram encerrados, com tudo pago. Uma das pessoas já combinou de voltar em dezembro.']],
+  inverno: (S, r, t) => [[t === 1 ? 1 : 0, 'A máquina de café foi ligada. O primeiro cliente perguntou se tinha sorvete de café.'], [t === 1 ? 2 : 1, 'As mesas do fim da tarde voltaram a ter gente.']] },
+(S, r, fase) => fase === 1 ? [[2, 'Abril chegou. A orla esvaziou em uma semana.'], [3, `Em maio, saíram ${int(r.o[2].v)} porções na loja. Para pagar os gastos fixos, seriam ${int(eq)}.`]]
+  : [[6, r.pt[6] < 0 ? 'Agosto. O gerente do banco já conhece Iara pelo nome.' : 'Agosto passou, e Iara não foi ao banco. Ela conferiu o saldo duas vezes.'], ...(S.med2.includes('equipe') && r.o.some(x => x.quer > x.v + 50) ? [[7, 'Em alguns dias de sol, a fila foi grande demais para a equipe de inverno.']] : []), [10, 'Dezembro. A caixa registradora voltou a não parar.'], [12, r.fim > P.caixa + 5000 ? 'O verão terminou com mais dinheiro guardado do que no ano anterior.' : r.fim < P.caixa - 5000 ? 'O verão terminou com menos dinheiro guardado do que no ano anterior.' : 'O verão terminou com quase o mesmo dinheiro do ano anterior.']]);
+function efeitos(S, r) { const h = k => S.med2.includes(k); return [
+  r.min < 0 ? [-1, 'Sono de Iara', 'Ela passou parte do inverno negociando com o banco.'] : [1, 'Sono de Iara', 'Pela primeira vez, agosto foi só um mês fraco.'],
+  h('equipe') ? [-1, 'Equipe', 'Duas pessoas ficaram sem contrato fixo. Para elas, a escolha foi combinada. Para as outras, ficou a dúvida: "E no ano que vem?"'] : [0, 'Equipe', 'As cinco pessoas atravessaram o inverno empregadas, com muitas horas paradas.'],
+  h('quiosque') ? [-1, 'Tempo da dona', 'Ela se divide entre dois lugares. Na loja, sentem a falta dela.'] : [0, 'Tempo da dona', 'Ela continua atrás do balcão, onde conhece os clientes.'],
+  h('inverno') ? [1, 'Ligação com o bairro', 'Os moradores, e não só os turistas, passaram a usar a loja.'] : [0, 'Ligação com o bairro', 'No inverno, a loja continua um lugar por onde se passa.']]; }
+return { docs, perguntas, maxPerg: 2, causas, fatos, medidas, riscos, previsoes, prever, avaliar, simular, comeco, depois, efeitos, meio: 3, fim: 12, unPrevisao: ['3.4'],
+  fonte: 'Empresa, pessoas, números e taxas inventados para o exercício.',
+  curto: { nada: 'manter como está', vista: 'freezers à vista', prazo: 'freezers a prazo', quiosque: 'quiosque', equipe: 'equipe por temporada', inverno: 'cardápio de inverno' },
+  rotulo: { texto: 'O número maior é o <strong>caixa em fevereiro, menos as parcelas que ainda faltam</strong>. Sem esse desconto, comprar a prazo pareceria melhor do que é.' },
+  textos: { investigar: '<p>Iara pediu a sua opinião sobre as duas propostas. Leia o dossiê inteiro: talvez a pergunta dela não seja a melhor pergunta.</p><p>Até sexta, só dá tempo de buscar <strong>duas</strong> informações.</p>',
+    pergunta: 'Por que falta dinheiro todo agosto?', diagnosticar: '<p>Em janeiro sobra, em agosto falta. Calcule quantas porções pagam um mês antes de escolher. Aponte a causa que explica a maior parte.</p>',
+    decisao: 'O que Iara deve fazer?', decidir: '<p>Hoje é começo de março. Combine quantas medidas quiser, ou nenhuma. Pense em quando cada uma tira dinheiro do caixa e em quando devolve.</p>',
+    mudar: '<p>Agora é começo de junho. O que já foi feito não se desfaz. Você pode acrescentar medidas, com os mesmos custos. O vendedor de freezers e o shopping mantiveram as propostas.</p>' },
+  exemplos: { basica: '"Aceitaria o quiosque porque no shopping vende o ano todo e isso compensa o inverno."', solida: `"A loja precisa de ${int(eq)} porções por mês para pagar os gastos fixos e vende ${int(jul)} em julho. Cortaria gasto no inverno e testaria algo quente. Descartei o quiosque: ele precisa de ${int(P.qf / mc)} porções só para se pagar, e o número do shopping não tem prova. Se até maio o café não vender 10 por dia, paro."` },
+  premissas: [{ k: 'qv', t: 'Porções por mês no quiosque, em um mês médio', min: 600, max: 2000, passo: 50, ini: P.qv, f: v => int(v) }, { k: 'iv', t: 'Itens quentes vendidos por mês no inverno', min: 0, max: 900, passo: 30, ini: P.iv, f: v => int(v) }, { k: 'luz', t: 'Economia mensal com os freezers novos', min: 400, max: 2200, passo: 100, ini: P.luz, f: v => rs(v) }],
+  modelo: `<ul><li>O ano começa em março. As vendas de cada mês seguem o desenho dos últimos seis anos.</li><li>A partir de junho, o tempo pode mudar a procura até fevereiro.</li><li>Com a equipe de inverno, a loja atende no máximo ${int(P.cap)} porções por mês, de abril a setembro.</li><li>O quiosque varia menos com a estação do que a loja e vende 70% do normal no primeiro mês.</li><li>Cada item quente deixa R$ 8,00.</li><li>Caixa negativo paga 6% ao mês.</li><li>Dinheiro parado em caixa não rende.</li></ul><p><strong>O que ficou de fora:</strong> venda dos freezers antigos, multa por sair do quiosque antes da hora, reajustes e aumento de preço.</p>`,
+  foiBem: r => r.min >= 0 && r.fim >= P.caixa,
+  indicadores: (r, t) => [[mil(r.pt[t]), `em caixa, em ${MES[t - 1]}`], [mil(r.o[t - 1].r), `de resultado no mês, antes da retirada de ${mil(P.ret)}`], [int(r.o[t - 1].v), `porções na loja. Os gastos fixos de antes pediam ${int(eq)}`]],
+  conta: (r, t) => { const c = r.o[t - 1], q = r.pt[t] - r.pt[t - 1]; return [[`Loja: ${int(c.v)} porções × ${un$(mc)}`, c.gv], [`Quiosque: ${int(c.q)} porções × ${un$(mc)}`, c.gq], [`Itens quentes: ${int(c.w)} × R$ 8,00`, c.gw], ['Gastos fixos', -P.fixos], ['Economia de energia', c.eco], [c.eq2 < 0 ? 'Equipe menor no inverno' : 'Temporários do verão', -c.eq2], ['Custo mensal das medidas', -c.ex], ['Juros do banco', -c.j], ['Resultado do mês', c.r, 1], ['Investimentos e rescisões', -c.inv], ['Parcela dos freezers', -c.parc], ['Retirada de Iara', -P.ret], [q < 0 ? 'O que saiu do caixa' : 'O que entrou no caixa', q, 1]].filter(x => x[2] || Math.round(x[1])); },
+  celula: x => [`pior mês: ${mil(x.min)}`] };
+  } });
+}
