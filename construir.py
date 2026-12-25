@@ -16,7 +16,7 @@ for pasta, nome, pesos in [('gfs-neohellenic', 'GFS Neohellenic', (700,)), ('sou
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 # Ícones Lucide (licença ISC)
 import re, json
-ICONES = dict(agora='map', biblioteca='library', laboratorio='pencil-line', oraculo='eye', arete='award', revisoes='scroll-text', lua='moon', sol='sun', espera='hourglass', casos='signpost', trava='lock', certo='check', seta='arrow-right', volta='arrow-left', escolha='list-checks', calculo='calculator', ordem='list-ordered', escrita='feather', baixar='download', subir='upload', c_estrategia='compass', c_financeiro='coins', c_mercado='store', c_operacoes='cog', c_pessoas='users', c_analise='scale', c_comunicacao='message-square-text', x='x')
+ICONES = dict(agora='map', biblioteca='library', laboratorio='pencil-line', oraculo='eye', arete='award', revisoes='scroll-text', lua='moon', sol='sun', espera='hourglass', casos='signpost', ferramentas='drafting-compass', trava='lock', certo='check', seta='arrow-right', volta='arrow-left', escolha='list-checks', calculo='calculator', ordem='list-ordered', escrita='feather', baixar='download', subir='upload', c_estrategia='compass', c_financeiro='coins', c_mercado='store', c_operacoes='cog', c_pessoas='users', c_analise='scale', c_comunicacao='message-square-text', x='x')
 def icone(n):
     t = re.sub(r'<!--.*?-->', '', (raiz / 'icones' / (n + '.svg')).read_text(encoding='utf-8'), flags=re.S)
     return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + re.sub(r'\s+', ' ', re.search(r'<svg[^>]*>(.*)</svg>', t, re.S)[1]).strip() + '</svg>'
@@ -76,6 +76,8 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 {ler('abertura.js')}
 {casos}
 {ler('caso.js')}
+{ler('ferramentas.js')}
+{ler('ferramenta.js')}
 {ler('app.js')}</script>
 </body>
 </html>

@@ -29,6 +29,7 @@ Se preferir, copie só o `index.html` para onde quiser: os outros arquivos serve
 | **10 módulos, 55 unidades** | Fundamentos, bases econômicas, contabilidade, finanças, mercado, estratégia, marketing, operações, pessoas e novos negócios |
 | **772 exercícios** | Escolha comentada, cálculo com números sorteados, ordenação e resposta escrita. Cada alternativa explica por que ajuda ou atrapalha |
 | **Casos** | Uma organização, informações incompletas e uma decisão sua, com consequências mês a mês. Três pilotos, um de cada nível, estão abertos a todos: dá para jogar sem ter estudado. Os outros abrem quando você conclui as unidades que eles usam |
+| **Ferramentas** | Métodos de gestão, como SWOT, GUT, PDCA e OKR, com limites, exemplo, exercícios e um modelo para preencher com o seu caso |
 | **Oráculo** | Desafios aleatórios sobre o que você já estudou, muitos deles misturando dois assuntos |
 | **Revisões** | As questões voltam depois de alguns dias, conforme o acerto e a confiança que você declarou |
 | **Glossário** | Um livro com 231 termos, que se revelam conforme você avança |
