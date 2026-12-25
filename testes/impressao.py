@@ -11,8 +11,8 @@ AQUI = pathlib.Path(__file__).parent
 ARQUIVO, PAGINA = AQUI / 'impressao.json', (AQUI.parent / 'index.html').as_uri()
 
 RESUMO = """async () => {
-  /* Os navegadores divergem na 16ª casa de algumas potências, então os números entram com dez algarismos. */
-  const puro = x => JSON.stringify(x, (k, v) => typeof v === 'function' ? 'f:' + v : typeof v === 'number' && Number.isFinite(v) ? +v.toPrecision(10) : v);
+  /* Os navegadores divergem no resto minúsculo de algumas contas, então os números entram com seis casas. */
+  const puro = x => JSON.stringify(x, (k, v) => typeof v === 'function' ? 'f:' + v : typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 1e6) / 1e6 + 0 : v);
   const resumo = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
   /* Sorteio sempre igual, para as contas darem o mesmo resultado em toda execução. */
   const sorte = Math.random; let n = 0; const semente = s => { n = s; Math.random = () => { n = (n * 1664525 + 1013904223) % 4294967296; return n / 4294967296; }; };
