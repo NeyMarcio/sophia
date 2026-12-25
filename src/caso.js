@@ -10,6 +10,30 @@ const Caso = {
   mil: v => Math.abs(v) >= 999950 ? (v < 0 ? '−' : '') + 'R$ ' + Math.abs(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 1 }) + (Math.abs(v) >= 1995000 ? ' milhões' : ' milhão') : (v < 0 ? '−' : '') + 'R$ ' + Math.abs(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' mil',
   rs: v => (Math.round(v) < 0 ? '−' : '') + 'R$ ' + Math.abs(Math.round(v)).toLocaleString('pt-BR'),
   diario: l => `<ol class="diario">${[...l].sort((a, b) => a[0] - b[0]).map(([t, x]) => `<li><strong>Mês ${t}</strong><p>${x}</p></li>`).join('')}</ol>`,
+  pc: (v, d = 0) => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: d }) + '%', int: v => Math.round(v).toLocaleString('pt-BR'), dez: v => (Math.round(v / 10) * 10).toLocaleString('pt-BR'),
+  un$: v => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), nivel: (d, folga) => d > folga ? 'sobe' : d < -folga ? 'cai' : 'igual',
+  tab: (l, cab) => `<table class="p">${cab ? `<tr>${cab.map((t, i) => `<th${i ? ' class="n"' : ''}>${t}</th>`).join('')}</tr>` : ''}${l.map(x => `<tr><td>${x[0]}</td>${x.slice(1).map(v => `<td class="n">${v}</td>`).join('')}</tr>`).join('')}</table>`,
+  /* As quatro primeiras dimensões. o: fatos, riscos, certa, diag (texto por causa), pista, dev (riscos que a decisão cria), alt { n, h, pista }, un (unidades de cada dimensão). */
+  julgar(S, o) {
+    const N = o.fatos.length, ok = e => e[1][S.causa].includes(S.ev[o.fatos.indexOf(e)]), n = o.fatos.filter(ok).length, falta = o.dev.filter(k => !S.risco.includes(k)), sobra = S.risco.filter(k => !o.dev.includes(k)), nr = falta.length > o.dev.length / 2 ? 'c' : falta.length || sobra.length > 1 ? 'b' : 'a', certa = S.causa === o.certa;
+    const leu = `<p>${n} de ${N} leituras coerentes com a causa que você apontou.`, demais = 'Quando tudo é risco, fica difícil saber o que vigiar.';
+    return [{ k: 'Diagnóstico', n: certa ? 'a' : 'c', un: o.un[0], pista: `<p>${o.pista}</p>`, h: `<p>${o.diag[S.causa]}</p>` },
+      { k: 'Evidências', n: n === N ? 'a' : n > N / 2 ? 'b' : 'c', un: o.un[1], pista: leu + ' Para cada fato, pergunte: ele seria diferente se a causa fosse outra?</p>', h: leu + `</p><ul>${o.fatos.map(e => `<li><strong>${e[0]}</strong> ${ok(e) ? '' : 'A sua leitura não se sustenta. '}${e[2]}</li>`).join('')}</ul>` },
+      { k: 'Alternativas', n: o.alt.n, un: o.un[2], pista: `<p>${o.alt.pista}</p>`, h: `<p>${o.alt.h}</p>` },
+      { k: 'Riscos', n: nr, un: o.un[3], pista: falta.length ? `<p>Sua decisão deixa em aberto ${falta.length === 1 ? 'um risco que você não marcou' : `${falta.length} riscos que você não marcou`}. Pense no que precisa dar certo para ela funcionar.</p>` : `<p>Você marcou riscos que esta decisão não cria. ${demais}</p>`,
+        h: falta.length ? `<p>Sua decisão deixa riscos em aberto que você não marcou:</p><ul>${falta.map(k => `<li>${o.riscos[k]}</li>`).join('')}</ul>` : nr === 'b' ? `<p>Você viu os riscos principais, mas marcou outros que esta decisão não cria. ${demais}</p>` : '<p>Você previu os principais riscos da combinação que escolheu.</p>' }];
+  },
+  /* Primeiro problema grave, depois os leves. graves e leves: [condição, explicação, pista]. */
+  opcoes(S, graves, leves, bom) {
+    const f = l => l.find(x => x[0]), g = f(graves), l = g || f([...leves, [S.descarte.trim().length <= 20, bom + ' Faltou dizer o que você descartou e por quê.', 'Faltou dizer o que você descartou e por quê. Sem isso, não houve comparação.'], [S.med.length > 3, bom + ' São muitas mudanças ao mesmo tempo: se algo piorar, ninguém saberá qual foi a causa.', 'São muitas mudanças ao mesmo tempo. Se algo piorar, ninguém saberá qual delas foi a causa.']]);
+    return l ? { n: g ? 'c' : 'b', h: l[1], pista: l[2] } : { n: 'a', h: bom, pista: '' };
+  },
+  /* Diário: ev[medida] = (S, r) => [[meses depois do início, texto]]. extra(S, r, fase) acrescenta o resto. */
+  diarios(ev, extra) {
+    const de = (m, t, S, r) => m.flatMap(k => ev[k](S, r, t).map(([d, x]) => [t + d, x]));
+    return { comeco: (S, r) => [...de(S.med, 1, S, r), ...extra(S, r, 1), ...r.fatos].filter(x => x[0] < 4),
+      depois: (S, r, m) => [...de(S.med, 1, S, r), [4, m.titulo + '. ' + m.texto], ...de(S.med2.filter(k => !S.med.includes(k)), 4, S, r), ...extra(S, r, 2), ...r.fatos].filter(x => x[0] > 3 && x[0] < 13) };
+  },
   data: t => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }),
   /* ---------- Situação ---------- */
   feito: id => E.casos[id] || { tent: [], andamento: null },
