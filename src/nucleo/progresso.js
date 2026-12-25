@@ -14,14 +14,6 @@ export const Arquivo = {
       return null;
     }
   },
-  /* Com o armazenamento bloqueado, não há cópia a fazer: a sessão segue só na memória. */
-  get podeGravar() {
-    try {
-      return !!localStorage;
-    } catch (e) {
-      return false;
-    }
-  },
   gravar(s) {
     try {
       localStorage.setItem(CHAVE, s);
@@ -40,6 +32,14 @@ export const Arquivo = {
       return false;
     }
   },
+  /* Cópias que versões antigas guardavam para voltar atrás. Não são mais usadas, e só ocupariam espaço. */
+  largar() {
+    try {
+      for (const k of ['.antes', '.anterior']) localStorage.removeItem(CHAVE + k);
+    } catch (e) {
+      /* navegador sem armazenamento */
+    }
+  },
   /* O que não pôde ser lido fica à parte, sem ocupar o lugar do que já estava guardado. */
   ILEGIVEIS: ['.ilegivel', '.ilegivel2', '.ilegivel3'],
   ilegiveis() {
@@ -53,7 +53,7 @@ export const Arquivo = {
 };
 /* inicio: quando este progresso começou ou foi restaurado. copia: quando a última cópia foi salva.
    extra: o que veio de uma versão mais nova da SOPHIA e esta não reconhece, guardado sem mexer. Em resto ficam as partes inteiras.
-   formato: aumenta quando uma versão muda o que é salvo. Na primeira abertura, o progresso de antes ganha uma cópia. */
+   formato: aumenta quando uma versão muda o que é salvo. */
 const FORMATO = 5;
 export const novo = () => ({
   v: 1,
@@ -200,12 +200,12 @@ export const esquecerAviso = () => {
   avisoInicial = '';
 };
 export function abrirSalvo() {
+  Arquivo.largar();
   const s = (Arquivo.ultimo = Arquivo.ler());
   if (s) {
     const d = abrirJson(s);
     if (d) {
       E = d;
-      if (JSON.parse(s.replace(/^\uFEFF/, '')).formato !== FORMATO) Arquivo.guardar('.antes', JSON.stringify({ em: Date.now(), s }));
       if (d.perdas) {
         const coube = Arquivo.separar(s);
         avisoInicial = `${plural(d.perdas, 'item', 'itens')} do seu progresso não ${d.perdas === 1 ? 'pôde' : 'puderam'} ser ${d.perdas === 1 ? 'lido' : 'lidos'}. O resto está aqui.${coube ? ' O original foi guardado: baixe-o em Progresso.' : ''}`;
@@ -288,29 +288,10 @@ function firmar() {
   firme = true;
   navigator.storage?.persist?.().catch(() => {});
 }
-/* Troca todo o progresso, guardando o atual para poder voltar. Se o atual não couber, não troca e responde false. */
+/* Troca todo o progresso. Não há como voltar: quem chama avisa antes. */
 export function substituir(d) {
-  if (
-    E.tentativas.length ||
-    Object.keys(E.unidades).length ||
-    Object.keys(E.escritos).length ||
-    Object.keys(E.casos).length ||
-    Object.keys(E.modelos).length
-  ) {
-    if (Arquivo.podeGravar && !Arquivo.guardar('.anterior', JSON.stringify(E))) return false;
-  }
   d.inicio = Math.max(Date.now(), E.inicio + 1);
   E = d;
   contar('trocou');
   salvar();
-  return true;
-}
-/* Progresso como estava antes da última atualização. Fica à vista por 30 dias. */
-export function deAntes() {
-  try {
-    const c = JSON.parse(Arquivo.ler('.antes'));
-    return c && Date.now() - c.em < 30 * DIA ? abrirJson(c.s) : null;
-  } catch (e) {
-    return null;
-  }
 }

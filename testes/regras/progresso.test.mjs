@@ -20,9 +20,9 @@ test('duas abas somam o que fizeram', () => {
   P.E.tentativas.push(resposta('1.1-05', 0, true)); P.salvar(); const s = JSON.parse(gaveta.get(CHAVE)); assert.deepEqual(s.tentativas.map(t => t.q).sort(), ['1.1-01', '1.1-02', '1.1-05']); assert.equal(s.modelos.swot.v.s, 'da outra');
 });
 test('sem espaço, avisa e não troca o progresso sem ter como voltar', () => {
-  P.E.tentativas.push(resposta('1.1-01', 0, true)); P.salvar(); assert.equal(P.Arquivo.ok, true); navegador.cheio = true; P.salvar(); assert.equal(P.Arquivo.ok, false); assert.equal(P.substituir(P.novo()), false); assert.equal(P.E.tentativas.length, 1);
+  P.E.tentativas.push(resposta('1.1-01', 0, true)); P.salvar(); assert.equal(P.Arquivo.ok, true); navegador.cheio = true; P.salvar(); assert.equal(P.Arquivo.ok, false); assert.equal(P.E.tentativas.length, 1);
 });
-test('atualizar guarda como estava antes', () => { const velho = JSON.stringify({ v: 1, formato: 3, unidades: {}, tentativas: [resposta('1.1-01', 0, true)] }); gaveta.set(CHAVE, velho); P.abrirSalvo(); assert.equal(P.E.tentativas.length, 1); assert.equal(JSON.parse(gaveta.get(CHAVE + '.antes')).s, velho); });
+test('atualizar abre o progresso antigo e não deixa cópias escondidas', () => { gaveta.set(CHAVE, JSON.stringify({ v: 1, formato: 3, unidades: {}, tentativas: [resposta('1.1-01', 0, true)] })); gaveta.set(CHAVE + '.antes', 'x'); gaveta.set(CHAVE + '.anterior', 'x'); P.abrirSalvo(); assert.equal(P.E.tentativas.length, 1); assert.deepEqual([...gaveta.keys()], [CHAVE]); });
 test('contas das ferramentas', () => {
   const c = Ferramenta.conta; assert.equal(c.gut({ g: '5', u: '4', t: '4' })[1], '80'); assert.equal(c.gut({ g: '5' })[1], '–'); assert.equal(c.eisenhower({ u: 'nao', i: 'sim' })[1], 'Marcar um horário'); assert.equal(c.lnd({ h: '4', n: '3' })[1], 'Já atende');
   const l = [{ n: '1.500' }, { n: '500' }, {}]; assert.deepEqual(l.map((r, i) => c.pareto(r, i, l)[1]), ['75% · 75%', '25% · 100%', '–']); assert.equal(c.porques({ item: 'x', ok: 'sim' })[1], 'Ainda é palpite');

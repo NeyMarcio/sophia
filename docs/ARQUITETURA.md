@@ -48,8 +48,6 @@ Fica no `localStorage`, na chave `sophia.progresso.v1`. As cópias auxiliares us
 
 | Final | O que guarda |
 |---|---|
-| `.antes` | O progresso antes da última atualização de formato |
-| `.anterior` | O que havia antes de apagar ou restaurar |
 | `.ilegivel`, `.ilegivel2`, `.ilegivel3` | O que não pôde ser lido |
 
 `limpar(d)` aceita só o que reconhece. O que veio de uma versão mais nova fica em `extra`, sem alteração, e volta ao lugar depois. O que está estragado é contado em `perdas`. `fundir(d)` soma o que duas abas fizeram.

@@ -3,7 +3,7 @@ import { Caso } from '../nucleo/casos.js';
 import { QID, QS, UID } from '../nucleo/catalogo.js';
 import { competencias } from '../nucleo/competencias.js';
 import { conta, ultima } from '../nucleo/estudo.js';
-import { Arquivo, E, abrirJson, deAntes, novo, salvar, substituir } from '../nucleo/progresso.js';
+import { Arquivo, E, abrirJson, novo, salvar, substituir } from '../nucleo/progresso.js';
 import { esc, plural } from '../nucleo/texto.js';
 import { TelaCaso } from './casos.js';
 import { pintar } from './tela.js';
@@ -31,8 +31,6 @@ function copiar() {
   salvar();
   return baixar(`sophia-progresso-${new Date().toLocaleDateString('sv')}.json`, JSON.stringify(E, null, 1), 'application/json');
 }
-const NAO_COUBE =
-  'O progresso atual não coube na cópia que permite voltar atrás. Nada foi alterado. Salve uma cópia antes e libere espaço no navegador.';
 export function arete() {
   const agora = Date.now(),
     comps = competencias();
@@ -81,7 +79,7 @@ export function arete() {
       : '<p class="calib">Nenhum ponto pendente.</p>'
   }
   <h2 class="sep">Minhas respostas escritas</h2>${esc_.length ? `<div class="escritos">${esc_.map(([id, x]) => `<details><summary><span class="data">${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${QID[id].enunciado}</span></summary><p class="pre">${esc(x.texto)}</p><p class="calib">Critérios marcados: ${x.crit.length} de ${QID[id].criterios.length}</p></details>`).join('')}</div>` : '<p class="calib">Nenhuma ainda. Elas aparecem aqui quando você faz um exercício de resposta escrita.</p>'}
-  <section class="guarda"><div><h2>Cópia de segurança</h2><p>Seu progresso fica guardado somente neste navegador, neste computador. Limpar os dados do navegador apaga tudo. Salve uma cópia de vez em quando.</p><p>${ondeCopia()}</p>${naWeb ? `<p>Para estudar sem internet, <a href="${esc(location.pathname)}" download="SOPHIA.html">baixe a SOPHIA</a> e abra o arquivo no computador. O site e o arquivo guardam progressos separados: para levar o seu, salve uma cópia aqui e restaure lá.</p>` : ''}</div><div class="acoes"><button type="button" class="bt" data-a="exportar">${ICO.baixar}Salvar uma cópia</button><button type="button" class="bt2" data-a="importar">${ICO.subir}Restaurar uma cópia</button>${Arquivo.ler('.anterior') ? '<button type="button" class="bt2" data-a="anterior">Voltar ao anterior</button>' : ''}${Arquivo.ilegiveis().length ? '<button type="button" class="bt2" data-a="ilegivel">Baixar o progresso que não pôde ser lido</button>' : ''}${deAntes() ? '<button type="button" class="bt2" data-a="antes">Voltar para antes da atualização</button>' : ''}<button type="button" class="bt2 perigo" data-a="zerar">${zerando ? 'Confirmar: apagar tudo' : 'Recomeçar do zero'}</button></div><input type="file" id="arq" accept=".json,application/json" hidden><p id="arq-msg" role="status">${msgArq}</p></section>`;
+  <section class="guarda"><div><h2>Cópia de segurança</h2><p>Seu progresso fica guardado somente neste navegador, neste computador. Limpar os dados do navegador apaga tudo. Salve uma cópia de vez em quando. Restaurar uma cópia troca o progresso atual pelo do arquivo.</p><p>${ondeCopia()}</p>${naWeb ? `<p>Para estudar sem internet, <a href="${esc(location.pathname)}" download="SOPHIA.html">baixe a SOPHIA</a> e abra o arquivo no computador. O site e o arquivo guardam progressos separados: para levar o seu, salve uma cópia aqui e restaure lá.</p>` : ''}</div><div class="acoes"><button type="button" class="bt" data-a="exportar">${ICO.baixar}Salvar uma cópia</button><button type="button" class="bt2" data-a="importar">${ICO.subir}Restaurar uma cópia</button>${Arquivo.ilegiveis().length ? '<button type="button" class="bt2" data-a="ilegivel">Baixar o progresso que não pôde ser lido</button>' : ''}<button type="button" class="bt2 perigo" data-a="zerar">${zerando ? 'Confirmar: apagar tudo' : 'Recomeçar do zero'}</button></div><input type="file" id="arq" accept=".json,application/json" hidden><p id="arq-msg" role="status">${msgArq}</p></section>`;
 }
 
 export const acoesProgresso = {
@@ -102,24 +100,14 @@ export const acoesProgresso = {
   zerar() {
     if (!zerando) {
       zerando = true;
-      msgArq = 'Isso apaga todo o progresso deste navegador. O atual fica guardado só até a próxima troca.';
+      msgArq = 'Isso apaga todo o progresso deste navegador e não pode ser desfeito. Se quiser guardar o atual, salve uma cópia antes.';
       return pintar();
     }
     const d = novo();
     d.tema = E.tema;
     zerando = false;
-    msgArq = substituir(d) ? 'Progresso apagado. Se foi engano, use Voltar ao anterior.' : NAO_COUBE;
-    pintar();
-  },
-  antes() {
-    const d = deAntes();
-    if (d) msgArq = substituir(d) ? 'Progresso de antes da atualização de volta. Para desfazer, use Voltar ao anterior.' : NAO_COUBE;
-    pintar();
-  },
-  anterior() {
-    const d = abrirJson(Arquivo.ler('.anterior'));
-    if (d) msgArq = substituir(d) ? 'Progresso anterior de volta.' : NAO_COUBE;
-    else msgArq = 'Não há progresso anterior guardado.';
+    substituir(d);
+    msgArq = 'Progresso apagado.';
     pintar();
   }
 };
@@ -130,10 +118,10 @@ export async function restaurar(arquivo) {
   } catch (x) {
     /* arquivo não pôde ser lido */
   }
-  if (d && !substituir(d)) msgArq = NAO_COUBE;
-  else if (d)
+  if (d) {
+    substituir(d);
     msgArq = `Progresso restaurado: ${plural(Object.values(d.unidades).filter(u => u.conceito).length, 'unidade lida', 'unidades lidas')} e ${plural(d.tentativas.length, 'resposta', 'respostas')}.${d.perdas ? ` O arquivo tinha ${plural(d.perdas, 'item estragado, que foi ignorado', 'itens estragados, que foram ignorados')}. Guarde o arquivo original.` : ''}`;
-  else msgArq = 'Esse arquivo não é uma cópia válida da SOPHIA. Nada foi alterado.';
+  } else msgArq = 'Esse arquivo não é uma cópia válida da SOPHIA. Nada foi alterado.';
   pintar();
 }
 export function limparMensagem() {

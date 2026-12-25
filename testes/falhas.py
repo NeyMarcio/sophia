@@ -34,8 +34,6 @@ with sync_playwright() as pw:
     with p.expect_download() as d: p.click('#aviso button')
     assert 'Texto que não coube' in pathlib.Path(d.value.path()).read_text(encoding='utf-8'), 'a cópia não levou o que faltava salvar'
     p.evaluate(VAZIO); p.fill('textarea[data-k=s]', 'Agora coube'); p.wait_for_timeout(600); assert p.locator('#aviso').is_hidden() and 'Agora coube' in p.evaluate('k => localStorage[k]', CHAVE), 'o aviso não saiu'
-    # Sem lugar para o progresso de antes, apagar não pode prometer volta.
-    p.evaluate(CHEIO); ir(p, 'arete'); p.click('[data-a=zerar]'); p.click('[data-a=zerar]'); assert 'não coube' in p.inner_text('#arq-msg') and p.evaluate("Ferramenta.tem('swot')"), 'apagou sem ter como voltar'
     p = aba("Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('x', 'SecurityError'); } })"); assert p.locator('#aviso').is_visible(); ir(p, 'exercicio/1.1-01')
     p.evaluate("() => { X.sel = X.q.ops.findIndex(o => o.forte); X.conf = 3; confirmar(); }"); assert p.locator('#resultado').is_visible(); print('avisos de salvamento conferidos')
 
