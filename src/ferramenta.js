@@ -18,7 +18,8 @@ const Ferramenta = {
   tem(id) { const m = E.modelos[id]; return !!m && (Object.values(m.v).some(x => x.trim()) || m.l.some(r => Object.values(r).some(x => x.trim()))); },
   meu(id) { return E.modelos[id] || { t: 0, v: {}, l: [] }; },
   linhas(id) { const l = this.meu(id).l; return l.length ? l : [{}, {}, {}]; },
-  mudar(id, faz, ja) { const m = structuredClone(this.meu(id)); if (this.POR[id].modelo.linhas && !m.l.length) m.l = [{}, {}, {}]; faz(m); m.t = Math.max(Date.now(), m.t + 1); E.modelos[id] = m; clearTimeout(esperaTexto); if (ja) salvar(); else esperaTexto = setTimeout(salvar, 400); },
+  mudar(id, faz, ja) { const m = structuredClone(this.meu(id)); if (this.POR[id].modelo.linhas && !m.l.length) m.l = [{}, {}, {}]; faz(m); m.t = Math.max(Date.now(), m.t + 1); E.modelos[id] = m; clearTimeout(esperaTexto); if (ja) salvar(); else esperaTexto = setTimeout(() => { salvar(); const a = document.getElementById('f-aviso'); if (a) a.textContent = this.situacao(); }, 400); },
+  situacao: () => Arquivo.ok ? 'O que você escreve fica salvo neste navegador, enquanto digita.' : 'O que você escreveu agora não foi salvo. Salve uma cópia pelo aviso no alto da página.',
 
   ORDENA: ['gut', 'lnd', 'pareto'],
   /* Resultado de uma linha, que pode depender das outras: [valor para ordenar, texto]. */
@@ -65,7 +66,7 @@ const Ferramenta = {
       <div class="fer-bts"><button type="button" class="bt2" data-a="ferMais" id="f-mais">Acrescentar linha</button>${this.ORDENA.includes(L.calculo) ? '<button type="button" class="bt2" data-a="ferOrdena" id="f-ord">Ordenar do maior para o menor</button>' : ''}</div>` : '')
       + (m.desenho || L?.desenho ? `<div class="rola fer-des" id="f-des" tabindex="0" role="group" aria-label="Desenho do seu modelo">${this.desenho(f)}</div>` : '')
       + (m.depois || []).map(campo).join('')
-      + `<div class="fer-bts"><button type="button" class="bt2" data-a="ferCopia" id="f-copia">Copiar como texto</button><button type="button" class="bt2" data-a="ferApaga" id="f-apaga">${this.apagar === f.id ? 'Confirmar: apagar tudo' : 'Apagar o modelo'}</button></div><p class="calib" id="f-aviso" role="status">${this.aviso || 'O que você escreve fica salvo neste navegador, enquanto digita.'}</p>`;
+      + `<div class="fer-bts"><button type="button" class="bt2" data-a="ferCopia" id="f-copia">Copiar como texto</button><button type="button" class="bt2" data-a="ferApaga" id="f-apaga">${this.apagar === f.id ? 'Confirmar: apagar tudo' : 'Apagar o modelo'}</button></div><p class="calib" id="f-aviso" role="status">${this.aviso || this.situacao()}</p>`;
   },
   desenho(f) { const x = this.meu(f.id), L = f.modelo.linhas; return L ? Desenho[L.desenho](x.l) : Desenho[f.modelo.desenho](x.v, x.v.efeito); },
   /* Pergunta comentada. Não entra no registro de acertos: serve para treinar o uso do método. */

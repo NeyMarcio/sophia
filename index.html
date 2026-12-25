@@ -54,7 +54,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px 28p
 #nav a:hover,#ferramentas :is(a,button):hover{color:var(--rever)}#nav [aria-current]{position:relative;color:var(--rever)}.fio{position:absolute;left:0;right:0;bottom:-4px;height:4px;background:currentColor;transform-origin:0 50%}
 #ferramentas a,#ferramentas button{display:flex;align-items:center;gap:8px;min-width:44px;min-height:44px;justify-content:center;background:none;border:0;color:inherit;text-decoration:none;font-weight:600;cursor:pointer;padding:0 6px}
 #ferramentas b{background:var(--verm);color:var(--creme);min-width:26px;padding:0 6px;border-radius:13px;font-size:16px;line-height:26px;text-align:center}
-#aviso{background:var(--ocre);color:#14202E;padding:12px 4vw}
+#aviso{background:var(--ocre);color:#14202E;padding:12px 4vw}#aviso.falha{position:fixed;inset:auto 0 0;z-index:30}body:has(#aviso.falha){padding-bottom:88px}#aviso button{margin-left:14px;padding:5px 14px;font:inherit;font-weight:600;color:inherit;background:none;border:1px solid currentColor;cursor:pointer}
 main{flex:1 0 auto;width:100%;max-width:1200px;margin:0 auto;padding:48px 40px 88px}main.agora,main.oraculo{max-width:none;padding:0;display:flex;flex-direction:column}
 
 /* Botões */
@@ -17841,7 +17841,8 @@ const Ferramenta = {
   tem(id) { const m = E.modelos[id]; return !!m && (Object.values(m.v).some(x => x.trim()) || m.l.some(r => Object.values(r).some(x => x.trim()))); },
   meu(id) { return E.modelos[id] || { t: 0, v: {}, l: [] }; },
   linhas(id) { const l = this.meu(id).l; return l.length ? l : [{}, {}, {}]; },
-  mudar(id, faz, ja) { const m = structuredClone(this.meu(id)); if (this.POR[id].modelo.linhas && !m.l.length) m.l = [{}, {}, {}]; faz(m); m.t = Math.max(Date.now(), m.t + 1); E.modelos[id] = m; clearTimeout(esperaTexto); if (ja) salvar(); else esperaTexto = setTimeout(salvar, 400); },
+  mudar(id, faz, ja) { const m = structuredClone(this.meu(id)); if (this.POR[id].modelo.linhas && !m.l.length) m.l = [{}, {}, {}]; faz(m); m.t = Math.max(Date.now(), m.t + 1); E.modelos[id] = m; clearTimeout(esperaTexto); if (ja) salvar(); else esperaTexto = setTimeout(() => { salvar(); const a = document.getElementById('f-aviso'); if (a) a.textContent = this.situacao(); }, 400); },
+  situacao: () => Arquivo.ok ? 'O que você escreve fica salvo neste navegador, enquanto digita.' : 'O que você escreveu agora não foi salvo. Salve uma cópia pelo aviso no alto da página.',
 
   ORDENA: ['gut', 'lnd', 'pareto'],
   /* Resultado de uma linha, que pode depender das outras: [valor para ordenar, texto]. */
@@ -17888,7 +17889,7 @@ const Ferramenta = {
       <div class="fer-bts"><button type="button" class="bt2" data-a="ferMais" id="f-mais">Acrescentar linha</button>${this.ORDENA.includes(L.calculo) ? '<button type="button" class="bt2" data-a="ferOrdena" id="f-ord">Ordenar do maior para o menor</button>' : ''}</div>` : '')
       + (m.desenho || L?.desenho ? `<div class="rola fer-des" id="f-des" tabindex="0" role="group" aria-label="Desenho do seu modelo">${this.desenho(f)}</div>` : '')
       + (m.depois || []).map(campo).join('')
-      + `<div class="fer-bts"><button type="button" class="bt2" data-a="ferCopia" id="f-copia">Copiar como texto</button><button type="button" class="bt2" data-a="ferApaga" id="f-apaga">${this.apagar === f.id ? 'Confirmar: apagar tudo' : 'Apagar o modelo'}</button></div><p class="calib" id="f-aviso" role="status">${this.aviso || 'O que você escreve fica salvo neste navegador, enquanto digita.'}</p>`;
+      + `<div class="fer-bts"><button type="button" class="bt2" data-a="ferCopia" id="f-copia">Copiar como texto</button><button type="button" class="bt2" data-a="ferApaga" id="f-apaga">${this.apagar === f.id ? 'Confirmar: apagar tudo' : 'Apagar o modelo'}</button></div><p class="calib" id="f-aviso" role="status">${this.aviso || this.situacao()}</p>`;
   },
   desenho(f) { const x = this.meu(f.id), L = f.modelo.linhas; return L ? Desenho[L.desenho](x.l) : Desenho[f.modelo.desenho](x.v, x.v.efeito); },
   /* Pergunta comentada. Não entra no registro de acertos: serve para treinar o uso do método. */
@@ -17963,8 +17964,15 @@ const CHAVE = 'sophia.progresso.v1', DIA = 864e5;
 const Arquivo = {
   ok: true, ultimo: null,
   ler(sufixo = '') { try { return localStorage.getItem(CHAVE + sufixo); } catch (e) { this.ok = false; return null; } },
+  /* Com o armazenamento bloqueado, não há cópia a fazer: a sessão segue só na memória. */
+  get podeGravar() { try { return !!localStorage; } catch (e) { return false; } },
   gravar(s) { try { localStorage.setItem(CHAVE, s); this.ultimo = s; this.ok = true; } catch (e) { this.ok = false; } },
-  guardar(sufixo, s) { try { localStorage.setItem(CHAVE + sufixo, s); } catch (e) { /* sem espaço: segue sem a cópia */ } }
+  /* Cópias auxiliares. Responde se coube. */
+  guardar(sufixo, s) { try { localStorage.setItem(CHAVE + sufixo, s); return true; } catch (e) { return false; } },
+  /* O que não pôde ser lido fica à parte, sem ocupar o lugar do que já estava guardado. */
+  ILEGIVEIS: ['.ilegivel', '.ilegivel2', '.ilegivel3'],
+  ilegiveis() { return this.ILEGIVEIS.map(k => this.ler(k)).filter(Boolean); },
+  separar(s) { if (this.ilegiveis().includes(s)) return true; const livre = this.ILEGIVEIS.find(k => !this.ler(k)); return this.guardar(livre || this.ILEGIVEIS.at(-1), s); }
 };
 /* inicio: quando este progresso começou ou foi restaurado. copia: quando a última cópia foi salva.
    extra: o que veio de uma versão mais nova da SOPHIA e esta não reconhece, guardado sem mexer. Em resto ficam as partes inteiras.
@@ -17972,6 +17980,7 @@ const Arquivo = {
 const FORMATO = 4;
 const novo = () => ({ v: 1, formato: FORMATO, inicio: 0, copia: null, tema: 'claro', unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, oraculo: { modo: 'misto', recentes: [] }, casos: {}, modelos: {}, extra: { casos: {}, modelos: {}, unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, resto: {} } });
 const CONHECE = new Set(Object.keys(novo()));
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 
 const QS = CONTEUDO.unidades.flatMap(u => u.exercicios.map(q => ({ ...q, unidade: u.id })));
@@ -18007,6 +18016,12 @@ function limpar(d) {
   else for (const p in PALAVRAS) { const [id, n] = PALAVRAS[p][0].split('/'), u = e.unidades[id]; if (u && (u.conceito || u.sec >= n)) e.palavras[p] = 1; }
   Caso.limpar(junta('casos'), e);
   Ferramenta.limpar(junta('modelos'), e);
+  /* Quantos itens não puderam ser aproveitados. Só informa: não vai para o arquivo salvo. */
+  const partes = o => obj(o) ? Object.keys(o).length : 0, soma = (o, f) => obj(o) ? Object.values(o).reduce((s, x) => s + f(x), 0) : 0, lista = x => Array.isArray(x) ? x.length : 1;
+  Object.defineProperty(e, 'perdas', { value: d.tentativas.length - e.tentativas.length - e.extra.tentativas.length + partes(d.unidades) - partes(e.unidades) - partes(e.extra.unidades)
+    + soma(d.escritos, lista) - soma(e.escritos, lista) - soma(e.extra.escritos, lista) + partes(d.rascunhos) - partes(e.rascunhos) - partes(e.extra.rascunhos)
+    + partes(junta('casos')) - partes(e.casos) - partes(e.extra.casos) + soma(junta('casos'), x => lista(x?.tent || [])) - soma(e.casos, x => x.tent.length) - soma(e.extra.casos, x => lista(x?.tent || []))
+    + partes(junta('modelos')) - partes(e.modelos) - partes(e.extra.modelos) });
   if (obj(d.oraculo)) {
     if (['misto', 'ineditos', 'respondidos'].includes(d.oraculo.modo)) e.oraculo.modo = d.oraculo.modo;
     if (Array.isArray(d.oraculo.recentes)) e.oraculo.recentes = d.oraculo.recentes.filter(q => Object.hasOwn(QID, q)).slice(-10);
@@ -18017,7 +18032,9 @@ const abrirJson = s => { try { return limpar(JSON.parse(String(s).replace(/^\uFE
 let E = novo(), avisoInicial = '';
 { const s = Arquivo.ultimo = Arquivo.ler();
   if (s) { const d = abrirJson(s);
-    if (d) { E = d; if (JSON.parse(s.replace(/^\uFEFF/, '')).formato !== FORMATO) Arquivo.guardar('.antes', JSON.stringify({ em: Date.now(), s })); } else { avisoInicial = 'O progresso salvo não pôde ser lido. Uma cópia dele foi guardada e a SOPHIA começou do zero.'; Arquivo.guardar('.ilegivel', s); } } }
+    if (d) { E = d; if (JSON.parse(s.replace(/^\uFEFF/, '')).formato !== FORMATO) Arquivo.guardar('.antes', JSON.stringify({ em: Date.now(), s }));
+      if (d.perdas) { const coube = Arquivo.separar(s); avisoInicial = `${plural(d.perdas, 'item', 'itens')} do seu progresso não ${d.perdas === 1 ? 'pôde' : 'puderam'} ser ${d.perdas === 1 ? 'lido' : 'lidos'}. O resto está aqui.${coube ? ' O original foi guardado: baixe-o em Progresso.' : ''}`; } }
+    else { const coube = Arquivo.separar(s); avisoInicial = `O progresso salvo não pôde ser lido, e a SOPHIA começou do zero. ${coube ? 'O original foi guardado: baixe-o em Progresso.' : 'Não houve espaço para guardar o original.'}`; } } }
 /* Duas abas abertas somam o que cada uma fez, em vez de uma apagar a outra. */
 function fundir(d) {
   const chave = t => t.q + '|' + t.t, meus = new Map(E.tentativas.map(t => [chave(t), t]));
@@ -18041,12 +18058,12 @@ function sincronizar() {
   return true;
 }
 let esperaTexto = 0;
-function salvar() { clearTimeout(esperaTexto); esperaTexto = 0; sincronizar(); Arquivo.gravar(JSON.stringify(E)); firmar(); }
+function salvar() { clearTimeout(esperaTexto); esperaTexto = 0; sincronizar(); Arquivo.gravar(JSON.stringify(E)); firmar(); avisar(); }
 /* No site, pede ao navegador que não descarte os dados quando faltar espaço. O Firefox abriria uma pergunta, então fica de fora. */
 let firme = false;
 function firmar() { if (firme || !E.tentativas.length || !isSecureContext || location.protocol === 'file:' || 'mozInnerScreenX' in window) return; firme = true; navigator.storage?.persist?.().catch(() => {}); }
-/* Troca todo o progresso, guardando o atual para poder voltar. */
-function substituir(d) { if (E.tentativas.length || Object.keys(E.unidades).length || Object.keys(E.escritos).length || Object.keys(E.casos).length || Object.keys(E.modelos).length) Arquivo.guardar('.anterior', JSON.stringify(E)); d.inicio = Math.max(Date.now(), E.inicio + 1); E = d; X = null; salvar(); }
+/* Troca todo o progresso, guardando o atual para poder voltar. Se o atual não couber, não troca e responde false. */
+function substituir(d) { if (E.tentativas.length || Object.keys(E.unidades).length || Object.keys(E.escritos).length || Object.keys(E.casos).length || Object.keys(E.modelos).length) { if (Arquivo.podeGravar && !Arquivo.guardar('.anterior', JSON.stringify(E))) return false; } d.inicio = Math.max(Date.now(), E.inicio + 1); E = d; X = null; salvar(); return true; }
 
 /* Progresso como estava antes da última atualização. Fica à vista por 30 dias. */
 function deAntes() { try { const c = JSON.parse(Arquivo.ler('.antes')); return c && Date.now() - c.em < 30 * DIA ? abrirJson(c.s) : null; } catch (e) { return null; } }
@@ -18064,7 +18081,6 @@ function descobrir(id, n) {
 const tent = id => E.tentativas.filter(t => t.q === id);
 const ultima = id => tent(id).at(-1);
 const feito = q => q.tipo === 'escrita' ? !!(E.escritos[q.id] || []).length : tent(q.id).length > 0;
-const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const CONF = { 1: 'baixa', 2: 'média', 3: 'alta' };
 /* Um acerto conta se o mesmo exercício não foi errado antes no mesmo dia: a resposta acabou de ser vista. Vale para o que foi respondido desde REGRA_DIA. */
 const REGRA_DIA = Date.UTC(2026, 11, 24, 22), dia = t => new Date(t).toDateString();
@@ -18331,7 +18347,7 @@ arete() {
   ${CASOS.some(c => !c.piloto) ? `<h2 class="sep">Coroas dos casos</h2><div class="comps">${CASOS.filter(c => !c.piloto).map(c => { const k = Caso.coroa(c.id), st = Caso.situacao(c); return `<section class="comp ${k ? 'ouro' : ''}">${Caso.coroaSvg(c.id)}<h2>${c.empresa}</h2><p class="sit">${{ bloqueado: 'Bloqueado', aberto: 'Liberado', andamento: 'Em andamento', espera: 'Em espera', refazer: 'Pode tentar de novo', coroa: 'Conquistada' }[st]}</p><p class="tot"><a href="#/casos">Ver o caso</a></p></section>`; }).join('')}</div>` : ''}
   <h2 class="sep">Para rever</h2>${erros.length ? `<ul class="notas">${erros.slice(0, 6).map(q => { const u = UID[q.unidade]; return `<li><a href="#/unidade/${u.id}/${u.secoes.findIndex(s => s.id === q.secao)}"><span class="fala">${q.principio}</span><span class="onde">${u.id} ${u.titulo}</span><span class="reler">Reler${ICO.seta}</span></a></li>`; }).join('')}</ul>${erros.length > 6 ? `<p class="calib">E mais ${erros.length - 6}. Eles voltam nas revisões e no Oráculo.</p>` : ''}` : '<p class="calib">Nenhum ponto pendente.</p>'}
   <h2 class="sep">Minhas respostas escritas</h2>${esc_.length ? `<div class="escritos">${esc_.map(([id, x]) => `<details><summary><span class="data">${new Date(x.t).toLocaleDateString('pt-BR')}</span><span>${QID[id].enunciado}</span></summary><p class="pre">${esc(x.texto)}</p><p class="calib">Critérios marcados: ${x.crit.length} de ${QID[id].criterios.length}</p></details>`).join('')}</div>` : '<p class="calib">Nenhuma ainda. Elas aparecem aqui quando você faz um exercício de resposta escrita.</p>'}
-  <section class="guarda"><div><h2>Cópia de segurança</h2><p>Seu progresso fica guardado somente neste navegador, neste computador. Limpar os dados do navegador apaga tudo. Salve uma cópia de vez em quando.</p><p>${ondeCopia()}</p>${naWeb ? `<p>Para estudar sem internet, <a href="${esc(location.pathname)}" download="SOPHIA.html">baixe a SOPHIA</a> e abra o arquivo no computador. O site e o arquivo guardam progressos separados: para levar o seu, salve uma cópia aqui e restaure lá.</p>` : ''}</div><div class="acoes"><button type="button" class="bt" data-a="exportar">${ICO.baixar}Salvar uma cópia</button><button type="button" class="bt2" data-a="importar">${ICO.subir}Restaurar uma cópia</button>${Arquivo.ler('.anterior') ? '<button type="button" class="bt2" data-a="anterior">Voltar ao anterior</button>' : ''}${deAntes() ? '<button type="button" class="bt2" data-a="antes">Voltar para antes da atualização</button>' : ''}<button type="button" class="bt2 perigo" data-a="zerar">${zerando ? 'Confirmar: apagar tudo' : 'Recomeçar do zero'}</button></div><input type="file" id="arq" accept=".json,application/json" hidden><p id="arq-msg" role="status">${msgArq}</p></section>`;
+  <section class="guarda"><div><h2>Cópia de segurança</h2><p>Seu progresso fica guardado somente neste navegador, neste computador. Limpar os dados do navegador apaga tudo. Salve uma cópia de vez em quando.</p><p>${ondeCopia()}</p>${naWeb ? `<p>Para estudar sem internet, <a href="${esc(location.pathname)}" download="SOPHIA.html">baixe a SOPHIA</a> e abra o arquivo no computador. O site e o arquivo guardam progressos separados: para levar o seu, salve uma cópia aqui e restaure lá.</p>` : ''}</div><div class="acoes"><button type="button" class="bt" data-a="exportar">${ICO.baixar}Salvar uma cópia</button><button type="button" class="bt2" data-a="importar">${ICO.subir}Restaurar uma cópia</button>${Arquivo.ler('.anterior') ? '<button type="button" class="bt2" data-a="anterior">Voltar ao anterior</button>' : ''}${Arquivo.ilegiveis().length ? '<button type="button" class="bt2" data-a="ilegivel">Baixar o progresso que não pôde ser lido</button>' : ''}${deAntes() ? '<button type="button" class="bt2" data-a="antes">Voltar para antes da atualização</button>' : ''}<button type="button" class="bt2 perigo" data-a="zerar">${zerando ? 'Confirmar: apagar tudo' : 'Recomeçar do zero'}</button></div><input type="file" id="arq" accept=".json,application/json" hidden><p id="arq-msg" role="status">${msgArq}</p></section>`;
 },
 casos() { return CASOS.length ? Caso.lista() : T.nada(); },
 caso(id, modo) { return Caso.abrir(id, modo); },
@@ -18342,6 +18358,9 @@ nada() { return `<h1>Página não encontrada</h1><a class="bt" href="#/agora">Vo
 let zerando = false, msgArq = '';
 const naWeb = /^https?:$/.test(location.protocol);
 function ondeCopia() { if (!E.copia) return 'Você ainda não salvou nenhuma cópia.'; const n = E.tentativas.filter(t => t.t > E.copia).length; return `Última cópia: ${new Date(E.copia).toLocaleDateString('pt-BR')}${n ? `. Depois dela, ${plural(n, 'resposta nova', 'respostas novas')}` : ''}.`; }
+function baixar(nome, s, tipo) { const l = document.createElement('a'), url = URL.createObjectURL(new Blob([s], { type: tipo })); l.href = url; l.download = nome; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1e4); return nome; }
+function copiar() { E.copia = Date.now(); salvar(); return baixar(`sophia-progresso-${new Date().toLocaleDateString('sv')}.json`, JSON.stringify(E, null, 1), 'application/json'); }
+const NAO_COUBE = 'O progresso atual não coube na cópia que permite voltar atrás. Nada foi alterado. Salve uma cópia antes e libere espaço no navegador.';
 function novoDesafio() { const r = sortear(E.oraculo.modo); if (r.vazio) X = { origem: 'oraculo', porta: true, vazio: r.vazio }; else comecar(r.q, 'oraculo', { inedito: r.inedito, nova: true }); }
 
 /* ---------- Desenho e eventos ---------- */
@@ -18357,6 +18376,13 @@ function barra(at) {
   const np = pendentes().length, tm = E.tema === 'claro' ? 'Modo escuro' : 'Modo claro';
   document.getElementById('ferramentas').innerHTML = `<a href="#/revisar" title="Revisões">${ICO.revisoes}<span class="txt">Revisões</span>${np ? `<b>${np}</b>` : ''}</a><button type="button" data-a="tema" aria-label="${tm}" title="${tm}">${E.tema === 'claro' ? ICO.lua : ICO.sol}</button>`;
 }
+/* Faixa no alto: progresso que não pôde ser lido ou que não está sendo salvo. Aparece na hora em que a gravação falha. */
+function avisar() {
+  const av = document.getElementById('aviso'), falhou = !Arquivo.ok, tx = falhou ? 'Seu progresso não está sendo salvo: o navegador está sem espaço ou não permite salvar aqui. Salve uma cópia para não perder o que fez.' : avisoInicial;
+  if (av.dataset.tx === tx) return;
+  av.dataset.tx = tx; av.hidden = !tx; av.textContent = tx; av.className = falhou ? 'falha' : '';
+  if (falhou) { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'copiar'; b.textContent = 'Salvar uma cópia'; av.append(b); }
+}
 function pintar(foco) {
   const [r, ...a] = rota(), tela = Object.hasOwn(T, r) && r !== 'nada' ? r : 'nada', at = PAI[tela] || tela;
   document.documentElement.dataset.tema = E.tema; document.documentElement.dataset.lugar = tela;
@@ -18364,8 +18390,7 @@ function pintar(foco) {
   const m = document.getElementById('main'); m.className = tela; m.innerHTML = T[tela](...a);
   if (tela === 'biblioteca') Livro.montar();
   Olhar.acordar(); Fundo.atualizar();
-  const av = document.getElementById('aviso'), tx = avisoInicial || (Arquivo.ok ? '' : 'O progresso não está sendo salvo neste ambiente. Abra o arquivo baixado diretamente no navegador ou salve uma cópia em Progresso.');
-  av.textContent = tx; av.hidden = !tx;
+  avisar();
   document.title = (m.querySelector('h1, h2')?.textContent.slice(0, 60) || 'SOPHIA') + ' · SOPHIA';
   if (foco === 'resultado' && tela === 'oraculo') { Passagem.resposta(); document.getElementById(foco)?.focus({ preventScroll: true }); return scrollTo(0, 0); } /* o olho reage no alto da tela */
   if (foco) document.getElementById(foco)?.focus(); if (foco === 'resultado') document.getElementById(foco)?.scrollIntoView({ block: 'nearest' });
@@ -18387,11 +18412,12 @@ const A = {
   /* Troca só as cores: a tela não é redesenhada, então nada se perde nem sai do lugar. */
   tema() { E.tema = E.tema === 'claro' ? 'escuro' : 'claro'; salvar(); document.documentElement.dataset.tema = E.tema; const r = rota()[0]; barra(PAI[r] ?? r); { const b = document.querySelector('[data-a=tema]'); b.focus({ preventScroll: true }); Passagem.move(b.firstElementChild, { opacity: [0, 1], transform: ['rotate(-80deg) scale(.5)', 'none'] }, 420); }
     if (document.getElementById('assinatura').classList.contains('viva')) Assinatura.ceu(); else Assinatura.recomecar(); },
-  exportar() { E.copia = Date.now(); salvar(); const l = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(E, null, 1)], { type: 'application/json' })); l.href = url; l.download = `sophia-progresso-${new Date().toLocaleDateString('sv')}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1e4); msgArq = `Cópia criada: ${l.download}. Ela fica na pasta de downloads.`; pintar(); },
+  exportar() { msgArq = `Cópia criada: ${copiar()}. Ela fica na pasta de downloads.`; pintar(); }, copiar() { copiar(); },
+  ilegivel() { msgArq = `Arquivo criado: ${baixar('sophia-progresso-ilegivel.txt', Arquivo.ilegiveis().join('\n\n'), 'text/plain')}. Ele guarda o progresso como estava, para tentar recuperar.`; pintar(); },
   importar() { document.getElementById('arq').click(); },
-  zerar() { if (!zerando) { zerando = true; msgArq = 'Isso apaga todo o progresso deste navegador. O atual fica guardado só até a próxima troca.'; return pintar(); } const d = novo(); d.tema = E.tema; zerando = false; msgArq = 'Progresso apagado. Se foi engano, use Voltar ao anterior.'; substituir(d); pintar(); },
-  antes() { const d = deAntes(); if (d) { substituir(d); msgArq = 'Progresso de antes da atualização de volta. Para desfazer, use Voltar ao anterior.'; } pintar(); },
-  anterior() { const d = abrirJson(Arquivo.ler('.anterior')); if (d) { substituir(d); msgArq = 'Progresso anterior de volta.'; } else msgArq = 'Não há progresso anterior guardado.'; pintar(); }
+  zerar() { if (!zerando) { zerando = true; msgArq = 'Isso apaga todo o progresso deste navegador. O atual fica guardado só até a próxima troca.'; return pintar(); } const d = novo(); d.tema = E.tema; zerando = false; msgArq = substituir(d) ? 'Progresso apagado. Se foi engano, use Voltar ao anterior.' : NAO_COUBE; pintar(); },
+  antes() { const d = deAntes(); if (d) msgArq = substituir(d) ? 'Progresso de antes da atualização de volta. Para desfazer, use Voltar ao anterior.' : NAO_COUBE; pintar(); },
+  anterior() { const d = abrirJson(Arquivo.ler('.anterior')); if (d) msgArq = substituir(d) ? 'Progresso anterior de volta.' : NAO_COUBE; else msgArq = 'Não há progresso anterior guardado.'; pintar(); }
 };
 function troca(i, d, l) { const alt = () => X.ordem.map(v => [v, document.getElementById('s' + v).closest('li')]), antes = new Map(alt().map(([v, e]) => [v, e.getBoundingClientRect().top])); const v = X.ordem[i]; [X.ordem[i], X.ordem[i + d]] = [X.ordem[i + d], v]; pintar(l + v); if (document.activeElement.id !== l + v) document.getElementById((l === 's' ? 'd' : 's') + v)?.focus(); alt().forEach(([v, e]) => { const y = antes.get(v) - e.getBoundingClientRect().top; if (y) Passagem.move(e, { transform: [`translateY(${y}px)`, 'none'] }, 300); }); }
 document.addEventListener('click', e => { if (e.target.id === 'modulo') return A.fechar(); const b = e.target.closest('[data-a]'); if (b) A[b.dataset.a](b); });
@@ -18408,7 +18434,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
 document.addEventListener('change', async e => {
   if (e.target.id !== 'arq' || !e.target.files[0]) return;
   let d = null; try { d = abrirJson(await e.target.files[0].text()); } catch (x) { /* arquivo não pôde ser lido */ }
-  if (d) { substituir(d); msgArq = `Progresso restaurado: ${plural(Object.values(d.unidades).filter(u => u.conceito).length, 'unidade lida', 'unidades lidas')} e ${plural(d.tentativas.length, 'resposta', 'respostas')}.`; } else msgArq = 'Esse arquivo não é uma cópia válida da SOPHIA. Nada foi alterado.';
+  if (d && !substituir(d)) msgArq = NAO_COUBE; else if (d) msgArq = `Progresso restaurado: ${plural(Object.values(d.unidades).filter(u => u.conceito).length, 'unidade lida', 'unidades lidas')} e ${plural(d.tentativas.length, 'resposta', 'respostas')}.${d.perdas ? ` O arquivo tinha ${plural(d.perdas, 'item estragado, que foi ignorado', 'itens estragados, que foram ignorados')}. Guarde o arquivo original.` : ''}`; else msgArq = 'Esse arquivo não é uma cópia válida da SOPHIA. Nada foi alterado.';
   pintar();
 });
 addEventListener('hashchange', () => { document.getElementById('modulo').close(); Assinatura.recomecar(); zerando = false; msgArq = ''; avisoInicial = ''; X = null; if (esperaTexto) salvar(); Ferramenta.sair(); Passagem.trocar(() => { pintar('main'); scrollTo(0, 0); const [r, n] = rota(); if (r === 'biblioteca' && n) document.getElementById('mod-' + n)?.scrollIntoView(); }); });
