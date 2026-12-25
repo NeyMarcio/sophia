@@ -45,7 +45,7 @@ with sync_playwright() as pw:
 
     def ir(rota): p.evaluate("r => { location.hash = '#/' + r }", rota); p.clock.run_for(900)
     def clica(a): p.click(f'[data-a={a}]'); p.clock.run_for(600)
-    p.evaluate("() => { substituir(novo()); }"); ir('casos'); assert 'Bloqueado' in p.inner_text('#main') and 'Ler e acertar 2 exercícios de primeira' in p.inner_text('#main')
+    p.evaluate("() => { substituir(novo()); }"); ir('casos'); p.evaluate("document.querySelectorAll('.cc-uni').forEach(d => d.open = true)"); assert 'Bloqueado' in p.inner_text('#main') and 'Ler e acertar 2 exercícios de primeira' in p.inner_text('#main')
     ir('caso/exemplo'); assert p.locator('.caso-c').count(), 'caso bloqueado abriu pelo endereço'
     p.evaluate("""() => { for (const u of ['1.3', '8.2']) { un(u).conceito = Date.now() - DIA; UID[u].exercicios.filter(q => q.tipo !== 'escrita' && !q.oraculo).slice(0, 2).forEach((q, i) => E.tentativas.push({ q: q.id, t: Date.now() - 1000 + i, ok1: true, ok2: true, conf: 3, origem: 'unidade' })); } salvar(); }""")
     ir('agora'); assert 'Caso liberado' in p.inner_text('.atalhos'); ir('casos'); assert 'Abrir o dossiê' in p.inner_text('#main')
