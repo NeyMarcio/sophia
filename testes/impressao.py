@@ -12,6 +12,7 @@ ARQUIVO, PAGINA = AQUI / 'impressao.json', (AQUI.parent / 'index.html').as_uri()
 
 RESUMO = """async () => {
   /* Os navegadores divergem no resto minúsculo de algumas contas, então os números entram com seis casas. */
+  /* Pelo mesmo motivo, o rótulo de uma linha que deu zero não conta: pode ser "entrou" ou "saiu". */
   const puro = x => JSON.stringify(x, (k, v) => typeof v === 'function' ? 'f:' + v : typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 1e6) / 1e6 + 0 : v);
   const resumo = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
   /* Sorteio sempre igual, para as contas darem o mesmo resultado em toda execução. */
@@ -25,7 +26,7 @@ RESUMO = """async () => {
       await por('exercício ' + q.id, puro(q) + contas); }
   }
   for (const c of CASOS) { let contas = '';
-    for (let v = 0; v < c.versoes.length; v++) { const K = c.montar(c.versoes[v]); contas += puro(K); const com = Caso.combinacoes(K); for (const m of com) for (const cen in c.mercados) { const r = K.simular(m, cen); contas += puro([r, K.conta(r, K.fim)]); } }
+    for (let v = 0; v < c.versoes.length; v++) { const K = c.montar(c.versoes[v]); contas += puro(K); const com = Caso.combinacoes(K); for (const m of com) for (const cen in c.mercados) { const r = K.simular(m, cen); contas += puro([r, K.conta(r, K.fim).map(l => Math.abs(l[1]) < 1e-6 ? 0 : l)]); } }
     await por('caso ' + c.id, puro(c) + contas); }
   for (const f of FERRAMENTAS.lista) await por('ferramenta ' + f.id, f);
   await por('ferramentas: escolha', [FERRAMENTAS.grupos, FERRAMENTAS.escolher]);
