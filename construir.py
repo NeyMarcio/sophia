@@ -32,6 +32,8 @@ casos = 'const CASOS = [];\n' + chr(10).join(p.read_text(encoding='utf-8') for p
 ler = lambda n: (raiz / 'src' / n).read_text(encoding='utf-8')
 numero = lambda p: tuple(int(n) for n in re.match(r'u(\d0?)(\d+)', p.stem).groups()) if not p.stem.startswith('u10') else (10, int(p.stem[3:]))
 conteudo = chr(10).join(p.read_text(encoding='utf-8') for p in [raiz / 'src/conteudo/base.js', *sorted((raiz / 'src/conteudo/unidades').glob('u*.js'), key=numero)]).replace('R$ ', 'R$' + chr(160))
+# A ordem dos arquivos importa: uma regra posterior vale mais.
+estilo = ''.join(p.read_text(encoding='utf-8') for p in sorted((raiz / 'src/estilo').glob('*.css')))
 esbuild = shutil.which('esbuild', path=str(raiz / 'node_modules/.bin'))
 if not esbuild: sys.exit('Falta preparar o ambiente: instale o Node 20 ou mais novo e rode "npm ci" nesta pasta.')
 # format=esm sem exportações: o resultado é um script comum, com os nomes de cada módulo preservados.
@@ -62,7 +64,7 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -1 11 11'%3E%3Cpath fill='%23AC3422' d='M-2-1h11v11H-2z'/%3E%3Cpath d='M4.5 2.5H6.5V.5H.5V4.5H6.5V8.5H.5V6.5H4.5' fill='none' stroke='%23fff' stroke-linecap='square'/%3E%3Cpath fill='%23E2A62B' d='M2 2h1v1H2z'/%3E%3C/svg%3E">
 <style>
-{css}{ler('estilo.css')}</style>
+{css}{estilo}</style>
 </head>
 <body>
 <header><a class="marca" href="#/agora"><svg viewBox="0 0 7 9" aria-hidden="true"><path class="tr" pathLength="1" d="M4.5 2.5H6.5V.5H.5V4.5H6.5V8.5H.5V6.5H4.5" fill="none" stroke="currentColor" stroke-linecap="square"/><path class="pt-m" fill="#E2A62B" d="M2 2h1v1H2z"/></svg>SOPHIA</a><nav id="nav" aria-label="Principal"></nav><div id="ferramentas"></div></header>

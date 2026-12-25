@@ -1,0 +1,32 @@
+:root{--fundo:#F5E5CA;--sup:#FCF4E3;--tinta:#14273A;--suave:#47535E;--linha:#877359;--fio:#D3C19F;--link:#1D4E9E;--rever:#A32F1E;--solido:#165B46;--marcado:#E5EEFC;--placa:#14273A;--creme:#FFF5E0;--verm:#AC3422;--ocre:#E2A62B;color-scheme:light}
+[data-tema=escuro]{--fundo:#0F1E2E;--sup:#182B3F;--tinta:#F5E9D3;--suave:#C2C6C6;--linha:#7F8C97;--fio:#34495D;--link:#9CC0FF;--rever:#FF9F8C;--solido:#7ED6B2;--marcado:#20406B;--placa:#07121D;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background-color:var(--fundo);color:var(--tinta);font:400 19px/1.6 'Source Sans 3',sans-serif}
+body::after{content:"";height:20px;margin:0 0 7px;flex:none;background:var(--tinta);opacity:.85;-webkit-mask:var(--friso) center/auto 100% repeat-x;mask:var(--friso) center/auto 100% repeat-x}
+h1,h2,.principio,.marca{font-family:'GFS Neohellenic','Source Sans 3',sans-serif;font-weight:700;line-height:1.15;word-spacing:-.15em}
+h1{font-size:56px;margin:0 0 20px;letter-spacing:-.02em;text-wrap:balance}h2{font-size:32px;margin:0 0 12px}h3{font-size:23px;line-height:1.3;margin:36px 0 8px}
+p{margin:0 0 16px}ul,ol{margin:0 0 18px;padding-left:26px}li{margin-bottom:8px}
+a{color:var(--rever);text-decoration:none;text-underline-offset:4px;text-decoration-thickness:1px}p>a{font-weight:600}p>a:hover{color:var(--tinta)}
+button,input,textarea{font:inherit;color:inherit}
+svg.i{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--ocre);outline-offset:3px}main:focus,#resultado:focus{outline:none}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Cabeçalho */
+header{display:flex;align-items:center;justify-content:space-between;gap:8px 28px;min-height:72px;padding:0 4vw;border-bottom:1px solid var(--linha);flex:none;position:sticky;top:0;z-index:20;background-color:var(--fundo)}#resultado,.glossario,#livro{scroll-margin-top:92px}
+.marca{display:flex;align-items:center;gap:13px;color:inherit;text-decoration:none;font-size:34px;letter-spacing:.11em}.marca svg{width:32px;height:41px;color:var(--rever)}
+#nav,#ferramentas{display:flex;align-items:stretch;align-self:stretch;gap:4px}#ferramentas{align-items:center;gap:8px}
+#nav a{display:flex;align-items:center;gap:9px;padding:0 13px;min-height:48px;color:inherit;text-decoration:none;font-weight:600;border-bottom:4px solid transparent;border-top:4px solid transparent;margin-bottom:-1px}
+#nav a:hover,#ferramentas :is(a,button):hover{color:var(--rever)}#nav [aria-current]{position:relative;color:var(--rever)}.fio{position:absolute;left:0;right:0;bottom:-4px;height:4px;background:currentColor;transform-origin:0 50%}
+#ferramentas a,#ferramentas button{display:flex;align-items:center;gap:8px;min-width:44px;min-height:44px;justify-content:center;background:none;border:0;color:inherit;text-decoration:none;font-weight:600;cursor:pointer;padding:0 6px}
+#ferramentas b{background:var(--verm);color:var(--creme);min-width:26px;padding:0 6px;border-radius:13px;font-size:16px;line-height:26px;text-align:center}
+#aviso{background:var(--ocre);color:#14202E;padding:12px 4vw}#aviso.falha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;position:fixed;inset:auto 0 0;z-index:30}body:has(#aviso.falha){padding-bottom:88px}#aviso button{padding:5px 14px;font:inherit;font-weight:600;color:inherit;background:none;border:1px solid currentColor;cursor:pointer}
+main{flex:1 0 auto;width:100%;max-width:1200px;margin:0 auto;padding:48px 40px 88px}main.agora,main.oraculo{max-width:none;padding:0;display:flex;flex-direction:column}
+
+/* Botões */
+.bt,.bt2{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:10px 26px;font-weight:600;line-height:1.3;text-decoration:none;cursor:pointer;border:0;transition:background .15s}
+.bt{background:var(--verm);color:var(--creme);clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}.bt:hover{background:#8A2819}
+.bt:focus-visible{outline-offset:-6px;outline-color:var(--creme)}
+.bt2{background:var(--sup);border:1px solid var(--linha);color:var(--tinta)}.bt2:hover{border-color:var(--verm);color:var(--rever)}
+.acoes{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 16px}
+

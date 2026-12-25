@@ -1,0 +1,7 @@
+/* Lista de exercícios de uma unidade */
+.lab-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:8px 0 22px}.lab-topo p{margin:0}
+.fichas{list-style:none;padding:0;margin:0;display:grid;gap:10px}.fichas li{margin:0}.fichas a{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;gap:20px;align-items:center;padding:14px 22px 14px 16px;background:var(--sup);border:1px solid var(--linha);color:inherit;text-decoration:none;line-height:1.38;transition:border-color .15s}.fichas a:hover{border-color:var(--link)}
+.num-ex{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:600;border:2px solid var(--linha)}.solida .num-ex{background:#165B46;border-color:#165B46;color:#FFF5E0}.revisar-m .num-ex{border-color:var(--rever);color:var(--rever)}.escrita-m .num-ex{background:#1D4E9E;border-color:#1D4E9E;color:#FFF5E0}
+.corpo{display:grid;gap:3px}.corpo .tp{display:flex;align-items:center;gap:8px;font-size:16px}.corpo .tp .i{width:18px;height:18px}.fichas .st{text-align:right;font-size:17px;color:var(--suave)}.fichas .solida .st{color:var(--solido)}.fichas .revisar-m .st{color:var(--rever)}
+@media(max-width:960px){.fichas a{grid-template-columns:44px minmax(0,1fr);gap:4px 16px}.fichas .st{grid-column:2;text-align:left}}
+

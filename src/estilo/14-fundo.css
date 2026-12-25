@@ -1,0 +1,9 @@
+/* Fundo: constelações que se acendem com o estudo */
+#carta{position:fixed;inset:0;z-index:-1;pointer-events:none}:is([data-lugar=agora],[data-lugar=oraculo]) #carta{display:none}
+.margem{position:absolute;top:92px;bottom:56px;width:calc((100vw - 1200px)/2 + 12px);--w:min(70%,118px)}.me{left:8px}.md{right:8px}
+.margem svg{position:absolute;width:calc(var(--w)*var(--e));left:calc((100% - var(--w)*var(--e))*var(--x)/100);top:calc((100% - 74px)*var(--y)/100);overflow:visible;opacity:.36}
+.estrela{fill:var(--tinta)}.elo{fill:none;stroke:var(--linha);stroke-width:.8;stroke-dasharray:1 1}
+.estrela.nasce{animation:acende-e 2.2s .5s ease-out backwards}@keyframes acende-e{from{opacity:0}}.elo.nasce{animation:liga-e 1.8s 1.8s ease-in-out backwards}@keyframes liga-e{from{stroke-dashoffset:1}}
+@media(max-width:1310px){#carta{display:none}}
+[data-tema=escuro] .recorte.breve{filter:grayscale(.85) brightness(.7) opacity(.75)}
+

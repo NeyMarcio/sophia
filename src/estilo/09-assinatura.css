@@ -1,0 +1,23 @@
+/* Assinatura */
+#assinatura{display:none;position:relative;flex:none;height:400px;overflow:hidden;--mar1:#3F7DB8;--mar2:#1C5A9E;--mar3:#0B4486}
+:is([data-lugar=biblioteca],[data-lugar=laboratorio],[data-lugar=arete]) #assinatura{display:block}
+[data-tema=escuro] #assinatura{--mar1:#24527F;--mar2:#17406B;--mar3:#0A2C52}
+.cena-mar{position:absolute;inset:0}.cena-mar span{position:absolute;display:block}
+.roda{left:50%;top:289px;width:0;height:0;margin-left:clamp(85px,calc(4vw + 95px),155px);rotate:var(--giro,0deg);transition:rotate 3s cubic-bezier(.45,.05,.3,1)}
+.astro{width:190px;height:190px;left:-95px;top:-255px;rotate:calc(var(--giro,0deg)*-1);transition:rotate 3s cubic-bezier(.45,.05,.3,1)}.astro.noite{top:65px}.astro svg{display:block;width:100%;height:100%}.astro.sol{color:#E2A62B}.sol svg{fill:currentColor;animation:gira 60s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}.astro.noite svg{padding:16px}
+.lua{fill:#C3CED6;transition:fill 2s}[data-tema=escuro] .lua{fill:#EDE6D0}.lua{stroke:#60758A;stroke-width:2.5;stroke-linejoin:round}.halo{fill:#8FA3B5}
+.estrelas{inset:0;opacity:0;transition:opacity 2s .6s}[data-tema=escuro] .estrelas{opacity:1}.estrelas svg{position:absolute;fill:#F5E9D3;animation:cintila 4s ease-in-out infinite}@keyframes cintila{50%{opacity:.35;transform:scale(.75)}}
+.onda{left:0;width:max(2400px,200%);height:290px;animation:vaga 16s linear infinite}.onda svg{display:block;width:100%;height:100%}.o1{top:110px;animation-duration:26s}.o2{top:134px;animation-duration:18s;animation-direction:reverse}.o3{top:152px;animation-duration:13s}
+.viva .onda path{transition:fill 2s}.o1 path{fill:var(--mar1)}.o2 path{fill:var(--mar2)}.o3 path{fill:var(--mar3)}@keyframes vaga{to{transform:translateX(-5%)}}
+.barco{top:20px;left:50%;width:216px;margin-left:clamp(-260px,-17vw,-190px);translate:-75vw 0;transition:translate 3.4s cubic-bezier(.16,.66,.28,1)}.cena-mar .barco>span{position:static;animation:balanca 4.6s ease-in-out infinite;transform-origin:50% 85%}.barco svg{display:block;width:100%;overflow:visible}@keyframes balanca{0%,100%{transform:translateY(0) rotate(-1.8deg)}50%{transform:translateY(5px) rotate(2deg)}}
+.vela{fill:#B83A2B;stroke:#5E1A10;stroke-width:2}.listra{fill:none;stroke:#8E2718;stroke-width:3}.marca-s{fill:none;stroke:#FFF2D6;stroke-linecap:square}.casco{fill:#8A5524;stroke:#3E230D;stroke-width:2.4;stroke-linejoin:round}.friso{fill:none;stroke:#E2A62B;stroke-width:3}.mastro{fill:none;stroke:#4A2B12;stroke-width:5;stroke-linecap:round}.cabo{fill:none;stroke:#4A2B12;stroke-width:1.4}[data-tema=escuro] :is(.cabo,.mastro){stroke:#A5774A}.olho-b{fill:#FFF2D6;stroke:#3E230D;stroke-width:1.4}.pupila{fill:#14273A}
+.remos path{stroke:#5E3A18;stroke-width:3.4;stroke-linecap:round;transform-box:fill-box;transform-origin:100% 0;animation:rema 2.3s ease-in-out infinite}@keyframes rema{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(17deg)}}
+.credito{position:absolute;inset:auto 0 22px;text-align:center;color:#FFF5E0}.credito p{margin:0;opacity:0;transition:opacity .8s 1.5s}
+.credito .nome{opacity:1;font:400 58px/1.15 Macondo,cursive;margin-top:2px}.nome span{display:inline-block;padding:0 14px;clip-path:inset(-10% 100% -20% 0);transition:clip-path 1.7s 1.9s cubic-bezier(.45,.1,.4,1)}
+.floreio{display:block;width:290px;height:20px;margin:0 auto 14px}.floreio path{fill:none;stroke:#E2A62B;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s 3.4s ease-in-out}
+.credito .bt{opacity:0;translate:0 12px;transition:opacity .6s 4s,translate .6s 4s,background .15s}
+.viva .barco{translate:0}.viva .credito p,.viva .credito .bt{opacity:1;translate:0}.viva .nome span{clip-path:inset(-10% 0 -20% 0)}.viva .floreio path{stroke-dashoffset:0}
+#assinatura:not(.viva) *{transition-duration:0s;transition-delay:0s}#assinatura:not(.vista) *{animation-play-state:paused!important}
+#assinatura:has(.bt:focus-visible) .bt{opacity:1}
+@media(prefers-reduced-motion:reduce){#assinatura :is(.barco,.credito p,.credito .bt){opacity:1;translate:0}#assinatura .nome span{clip-path:none}#assinatura .floreio path{stroke-dashoffset:0}}
+

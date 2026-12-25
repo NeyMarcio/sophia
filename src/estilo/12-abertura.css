@@ -1,0 +1,7 @@
+/* Abertura e logotipo */
+.traca .tr{stroke-dasharray:1 2;animation:traca 1s cubic-bezier(.5,.1,.3,1) both}@keyframes traca{0%{stroke-dashoffset:1;opacity:0}4%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+.traca .pt-m{transform-box:fill-box;transform-origin:50% 50%;animation:pinga .5s .85s cubic-bezier(.3,1.5,.5,1) both}@keyframes pinga{0%{opacity:0;transform:translateY(-4px) scale(2.2)}40%{opacity:1}100%{opacity:1;transform:none}}
+.marca svg{overflow:visible}
+#abertura{position:fixed;inset:0;z-index:50;pointer-events:none}#abertura .pano{position:absolute;inset:0;background-color:var(--fundo)}
+.marca-voo{position:absolute;margin:0;white-space:nowrap}.letras{flex:none;white-space:nowrap}.letras>span{display:inline-block;animation:letra .5s backwards cubic-bezier(.2,.8,.3,1)}@keyframes letra{from{opacity:0;transform:translateY(.45em)}}
+

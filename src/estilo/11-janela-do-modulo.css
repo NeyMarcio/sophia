@@ -1,0 +1,21 @@
+/* Painel do módulo */
+dialog{width:min(700px,calc(100vw - 40px));scrollbar-width:thin}dialog[open]{animation:chega .32s cubic-bezier(.2,.8,.3,1)}@keyframes chega{from{opacity:0;transform:translateY(22px) scale(.98)}}dialog::backdrop{backdrop-filter:blur(3px)}
+.mod-topo{position:relative;margin:9px 9px 0}.mod-topo .recorte{height:210px;-webkit-mask:linear-gradient(#000 58%,#0000);mask:linear-gradient(#000 58%,#0000);background-color:transparent}.mod-topo .fechar{right:12px;top:12px;border-radius:50%}
+dialog .dentro{position:relative;padding:0 38px 34px;margin-top:-50px}
+.mod-nome{display:flex;align-items:center;gap:22px;margin-bottom:22px}.mod-nome .disco{--t:88px;--c:#1D4E9E;flex:none;width:var(--t);height:var(--t);color:#FFF5E0}.mod-nome .disco.pronto{--c:#165B46}.mod-nome .disco.atual{--c:#AC3422}.mod-nome .disco.breve{--c:#4A5866}
+.mod-nome>div{padding-top:34px}.mod-nome h2{font-size:36px;line-height:1.08;margin:0 0 4px;text-wrap:balance}.mod-nome p{margin:0;color:var(--suave)}.mod-nome strong{color:var(--tinta)}
+.caminho{list-style:none;margin:0 0 24px;padding:0}.caminho li{position:relative;margin:0}
+.caminho li:not(:last-child)::after{content:"";position:absolute;left:37px;top:calc(50% + 28px);height:calc(100% - 52px);border-left:4px dashed var(--linha);opacity:.65}.caminho .pronta:not(:last-child)::after{border-left-style:solid;border-color:var(--solido);opacity:1}
+.caminho :is(a,div){display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:18px;align-items:center;min-height:82px;padding:10px 16px 10px 14px;color:inherit;text-decoration:none;border:1px solid transparent;transition:background .15s,border-color .15s}
+.caminho a:hover{background:var(--sup);border-color:var(--linha)}.caminho .agora a{background:var(--sup);border-color:var(--verm)}
+.ponto{position:relative;z-index:1;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 'GFS Neohellenic',sans-serif;background:var(--fundo);border:2px solid var(--linha);color:var(--tinta)}.ponto .i{width:24px;height:24px;stroke-width:2.8}
+.pronta .ponto{background:#165B46;border-color:#165B46;color:#FFF5E0}.lida .ponto{background:var(--ocre);border-color:var(--ocre);color:#14202E}.lendo .ponto{border-color:var(--tinta);color:var(--tinta);border-width:3px}.agora .ponto{box-shadow:0 0 0 3px var(--sup),0 0 0 5px var(--verm)}
+.caminho .t b{display:block;font-weight:600;line-height:1.3}.caminho .t span{display:block;font-size:17px;line-height:1.35;color:var(--suave);margin-top:2px}
+.caminho .st{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--suave)}.caminho .st .i{width:19px;height:19px;transition:translate .15s}.caminho a:hover .st{color:var(--rever)}.caminho a:hover .st .i{translate:4px}.caminho .pronta .st{color:var(--solido)}.caminho .agora .st{color:var(--rever)}
+.caminho li{animation:surge-p .38s backwards ease-out}.caminho li:nth-child(1){animation-delay:.08s}.caminho li:nth-child(2){animation-delay:.15s}.caminho li:nth-child(3){animation-delay:.22s}.caminho li:nth-child(4){animation-delay:.29s}.caminho li:nth-child(5){animation-delay:.35s}.caminho li:nth-child(n+6){animation-delay:.4s}@keyframes surge-p{from{opacity:0;transform:translateX(-14px)}}
+.futuro :is(a,div){min-height:66px}.futuro .ponto{border-style:dashed;color:var(--suave)}.futuro .t b{font-weight:400}.futuro li:not(:last-child)::after{height:calc(100% - 56px)}
+.mod-nota{display:flex;gap:14px;align-items:center;margin:0;padding-top:16px;border-top:1px dotted var(--linha);color:var(--suave);font-size:17px;line-height:1.4}.mod-nota .i{color:var(--rever)}
+dialog .dentro>.bt{width:100%}
+@media(max-height:800px){.mod-topo .recorte{height:160px}.caminho :is(a,div){min-height:70px;padding-block:6px}.caminho li:not(:last-child)::after{height:calc(100% - 54px)}.mod-nome{margin-bottom:14px}.caminho{margin-bottom:16px}dialog .dentro{padding-bottom:26px}}
+@media(max-width:600px){dialog .dentro{padding:0 22px 26px}.mod-nome .disco{--t:66px}.mod-nome{gap:16px}.mod-nome h2{font-size:28px}.caminho :is(a,div){padding-inline:6px;gap:12px}.caminho li:not(:last-child)::after{left:29px}.caminho .st{font-size:0;gap:0}}
+
