@@ -27,9 +27,10 @@ css += f'''.mapa,.recorte{{background-image:url(data:image/webp;base64,{b64(raiz
 '''
 # Com --teste, junta também o caso de exemplo, que não é publicado, e grava em teste.html.
 TESTE = '--teste' in sys.argv
-casos = 'const CASOS = [];\n' + chr(10).join(p.read_text(encoding='utf-8') for p in [*sorted((raiz / 'src/casos').glob('*.js')), *(sorted((raiz / 'testes/exemplo').glob('*.js')) if TESTE else [])])
+casos = 'const CASOS = [];\n' + chr(10).join(p.read_text(encoding='utf-8') for p in [*sorted((raiz / 'src/conteudo/casos').glob('*.js')), *(sorted((raiz / 'testes/exemplo').glob('*.js')) if TESTE else [])])
 ler = lambda n: (raiz / 'src' / n).read_text(encoding='utf-8')
-conteudo = chr(10).join(ler(n) for n in ['conteudo.js', *sorted((p.name for p in (raiz / 'src').glob('u*.js')), key=lambda n: 1000 + int(n[3:-3]) if n[1:3] == '10' else int(n[1]) * 100 + int(n[2:-3]))]).replace('R$ ', 'R$' + chr(160))
+numero = lambda p: tuple(int(n) for n in re.match(r'u(\d0?)(\d+)', p.stem).groups()) if not p.stem.startswith('u10') else (10, int(p.stem[3:]))
+conteudo = chr(10).join(p.read_text(encoding='utf-8') for p in [raiz / 'src/conteudo/base.js', *sorted((raiz / 'src/conteudo/unidades').glob('u*.js'), key=numero)]).replace('R$ ', 'R$' + chr(160))
 html = f'''<!DOCTYPE html>
 <!--
 SOPHIA. Idealizada e criada por Ney Marcio (www.linkedin.com/in/ney-marcio).
@@ -68,7 +69,7 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 {conteudo}
 {ler('transicao.js')}
 {ler('olhar.js')}
-{ler('v_palavras.js')}
+{ler('conteudo/palavras.js')}
 {ler('livro.js')}
 {ler('novidade.js')}
 {ler('fundo.js')}
@@ -76,8 +77,8 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 {ler('abertura.js')}
 {casos}
 {ler('caso.js')}
-{ler('ferramentas.js')}
-{ler('ferramentas2.js')}
+{ler('conteudo/ferramentas/1.js')}
+{ler('conteudo/ferramentas/2.js')}
 {ler('desenhos.js')}
 {ler('ferramenta.js')}
 {ler('app.js')}</script>

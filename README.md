@@ -20,7 +20,7 @@ Não tem cadastro, anúncio, custo nem inteligência artificial em funcionamento
 
 Se preferir, copie só o `index.html` para onde quiser: os outros arquivos servem para quem quer mexer no projeto.
 
-> **Vai jogar os casos?** Não abra os arquivos de `src/casos`: eles contam o problema e as consequências.
+> **Vai jogar os casos?** Não abra os arquivos de `src/conteudo/casos`: eles contam o problema e as consequências.
 
 ## O que tem dentro
 
@@ -77,7 +77,7 @@ playwright install chromium
 python3 testes/conferir.py
 ```
 
-As unidades ficam em arquivos como `src/u76.js` (unidade 7.6) e `src/u101.js` (unidade 10.1). A 1.1 está em `src/conteudo.js`.
+As unidades ficam em arquivos como `src/conteudo/unidades/u76.js` (unidade 7.6) e `u101.js` (unidade 10.1). A 1.1 está em `src/conteudo/base.js`.
 
 ## Achou um erro?
 
