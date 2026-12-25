@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Livros e outros materiais de terceiros nunca entram no repositório
+*.pdf
+*.epub
+
+# Cópias de progresso de quem estuda
+sophia-progresso*.json
+
+# Versão com o caso de exemplo, só para testes
+teste.html
