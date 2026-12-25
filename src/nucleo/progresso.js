@@ -54,7 +54,7 @@ export const Arquivo = {
 /* inicio: quando este progresso começou ou foi restaurado. copia: quando a última cópia foi salva.
    extra: o que veio de uma versão mais nova da SOPHIA e esta não reconhece, guardado sem mexer. Em resto ficam as partes inteiras.
    formato: aumenta quando uma versão muda o que é salvo. Na primeira abertura, o progresso de antes ganha uma cópia. */
-const FORMATO = 4;
+const FORMATO = 5;
 export const novo = () => ({
   v: 1,
   formato: FORMATO,
@@ -72,6 +72,12 @@ export const novo = () => ({
   extra: { casos: {}, modelos: {}, unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, resto: {} }
 });
 const CONHECE = new Set(Object.keys(novo()));
+/* r1 e r2: alternativa escolhida em cada tentativa, pela posição no conteúdo, e não na tela. Respostas de antes do formato 5 não têm. */
+function escolhas(t) {
+  const n = QID[t.q].tipo === 'escolha' ? QID[t.q].ops.length : 0,
+    vale = x => Number.isInteger(x) && x >= 0 && x < n;
+  return { ...(vale(t.r1) && { r1: t.r1 }), ...(vale(t.r2) && { r2: t.r2 }) };
+}
 /* Aceita só o que reconhece: um arquivo de cópia pode ter sido alterado ou vir de outra versão. */
 export function limpar(d) {
   if (!obj(d) || d.v !== 1 || !Array.isArray(d.tentativas) || !obj(d.unidades)) return null;
@@ -116,7 +122,8 @@ export function limpar(d) {
       ok1: !!t.ok1,
       ok2: !!t.ok2,
       conf: t.conf,
-      origem: ['unidade', 'oraculo', 'revisao'].includes(t.origem) ? t.origem : 'unidade'
+      origem: ['unidade', 'oraculo', 'revisao'].includes(t.origem) ? t.origem : 'unidade',
+      ...escolhas(t)
     }))
     .sort((a, b) => a.t - b.t);
   for (const id in d.escritos)
@@ -215,8 +222,10 @@ function fundir(d) {
     meus = new Map(E.tentativas.map(t => [chave(t), t]));
   for (const t of d.tentativas) {
     const m = meus.get(chave(t));
-    if (m) m.ok2 ||= t.ok2;
-    else E.tentativas.push(t);
+    if (m) {
+      m.ok2 ||= t.ok2;
+      Object.assign(m, { ...escolhas(t), ...escolhas(m) });
+    } else E.tentativas.push(t);
   }
   E.tentativas.sort((a, b) => a.t - b.t);
   for (const id in d.unidades) {

@@ -54,6 +54,8 @@ Fica no `localStorage`, na chave `sophia.progresso.v1`. As cópias auxiliares us
 
 `limpar(d)` aceita só o que reconhece. O que veio de uma versão mais nova fica em `extra`, sem alteração, e volta ao lugar depois. O que está estragado é contado em `perdas`. `fundir(d)` soma o que duas abas fizeram.
 
+Cada resposta guarda o exercício, a data, o acerto na primeira e na segunda tentativa (`ok1` e `ok2`), a confiança e a origem. Nas questões de alternativas, `r1` e `r2` dizem qual foi escolhida em cada tentativa, pela posição no conteúdo. Por isso, **não mude a ordem das alternativas de um exercício publicado**: as respostas antigas passariam a apontar para outra. Nada disso sai do navegador de quem estuda.
+
 **Para salvar algo novo:** acrescente a parte em `novo()`, aumente `FORMATO` e ensine `limpar` e `fundir`. Uma parte com regras próprias usa `registrarParte(nome, { limpar, fundir })`, como fazem os casos e as ferramentas.
 
 ## Build

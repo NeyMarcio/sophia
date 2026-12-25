@@ -45,5 +45,5 @@ test('competência consolidada pede dois acertos e um deles 14 dias depois do es
 });
 test('duas tentativas: a primeira vale para o registro', () => {
   const q = QID['1.1-01'], certa = q.ops.findIndex(o => o.forte); X.comecar(q, 'unidade'); assert.equal(X.responder(), 'erro'); X.X.sel = (certa + 1) % 4; assert.equal(X.responder(), 'erro'); X.X.conf = 2;
-  assert.equal(X.responder(), 'resultado'); assert.equal(X.X.fase, 'dica'); X.X.sel = certa; X.responder(); const t = P.E.tentativas; assert.equal(t.length, 1); assert.deepEqual([t[0].ok1, t[0].ok2, t[0].conf], [false, true, 2]);
+  assert.equal(X.responder(), 'resultado'); assert.equal(X.X.fase, 'dica'); X.X.sel = certa; X.responder(); const t = P.E.tentativas; assert.equal(t.length, 1); assert.deepEqual([t[0].ok1, t[0].ok2, t[0].conf, t[0].r1, t[0].r2], [false, true, 2, (certa + 1) % 4, certa]);
 });

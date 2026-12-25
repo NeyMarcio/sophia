@@ -17282,7 +17282,7 @@ var Arquivo = {
     return this.guardar(livre || this.ILEGIVEIS.at(-1), s);
   }
 };
-var FORMATO = 4;
+var FORMATO = 5;
 var novo = () => ({
   v: 1,
   formato: FORMATO,
@@ -17300,6 +17300,10 @@ var novo = () => ({
   extra: { casos: {}, modelos: {}, unidades: {}, tentativas: [], escritos: {}, rascunhos: {}, palavras: {}, resto: {} }
 });
 var CONHECE = new Set(Object.keys(novo()));
+function escolhas(t) {
+  const n = QID[t.q].tipo === "escolha" ? QID[t.q].ops.length : 0, vale = (x) => Number.isInteger(x) && x >= 0 && x < n;
+  return { ...vale(t.r1) && { r1: t.r1 }, ...vale(t.r2) && { r2: t.r2 } };
+}
 function limpar(d) {
   if (!obj(d) || d.v !== 1 || !Array.isArray(d.tentativas) || !obj(d.unidades)) return null;
   const e = novo(), num = (x) => Number.isFinite(x) ? x : null, w = obj(d.extra) ? d.extra : {}, junta = (k) => ({ ...obj(w[k]) && w[k], ...obj(d[k]) && d[k] });
@@ -17339,7 +17343,8 @@ function limpar(d) {
     ok1: !!t.ok1,
     ok2: !!t.ok2,
     conf: t.conf,
-    origem: ["unidade", "oraculo", "revisao"].includes(t.origem) ? t.origem : "unidade"
+    origem: ["unidade", "oraculo", "revisao"].includes(t.origem) ? t.origem : "unidade",
+    ...escolhas(t)
   })).sort((a, b) => a.t - b.t);
   for (const id in d.escritos)
     if (Object.hasOwn(QID, id) && QID[id].tipo === "escrita" && Array.isArray(d.escritos[id]))
@@ -17405,8 +17410,10 @@ function fundir(d) {
   const chave = (t) => t.q + "|" + t.t, meus = new Map(E.tentativas.map((t) => [chave(t), t]));
   for (const t of d.tentativas) {
     const m = meus.get(chave(t));
-    if (m) m.ok2 ||= t.ok2;
-    else E.tentativas.push(t);
+    if (m) {
+      m.ok2 ||= t.ok2;
+      Object.assign(m, { ...escolhas(t), ...escolhas(m) });
+    } else E.tentativas.push(t);
   }
   E.tentativas.sort((a, b) => a.t - b.t);
   for (const id in d.unidades) {
@@ -17588,6 +17595,7 @@ function responder() {
     X.ok1 = ok;
     X.primeira = resp;
     X.reg = { q: q.id, t: Date.now(), ok1: ok, ok2: ok, conf: X.conf, origem: X.origem };
+    if (q.tipo === "escolha") X.reg.r1 = resp;
     const u = UID[X.q.unidade], antes = pronta(u);
     E.tentativas.push(X.reg);
     X.concluiu = !antes && pronta(u);
@@ -17600,6 +17608,7 @@ function responder() {
     X.ok2 = ok;
     X.segunda = resp;
     X.reg.ok2 = ok;
+    if (q.tipo === "escolha") X.reg.r2 = resp;
     X.fase = "retorno";
   }
   X.reage = true;

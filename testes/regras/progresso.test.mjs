@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const P = await import('../../src/nucleo/progresso.js');
 const { Caso } = await import('../../src/nucleo/casos.js'), { Ferramenta } = await import('../../src/nucleo/ferramentas.js');
 globalThis.Caso = Caso; /* os arquivos de caso usam este nome global */
+const { QS } = await import('../../src/nucleo/catalogo.js'), ESCOLHA = QS.find(q => q.tipo === 'escolha').id, CALCULO = QS.find(q => q.tipo === 'calculo').id;
 const CHAVE = 'sophia.progresso.v1', copia = x => JSON.parse(JSON.stringify(x));
 beforeEach(() => { navegador.cheio = false; gaveta.clear(); P.Arquivo.ultimo = null; P.substituir(P.novo()); });
 
@@ -30,4 +31,14 @@ test('casos: abre com as unidades prontas, e uma tentativa encerrada não reabre
   const c = CASOS.find(c => !c.piloto); assert.equal(Caso.situacao(c), 'bloqueado'); assert.equal(Caso.situacao(CASOS.find(c => c.piloto)), 'aberto');
   const t = Caso.limparTentativa(c, { t0: 5, versao: 0 }); assert.equal(Caso.limparTentativa(c, { t0: 5, versao: 99 }), null); P.E.casos[c.id] = { tent: [{ ...t, fechada: AGORA, dims: [], rever: [] }], andamento: null };
   Caso.fundir({ casos: { [c.id]: { tent: [], andamento: { ...t, mod: AGORA + 1 } } } }); assert.equal(P.E.casos[c.id].andamento, null);
+});
+test('a alternativa escolhida é guardada, e um valor impossível é ignorado', () => {
+  const abre = t => copia(P.limpar({ v: 1, unidades: {}, tentativas: [t] }).tentativas[0]), base = resposta(ESCOLHA, 0, false);
+  assert.deepEqual(abre({ ...base, r1: 2, r2: 0 }), { ...base, r1: 2, r2: 0 }); assert.deepEqual(abre(base), base, 'resposta antiga continua igual');
+  for (const r1 of [-1, 4, 1.5, '2', null, {}]) assert.deepEqual(abre({ ...base, r1 }), base, String(r1));
+  const calculo = resposta(CALCULO, 0, false); assert.deepEqual(abre({ ...calculo, r1: 1 }), calculo, 'só vale em alternativas');
+});
+test('duas abas não perdem a alternativa escolhida', () => {
+  P.E.tentativas.push(resposta(ESCOLHA, 0, false)); P.salvar(); const outra = copia(P.E); Object.assign(outra.tentativas[0], { r1: 1, r2: 3 }); gaveta.set(CHAVE, JSON.stringify(outra)); P.salvar();
+  const [t] = JSON.parse(gaveta.get(CHAVE)).tentativas; assert.equal(t.r1, 1); assert.equal(t.r2, 3);
 });

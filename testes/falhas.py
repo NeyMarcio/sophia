@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     pasta = pathlib.Path(tempfile.mkdtemp())
     def restaurar(p, d, nome='c.json'):
         (pasta / nome).write_text(d if isinstance(d, str) else json.dumps(d), encoding='utf-8'); ir(p, 'arete'); p.set_input_files('#arq', pasta / nome); p.wait_for_timeout(300); return p.inner_text('#arq-msg')
-    p = aba(); boa = {'v': 1, 'formato': 4, 'unidades': {'1.1': {'conceito': 5, 'sec': 1, 'abertura': 0}}, 'tentativas': [{'q': '1.1-01', 't': 9, 'ok1': True, 'ok2': True, 'conf': 3, 'origem': 'unidade'}], 'escritos': {'1.1-10': [{'t': 3, 'texto': 'meu texto', 'crit': [0]}]}, 'rascunhos': {}, 'palavras': {}, 'casos': {}, 'modelos': {'swot': {'t': 1, 'v': {'s': 'x'}, 'l': []}}}
+    p = aba(); boa = {'v': 1, 'formato': 5, 'unidades': {'1.1': {'conceito': 5, 'sec': 1, 'abertura': 0}}, 'tentativas': [{'q': '1.1-01', 't': 9, 'ok1': True, 'ok2': True, 'conf': 3, 'origem': 'unidade'}], 'escritos': {'1.1-10': [{'t': 3, 'texto': 'meu texto', 'crit': [0]}]}, 'rascunhos': {}, 'palavras': {}, 'casos': {}, 'modelos': {'swot': {'t': 1, 'v': {'s': 'x'}, 'l': []}}}
     m = restaurar(p, boa); assert '1 unidade lida e 1 resposta' in m and 'ignorad' not in m, m
     for ruim in ('', '{{{', '[]', '{"v":1}', 'texto qualquer'): assert 'Nada foi alterado' in restaurar(p, ruim) and p.evaluate('E.tentativas.length') == 1, ruim
     falha = json.loads(json.dumps(boa)); falha['tentativas'] += [{'q': '1.1-02', 't': 'x', 'conf': 1}, {'q': '1.1-05', 't': 5, 'conf': 9}, None]; falha['escritos']['1.1-10'].append({'t': 'ontem', 'texto': 'sem data'}); falha['modelos']['gut'] = 5

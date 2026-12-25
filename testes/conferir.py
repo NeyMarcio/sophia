@@ -79,6 +79,7 @@ with sync_playwright() as pw:
     p.set_input_files('#arq', copia); p.wait_for_timeout(300)
     antes, depois = json.loads(copia.read_text(encoding='utf-8')), p.evaluate(SALVO)
     assert all(antes[k] == depois[k] for k in antes if k != 'inicio'), 'a cópia restaurada ficou diferente'
+    assert all('r1' in t and p.evaluate('([q, r]) => !!QID[q].ops[r].forte', [t['q'], t['r1']]) == t['ok1'] for t in depois['tentativas'] if p.evaluate('q => QID[q].tipo', t['q']) == 'escolha'), 'a alternativa guardada não é a escolhida'
     print('progresso salvo, copiado, apagado e restaurado')
 
     # Progresso de uma versão mais nova: o que esta não conhece precisa continuar guardado.

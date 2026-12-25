@@ -55,6 +55,7 @@ export function responder() {
     X.ok1 = ok;
     X.primeira = resp;
     X.reg = { q: q.id, t: Date.now(), ok1: ok, ok2: ok, conf: X.conf, origem: X.origem };
+    if (q.tipo === 'escolha') X.reg.r1 = resp;
     const u = UID[X.q.unidade],
       antes = pronta(u);
     E.tentativas.push(X.reg);
@@ -68,6 +69,7 @@ export function responder() {
     X.ok2 = ok;
     X.segunda = resp;
     X.reg.ok2 = ok;
+    if (q.tipo === 'escolha') X.reg.r2 = resp;
     X.fase = 'retorno';
   }
   X.reage = true;
