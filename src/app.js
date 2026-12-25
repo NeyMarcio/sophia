@@ -150,7 +150,9 @@ function comecar(q, origem, extra = {}) {
   if (q.tipo === 'escrita') { X.texto = E.rascunhos[q.id]?.texto || ''; X.retomado = !!X.texto; X.crit = []; }
 }
 function lerNumero(s) {
-  s = s.replace(/R\$|%|\s/gi, '').replace(/[−–]/g, '-'); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  s = s.replace(/R\$|%|\s/gi, '').replace(/[−–]/g, '-');
+  /* 5.400 e 5.400,50 têm ponto de milhar. 12.5 e 0.125 têm ponto decimal. */
+  if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else if (!s.includes('.')) s = s.replace(',', '.');
   return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
 }
 function avaliar() {
