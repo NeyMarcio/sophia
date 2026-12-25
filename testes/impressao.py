@@ -1,0 +1,44 @@
+"""Impressão digital do conteúdo: avisa se um texto, uma resposta certa ou uma conta mudou, de propósito ou não.
+
+Uso: python3 testes/impressao.py            compara com testes/impressao.json
+     python3 testes/impressao.py --gravar   registra o conteúdo atual (só depois de conferir a lista do que mudou)
+O arquivo guarda códigos e resumos, nunca o conteúdo: dá para abrir sem descobrir nada dos casos.
+"""
+import json, pathlib, sys
+from playwright.sync_api import sync_playwright
+
+AQUI = pathlib.Path(__file__).parent
+ARQUIVO, PAGINA = AQUI / 'impressao.json', (AQUI.parent / 'index.html').as_uri()
+
+RESUMO = """async () => {
+  const puro = x => JSON.stringify(x, (k, v) => typeof v === 'function' ? 'f:' + v : v);
+  const resumo = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+  /* Sorteio sempre igual, para as contas darem o mesmo resultado em toda execução. */
+  const sorte = Math.random; let n = 0; const semente = s => { n = s; Math.random = () => { n = (n * 1664525 + 1013904223) % 4294967296; return n / 4294967296; }; };
+  const o = {}, por = async (k, x) => { if (k in o) throw Error('código repetido: ' + k); o[k] = await resumo(typeof x === 'string' ? x : puro(x)); };
+  const { unidades, ...geral } = CONTEUDO; await por('geral', geral); await por('dicas do glossário', PALAVRAS);
+  for (const { exercicios, ...u } of unidades) {
+    await por('unidade ' + u.id, { ...u, ordem: exercicios.map(q => q.id) });
+    for (const q of exercicios) { let contas = '';
+      if (q.tipo === 'calculo') for (let i = 1; i <= 25; i++) { semente(i * 7919); const v = q.gera(); contas += puro([v, q.enunciado(v), q.resposta(v), q.resolucao(v), q.erros.map(([f, t]) => [f(v), t])]); }
+      await por('exercício ' + q.id, puro(q) + contas); }
+  }
+  for (const c of CASOS) { let contas = '';
+    for (let v = 0; v < c.versoes.length; v++) { const K = c.montar(c.versoes[v]); contas += puro(K); const com = Caso.combinacoes(K); for (const m of com) for (const cen in c.mercados) { const r = K.simular(m, cen); contas += puro([r, K.conta(r, K.fim)]); } }
+    await por('caso ' + c.id, puro(c) + contas); }
+  for (const f of FERRAMENTAS.lista) await por('ferramenta ' + f.id, f);
+  await por('ferramentas: escolha', [FERRAMENTAS.grupos, FERRAMENTAS.escolher]);
+  Math.random = sorte; return o;
+}"""
+
+def ler(pagina=PAGINA):
+    with sync_playwright() as pw:
+        nav = pw.chromium.launch(); p = nav.new_page(); p.goto(pagina); r = p.evaluate(RESUMO); nav.close(); return r
+
+if __name__ == '__main__':
+    agora = ler()
+    if '--gravar' in sys.argv: ARQUIVO.write_text(json.dumps(agora, ensure_ascii=False, indent=0, sort_keys=True) + '\n', encoding='utf-8')
+    antes = json.loads(ARQUIVO.read_text(encoding='utf-8'))
+    dif = [f'{nome}: {k}' for nome, l in (('sumiu', antes.keys() - agora.keys()), ('novo', agora.keys() - antes.keys()), ('mudou', {k for k in antes.keys() & agora.keys() if antes[k] != agora[k]})) for k in sorted(l)]
+    assert not dif, 'o conteúdo mudou:\n' + '\n'.join(dif)
+    print(len(agora), 'itens de conteúdo iguais ao registro'); print('TUDO CERTO')
