@@ -77,7 +77,8 @@ secoes: [
 <li><strong>Investimentos (4.4):</strong> o valor presente de um projeto inteiro.</li></ul>
 <h3>Para aprofundar</h3>
 <ul>
-<li>DAHLQUIST, Julie; KNIGHT, Rainford; ADAMS, Alan S. <em>Principles of Finance</em>. Houston: OpenStax, 2022. Gratuito, em inglês. Os capítulos 7 a 9 tratam do valor do dinheiro no tempo.</li></ul>` }
+<li>DAHLQUIST, Julie; KNIGHT, Rainford; ADAMS, Alan S. <em>Principles of Finance</em>. Houston: OpenStax, 2022. Gratuito, em inglês. Os capítulos 7 a 9 tratam do valor do dinheiro no tempo.</li>
+<li>BRASIL. Lei nº 14.690, de 3 de outubro de 2023, artigo 28. Trata do limite de juros e encargos no cartão de crédito. Texto no site do Planalto.</li></ul>` }
 ],
 exercicios: [
 { id: '2.3-01', tipo: 'escolha', comp: 'financeiro', secao: 'porque',
@@ -130,13 +131,13 @@ exercicios: [
   itens: [['Listar todos os pagamentos de cada proposta, incluindo taxas.', 'Um custo esquecido estraga qualquer comparação.'], ['Colocar cada valor em uma linha do tempo.', 'Datas diferentes ficam visíveis, e os erros também.'], ['Escolher a taxa que representa a sua alternativa.', 'Ela depende da sua situação, não da do fornecedor.'], ['Trazer cada valor para hoje e somar por proposta.', 'Só depois de trazidos à mesma data os valores podem ser somados.'], ['Comparar os totais e pesar o risco e a folga no caixa.', 'O menor valor presente pode não ser a melhor escolha se deixar a empresa sem reserva.']],
   principio: 'Primeiro as datas, depois a taxa, depois a soma.' },
 { id: '2.3-07', tipo: 'escolha', comp: 'financeiro', secao: 'futuro',
-  enunciado: 'João deve R$ 1.000 no cartão, a 10% ao mês. Ele calcula: "Se eu não pagar por um ano, devo R$ 1.000 mais 12 vezes R$ 100, ou seja, R$ 2.200". Qual é o erro, e que tamanho ele tem?',
+  enunciado: 'João deve R$ 1.000 a uma financeira, a 10% ao mês. Ele calcula: "Se eu não pagar por um ano, devo R$ 1.000 mais 12 vezes R$ 100, ou seja, R$ 2.200". Qual é o erro, e que tamanho ele tem?',
   dica: 'No segundo mês, os 10% incidem sobre R$ 1.000?',
   ops: [
     { t: 'Pequeno: os juros compostos levariam a dívida a cerca de R$ 2.300.', d: 'O tipo de erro está certo, mas o tamanho não. Com taxas altas, o efeito é enorme.', c: 'João adiaria o pagamento achando que a diferença é tolerável.' },
     { t: 'Nenhum: 10% de R$ 1.000 são R$ 100 por mês, durante doze meses.', d: 'Seria assim se os juros incidissem sempre sobre os R$ 1.000 iniciais. Eles incidem sobre o total devido.', c: 'É exatamente o raciocínio que transforma uma dívida pequena em um problema grande.' },
     { t: 'Grande: a dívida passaria de R$ 12 mil, pois cresce sem parar.', d: 'Você percebeu o perigo, mas exagerou. Cada mês multiplica a dívida por 1,10.', c: 'Um número assustador e errado pode levar ao desespero, quando a situação ainda tem solução.' },
-    { t: 'Grande: a dívida passaria de R$ 3.100, quase mil a mais do que ele pensa.', forte: 1, d: '1.000 × 1,10¹² = R$ 3.138. São R$ 938 de juros sobre juros.', c: 'Trocar essa dívida por outra mais barata, mesmo a 4% ao mês, faria uma diferença enorme: R$ 1.601 no mesmo prazo.' }],
+    { t: 'Grande: a dívida passaria de R$ 3.100, quase mil a mais do que ele pensa.', forte: 1, d: '1.000 × 1,10¹² = R$ 3.138. São R$ 938 de juros sobre juros.', c: 'Trocar essa dívida por outra mais barata, mesmo a 4% ao mês, faria uma diferença enorme: R$ 1.601 no mesmo prazo. No cartão de crédito, a lei brasileira limita juros e encargos ao valor original da dívida.' }],
   comp_txt: 'Reconhecer os juros compostos é metade da resposta. A outra metade é ter noção de quanto pesam.',
   principio: 'Com taxas altas, o tempo é o maior credor.' },
 { id: '2.3-08', tipo: 'escolha', comp: 'financeiro', secao: 'limites',

@@ -155,11 +155,11 @@ exercicios: [
   comp_txt: 'O preço é o de um dia. O custo é o de dez anos.',
   principio: 'Quando disserem "caro", mude o prazo da conta.' },
 { id: '7.8-05', tipo: 'escolha', comp: 'pessoas', secao: 'equipe',
-  enunciado: 'Uma empresa vende projetos de energia solar a indústrias. Cada venda leva cerca de um ano e envolve engenheiros. Os vendedores ganham só comissão e pedem demissão, em média, no oitavo mês. O que mudar?',
+  enunciado: 'Uma empresa vende projetos de energia solar a indústrias. Cada venda leva cerca de um ano e envolve engenheiros. Os vendedores são autônomos, ganham só comissão e desistem, em média, no oitavo mês. O que mudar?',
   dica: 'Quando chega a primeira comissão?',
   ops: [
     { t: 'Pagar um fixo digno, com parcelas ligadas às etapas.', forte: 1, d: 'Ninguém vive oito meses de uma promessa. Etapas como visita técnica e proposta aceita dão sinal do caminho.', c: 'As etapas precisam ser verificáveis, ou aparecerão propostas para clientes que nunca comprariam. E como há engenheiros, parte do ganho deve ser da equipe.' },
-    { t: 'Dobrar a comissão, para que o esforço valha a pena.', d: 'O dobro de algo que chega depois da demissão ainda é zero.', c: 'Os que saem sairiam com mais raiva.' },
+    { t: 'Dobrar a comissão, para que o esforço valha a pena.', d: 'O dobro de algo que chega depois da desistência ainda é zero.', c: 'Os que saem sairiam com mais raiva.' },
     { t: 'Contratar pessoas mais ambiciosas e resistentes.', d: 'Se todos saem no oitavo mês, o problema não é cada um deles.', c: 'A empresa treinaria uma equipe nova a cada ano.' },
     { t: 'Cobrar vendas mais rápidas, com metas por semana.', d: 'O prazo é do cliente. Apressar uma indústria faz a venda parar.', c: 'Os vendedores prometeriam o que os engenheiros não entregam.' }],
   comp_txt: 'A comissão pura combina com venda rápida, individual e frequente. Aqui, é o contrário nas três.',

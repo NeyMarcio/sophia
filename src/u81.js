@@ -214,7 +214,7 @@ exercicios: [
   dica: 'O funil vaza em uma etapa. O que há dentro dela?',
   ops: [
     { t: 'O preço, que deve estar acima do das outras empresas.', d: 'Quem já contratou outra nem chegou a ver o preço.', c: 'A empresa daria descontos em propostas que chegam tarde.' },
-    { t: 'Os 9 dias: há 2 horas de trabalho e o resto é espera.', forte: 1, d: 'O vazamento é o atraso. Descobrir por que o pedido fica parado custa menos do que qualquer anúncio.', c: 'Se 60% dos 32 perdidos são 19, recuperar um terço deles quase dobraria os fechamentos. Uma estimativa em 24 horas, com a visita depois, pode ser um bom teste.' },
+    { t: 'Os 9 dias: há 2 horas de trabalho e o resto é espera.', forte: 1, d: 'O vazamento é o atraso. Descobrir por que o pedido fica parado custa menos do que qualquer anúncio.', c: 'Se 60% dos 32 perdidos são 19, recuperar um terço deles levaria os fechamentos de 8 para uns 14. Uma estimativa em 24 horas, com a visita depois, pode ser um bom teste.' },
     { t: 'A divulgação, para receber 60 pedidos no lugar de 40.', d: 'Mais pedidos aumentariam a fila do orçamentista e o atraso.', c: 'Os 9 dias virariam 13, e mais gente contrataria outra empresa.' },
     { t: 'O orçamentista, que deveria fazer cada um em 1 hora.', d: 'Pouparia uma hora em nove dias.', c: 'A proposta chegaria com mais erros e com o mesmo atraso.' }],
   comp_txt: 'A 7.3 localiza o vazamento. A 8.1 abre a etapa e encontra uma pilha.',

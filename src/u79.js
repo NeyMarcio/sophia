@@ -183,7 +183,7 @@ exercicios: [
   ops: [
     { t: 'Em conquistar quem ainda não tem fermento em casa.', d: 'Quase não resta ninguém.', c: 'A marca gastaria muito para achar as últimas casas.' },
     { t: 'Em baixar o preço, para que comprem mais potes.', d: 'O pote dura meses. Ninguém faz mais bolos porque o fermento barateou.', c: 'A marca venderia os mesmos potes por menos.' },
-    { t: 'Em mostrar outros usos e outras receitas simples.', forte: 1, d: 'Os usuários já existem. Eles só lembram do fermento em dois aniversários por ano.', c: 'Panqueca, bolinho de chuva, pão de frigideira. Imprimir receitas no pote e datar a validade também ajuda: muita gente usa fermento vencido e culpa a receita.' },
+    { t: 'Em mostrar outros usos e outras receitas simples.', forte: 1, d: 'Os usuários já existem. Eles só lembram do fermento em dois aniversários por ano.', c: 'Panqueca, bolinho de chuva, pão de frigideira. Imprimir receitas no pote e deixar a validade bem visível também ajuda: muita gente usa fermento vencido e culpa a receita.' },
     { t: 'Em trocar a embalagem, que parece antiga na prateleira.', d: 'Pode refrescar a imagem e não muda quantos bolos se fazem.', c: 'Os clientes talvez nem achassem o pote de sempre.' }],
   comp_txt: 'O número de casas está no teto. O uso está no chão.',
   principio: 'Em mercado cheio, cresça no uso.' },

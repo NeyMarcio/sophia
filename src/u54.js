@@ -118,11 +118,11 @@ exercicios: [
   resolucao: v => { const q = v.n * v.m / (v.m - v.d); return `Hoje: ${v.n} × ${reais(v.m)} = ${reais(v.n * v.m)}. Com o desconto, cada uma deixa ${reais(v.m - v.d)}. ${reais(v.n * v.m)} ÷ ${reais(v.m - v.d)} = <strong>${q}</strong>. O preço cai ${(Math.round(v.d / (v.c + v.m) * 1000) / 10).toLocaleString('pt-BR')}%, mas as vendas teriam de subir ${(Math.round((q / v.n - 1) * 1000) / 10).toLocaleString('pt-BR')}%. E isso sem nenhum rival reagir.`; },
   principio: 'Um desconto pequeno no preço pode ser um corte enorme na margem.' },
 { id: '5.4-03', tipo: 'escolha', comp: 'pessoas', secao: 'observar',
-  enunciado: 'Em um grupo de mensagens, donos de padarias da cidade reclamam da alta do trigo. Um propõe: "Vamos todos subir o pão para R$ 1 na segunda, assim ninguém perde cliente". Você é dono de uma delas e precisa mesmo aumentar o preço. O que fazer?',
+  enunciado: 'Em um grupo de mensagens, donos de padarias da cidade reclamam da alta do trigo. Um propõe: "Vamos todos subir o quilo do pão para R$ 20 na segunda, assim ninguém perde cliente". Você é dono de uma delas e precisa mesmo aumentar o preço. O que fazer?',
   dica: 'O que está errado: o preço ou o modo de chegar a ele?',
   ops: [
     { t: 'Aceitar, pois o custo subiu para todos e o aumento é justo.', d: 'O aumento pode ser justo. Combiná-lo é que é o problema: tira do cliente a chance de escolher.', c: 'Todos do grupo ficariam expostos a uma investigação, com as mensagens como prova.' },
-    { t: 'Não responder e subir para R$ 1 na segunda, como os outros.', d: 'Você não disse sim, mas agiu como combinado, e a proposta está registrada.', c: 'O silêncio seguido do mesmo ato pode parecer um acordo. E, na prática, o efeito é o mesmo.' },
+    { t: 'Não responder e subir para R$ 20 na segunda, como os outros.', d: 'Você não disse sim, mas agiu como combinado, e a proposta está registrada.', c: 'O silêncio seguido do mesmo ato pode parecer um acordo. E, na prática, o efeito é o mesmo.' },
     { t: 'Sugerir uma tabela por meio da associação, que é oficial.', d: 'O acerto continua sendo entre concorrentes. O papel timbrado não muda isso.', c: 'A combinação ganharia um documento assinado.' },
     { t: 'Recusar por escrito, sair do grupo e decidir seu preço só.', forte: 1, d: 'Você pode aumentar pelo seu custo e pela sua análise. Não pode decidir junto com os rivais.', c: 'Guardar a conta que levou ao seu preço ajuda a mostrar que a decisão foi sua. Em caso de dúvida, procure orientação jurídica.' }],
   comp_txt: 'O mesmo preço pode ser legítimo ou não, conforme como se chegou a ele.',

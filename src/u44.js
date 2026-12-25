@@ -215,7 +215,7 @@ exercicios: [
   comp_txt: 'A 4.2 mostrou que a dívida amplia o risco dos sócios. A 4.4 transforma esse risco em taxa.',
   principio: 'Mudar quem financia não muda o risco do negócio. Só muda quem o carrega.' },
 { id: '4.4-O4', oraculo: 1, liga: ['1.4', '4.4'], tipo: 'escolha', comp: 'pessoas', secao: 'limites',
-  enunciado: 'Um curtume estuda um filtro que eliminaria o mau cheiro no bairro vizinho. A lei não o exige. O VPL é de − R$ 50 mil. Um gerente sugere inventar "ganhos de imagem" de R$ 60 mil para o projeto ser aprovado. O que fazer?',
+  enunciado: 'Um curtume estuda um filtro que eliminaria o mau cheiro no bairro vizinho. Suponha que a lei não o exija. O VPL é de − R$ 50 mil. Um gerente sugere inventar "ganhos de imagem" de R$ 60 mil para o projeto ser aprovado. O que fazer?',
   dica: 'O VPL calcula o valor para quem? E quem está fora dele?',
   ops: [
     { t: 'Recusar o filtro, pois um VPL negativo destrói valor.', d: 'Destrói valor para a empresa. O cheiro também custa, só que aos vizinhos.', c: 'A empresa economizaria R$ 50 mil deixando a conta com o bairro, até que uma lei ou um protesto a cobrasse.' },

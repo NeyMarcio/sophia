@@ -116,7 +116,7 @@ exercicios: [
   dica: 'O que o cliente consegue saber sobre a qualidade antes de entregar o aparelho?',
   ops: [
     { t: 'O preço ainda está alto para a renda da cidade.', d: 'Os outros cobram mais do que o dobro e têm clientes.', c: 'Ela baixaria para R$ 30 e ouviria a mesma pergunta.' },
-    { t: 'Sem outra informação, o preço baixo virou sinal de risco.', forte: 1, d: 'Ninguém consegue ver a qualidade do conserto. O preço é a única pista, e ela diz a coisa errada.', c: 'Subir o preço é um caminho. O outro é dar pistas melhores: garantia de 90 dias, avaliações, orçamento explicado. Com elas, o preço para de falar sozinho.' },
+    { t: 'Sem outra informação, o preço baixo virou sinal de risco.', forte: 1, d: 'Ninguém consegue ver a qualidade do conserto. O preço é a única pista, e ela diz a coisa errada.', c: 'Subir o preço é um caminho. O outro é dar pistas melhores: garantia de seis meses, avaliações, orçamento explicado. Com elas, o preço para de falar sozinho.' },
     { t: 'As pessoas da cidade não gostam de pagar barato por nada.', d: 'Gostam, quando sabem o que estão levando.', c: 'Ela concluiria que o problema são os clientes.' },
     { t: 'Falta propaganda: quem conhece o preço baixo sempre compra.', d: 'Os que perguntam já conhecem o preço. É ele que os preocupa.', c: 'Mais gente faria a mesma pergunta e iria embora.' }],
   comp_txt: 'Três tratam o preço como custo para o cliente. Ele também é informação.',

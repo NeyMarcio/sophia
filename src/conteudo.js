@@ -23,7 +23,7 @@ glossario: [
   ['Atividade de apoio', 'Atividade que dá condições para as outras funcionarem, como contratar pessoas, comprar recursos ou manter sistemas.'],
   ['Atividade primária', 'Atividade ligada diretamente a produzir, vender, entregar ou dar assistência ao que a organização oferece.'],
   ['Cadeia de valor', 'Forma de enxergar a organização como um conjunto de atividades ligadas, para entender onde surgem o valor e os custos.'],
-  ['Custo', 'Neste ponto do estudo, tudo o que a organização precisa gastar para oferecer uma unidade do produto ou serviço.'],
+  ['Custo', 'O que a organização gasta para oferecer seus produtos ou serviços. Pode ser visto no total ou por unidade.'],
   ['Disposição a pagar', 'O máximo que uma pessoa aceitaria pagar antes de preferir ficar sem o produto ou escolher outra opção.'],
   ['Organização', 'Grupo de pessoas que coordena atividades e recursos para alcançar um propósito comum.'],
   ['Preço', 'O que o cliente de fato paga. Define como o valor criado é dividido entre cliente e organização.'],
