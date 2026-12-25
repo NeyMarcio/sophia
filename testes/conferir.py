@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     print('dados de outra versão preservados')
 
     # Unidade concluída: leitura e dois acertos de primeira. Errar não conta, e quem já fez todos continua com ela concluída.
-    p.evaluate("() => { substituir(novo()); un('1.2').conceito = Date.now(); salvar(); }")
+    p.evaluate("() => { substituir(novo()); registro('1.2').conceito = Date.now(); salvar(); }")
     pronta = lambda: p.evaluate("pronta(UID['1.2'])"); tres = p.evaluate("UID['1.2'].exercicios.filter(q => q.tipo === 'escolha' && !q.oraculo).slice(0, 2).map(q => q.id)")
     responder(p, tres[0]); assert not pronta(), 'um acerto não conclui'
     responder(p, tres[1]); assert pronta() and p.locator('.conclui').count() == 1, 'dois acertos deveriam concluir'

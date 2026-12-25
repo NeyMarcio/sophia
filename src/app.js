@@ -26,8 +26,9 @@ const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
 const obj = x => x && typeof x === 'object' && !Array.isArray(x);
 
 const QS = CONTEUDO.unidades.flatMap(u => u.exercicios.map(q => ({ ...q, unidade: u.id })));
-const QID = Object.fromEntries(QS.map(q => [q.id, q]));
-const UID = Object.fromEntries(CONTEUDO.unidades.map(u => [u.id, u]));
+/* Sem protótipo: um código estranho, como "constructor", não encontra nada. */
+const indice = pares => Object.assign(Object.create(null), Object.fromEntries(pares));
+const QID = indice(QS.map(q => [q.id, q])), UID = indice(CONTEUDO.unidades.map(u => [u.id, u]));
 
 /* Aceita só o que reconhece: um arquivo de cópia pode ter sido alterado ou vir de outra versão. */
 function limpar(d) {
@@ -72,11 +73,15 @@ function limpar(d) {
 }
 const abrirJson = s => { try { return limpar(JSON.parse(String(s).replace(/^\uFEFF/, ''))); } catch (e) { return null; } };
 let E = novo(), avisoInicial = '';
-{ const s = Arquivo.ultimo = Arquivo.ler();
+/* Quem precisa saber que o progresso foi salvo, trocado por outro ou ganhou palavras. As regras avisam sem conhecer as telas. */
+const OUVINTES = { salvou: [], trocou: [], descobriu: [] }, quando = (e, f) => OUVINTES[e].push(f), contar = (e, x) => OUVINTES[e].forEach(f => f(x));
+const esquecerAviso = () => { avisoInicial = ''; };
+function abrirSalvo() { const s = Arquivo.ultimo = Arquivo.ler();
   if (s) { const d = abrirJson(s);
     if (d) { E = d; if (JSON.parse(s.replace(/^\uFEFF/, '')).formato !== FORMATO) Arquivo.guardar('.antes', JSON.stringify({ em: Date.now(), s }));
       if (d.perdas) { const coube = Arquivo.separar(s); avisoInicial = `${plural(d.perdas, 'item', 'itens')} do seu progresso não ${d.perdas === 1 ? 'pôde' : 'puderam'} ser ${d.perdas === 1 ? 'lido' : 'lidos'}. O resto está aqui.${coube ? ' O original foi guardado: baixe-o em Progresso.' : ''}`; } }
     else { const coube = Arquivo.separar(s); avisoInicial = `O progresso salvo não pôde ser lido, e a SOPHIA começou do zero. ${coube ? 'O original foi guardado: baixe-o em Progresso.' : 'Não houve espaço para guardar o original.'}`; } } }
+abrirSalvo();
 /* Duas abas abertas somam o que cada uma fez, em vez de uma apagar a outra. */
 function fundir(d) {
   const chave = t => t.q + '|' + t.t, meus = new Map(E.tentativas.map(t => [chave(t), t]));
@@ -96,37 +101,48 @@ function fundir(d) {
 function sincronizar() {
   const s = Arquivo.ler(); if (!s || s === Arquivo.ultimo) return false;
   const d = abrirJson(s); if (!d || d.inicio < E.inicio) return false;
-  Arquivo.ultimo = s; if (d.inicio > E.inicio) { E = d; X = null; } else fundir(d);
+  Arquivo.ultimo = s; if (d.inicio > E.inicio) { E = d; contar('trocou'); } else fundir(d);
   return true;
 }
 let esperaTexto = 0;
-function salvar() { clearTimeout(esperaTexto); esperaTexto = 0; sincronizar(); Arquivo.gravar(JSON.stringify(E)); firmar(); avisar(); }
+function salvar() { clearTimeout(esperaTexto); esperaTexto = 0; sincronizar(); Arquivo.gravar(JSON.stringify(E)); firmar(); contar('salvou'); }
+/* Enquanto a pessoa digita, salva depois de uma pausa. */
+function salvarDepois(faz = salvar) { clearTimeout(esperaTexto); esperaTexto = setTimeout(faz, 400); }
+const salvarPendente = () => esperaTexto ? (salvar(), true) : false;
 /* No site, pede ao navegador que não descarte os dados quando faltar espaço. O Firefox abriria uma pergunta, então fica de fora. */
 let firme = false;
 function firmar() { if (firme || !E.tentativas.length || !isSecureContext || location.protocol === 'file:' || 'mozInnerScreenX' in window) return; firme = true; navigator.storage?.persist?.().catch(() => {}); }
 /* Troca todo o progresso, guardando o atual para poder voltar. Se o atual não couber, não troca e responde false. */
-function substituir(d) { if (E.tentativas.length || Object.keys(E.unidades).length || Object.keys(E.escritos).length || Object.keys(E.casos).length || Object.keys(E.modelos).length) { if (Arquivo.podeGravar && !Arquivo.guardar('.anterior', JSON.stringify(E))) return false; } d.inicio = Math.max(Date.now(), E.inicio + 1); E = d; X = null; salvar(); return true; }
+function substituir(d) { if (E.tentativas.length || Object.keys(E.unidades).length || Object.keys(E.escritos).length || Object.keys(E.casos).length || Object.keys(E.modelos).length) { if (Arquivo.podeGravar && !Arquivo.guardar('.anterior', JSON.stringify(E))) return false; } d.inicio = Math.max(Date.now(), E.inicio + 1); E = d; contar('trocou'); salvar(); return true; }
 
 /* Progresso como estava antes da última atualização. Fica à vista por 30 dias. */
 function deAntes() { try { const c = JSON.parse(Arquivo.ler('.antes')); return c && Date.now() - c.em < 30 * DIA ? abrirJson(c.s) : null; } catch (e) { return null; } }
 
 /* ---------- Consultas ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const un = id => E.unidades[id] || (E.unidades[id] = { conceito: null, sec: 0, abertura: null });
+/* Ler não cria nada. Só registro(id) abre um espaço para a unidade no progresso. */
+const VAZIA = Object.freeze({ conceito: null, sec: 0, abertura: null });
+const un = id => E.unidades[id] || VAZIA, registro = id => E.unidades[id] ||= { ...VAZIA };
 /* Descobre as palavras de uma etapa ou, sem n, da unidade inteira. */
 function descobrir(id, n) {
   const achou = [];
   for (const p in PALAVRAS) if (!E.palavras[p] && (n === undefined ? PALAVRAS[p][0].startsWith(id + '/') : PALAVRAS[p][0] === id + '/' + n)) { E.palavras[p] = 1; achou.push(p); }
-  if (achou.length) Novidade.avisar(achou);
+  if (achou.length) contar('descobriu', achou);
   return achou.length > 0;
 }
-const tent = id => E.tentativas.filter(t => t.q === id);
+/* Respostas por exercício. O índice é refeito só quando o histórico muda. */
+const porQuestao = { lista: null, n: 0, mapa: null };
+function tent(id) {
+  const l = E.tentativas, p = porQuestao;
+  if (p.lista !== l || p.n !== l.length) { p.lista = l; p.n = l.length; p.mapa = Map.groupBy ? Map.groupBy(l, t => t.q) : l.reduce((m, t) => m.set(t.q, [...(m.get(t.q) || []), t]), new Map()); }
+  return p.mapa.get(id) || [];
+}
 const ultima = id => tent(id).at(-1);
 const feito = q => q.tipo === 'escrita' ? !!(E.escritos[q.id] || []).length : tent(q.id).length > 0;
 const CONF = { 1: 'baixa', 2: 'média', 3: 'alta' };
 /* Um acerto conta se o mesmo exercício não foi errado antes no mesmo dia: a resposta acabou de ser vista. Vale para o que foi respondido desde REGRA_DIA. */
 const REGRA_DIA = Date.UTC(2026, 11, 24, 22), dia = t => new Date(t).toDateString();
-const conta = t => t.ok1 && (t.t < REGRA_DIA || !E.tentativas.some(p => p.q === t.q && !p.ok1 && p.t < t.t && dia(p.t) === dia(t.t)));
+const conta = t => t.ok1 && (t.t < REGRA_DIA || !tent(t.q).some(p => !p.ok1 && p.t < t.t && dia(p.t) === dia(t.t)));
 function prazo(t) { return t.t + DIA * (t.ok1 && !conta(t) ? 1 : t.ok1 ? (t.conf === 3 ? 21 : 7) : (t.conf === 3 ? 1 : 3)); }
 function pendentes(agora = Date.now()) {
   const mais = new Set(Caso.reforco());
@@ -154,6 +170,8 @@ function sortear(modo) {
 
 /* ---------- Exercício em andamento ---------- */
 let X = null;
+const largar = () => { X = null; }, porta = (extra = {}) => { X = { origem: 'oraculo', porta: true, ...extra }; };
+quando('trocou', largar);
 function gerar(q) { for (let n = 0; ; n++) { const v = q.gera(), l = [q.resposta(v), ...q.erros.map(([f]) => f(v))].map(n => Math.round(n * 100)); if (new Set(l).size === l.length || n > 300) return v; } }
 const comUnidade = (q, n) => q.unidade_resp ? n.toLocaleString('pt-BR') + ' ' + q.unidade_resp : reais(n);
 const embaralha = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -328,7 +346,7 @@ biblioteca() {
 unidade(id, n) {
   const u = UID[id]; if (!u) return T.nada();
   n = Math.min(Math.max(+n || 0, 0), u.secoes.length - 1); const e = un(id), s = u.secoes[n];
-  const achou = descobrir(id, n); if (n > e.sec || achou) { e.sec = Math.max(n, e.sec); salvar(); }
+  const achou = descobrir(id, n); if (n > e.sec || achou) { registro(id).sec = Math.max(n, e.sec); salvar(); }
   const mod = id.split('.')[0], antes = n ? `#/unidade/${id}/${n - 1}` : `#/biblioteca/${mod}`;
   const ab = u.abertura, fimSec = n === u.secoes.length - 1;
   const aber = `<fieldset class="ops"><legend class="enunciado">${ab.enunciado}</legend>${ab.ops.map((o, i) => `<label class="op"><input type="radio" name="ab" value="${i}" data-m="abertura" ${e.abertura === i ? 'checked' : ''}><span>${o.t}</span></label>`).join('')}</fieldset><p id="ab-ok" class="calib" role="status">${e.abertura !== null ? 'Escolha guardada. Vamos retomá-la na demonstração.' : ''}</p>`;
@@ -358,7 +376,7 @@ laboratorio(id) {
 exercicio(id) { const q = Object.hasOwn(QID, id || '') && QID[id]; if (!q || q.oraculo) return T.nada(); if (!X || X.q.id !== id || X.origem !== 'unidade') comecar(q, 'unidade'); return `<div class="exer quadro">${telaExercicio()}</div>`; },
 revisar() { if (!X || X.origem !== 'revisao') { const p = pendentes(); if (!p.length) return `<h1>Revisões</h1><p>Nenhuma questão para revisar agora. As questões voltam com o tempo, conforme suas respostas.</p><a class="bt" href="#/agora">Voltar ao mapa</a>`; comecar(p[0], 'revisao'); } return `<div class="exer quadro">${telaExercicio()}</div>`; },
 oraculo() {
-  if (!X || X.origem !== 'oraculo') X = { origem: 'oraculo', porta: true };
+  if (!X || X.origem !== 'oraculo') porta();
   if (!X.porta) { const nova = X.nova, reage = X.reage; X.nova = X.reage = false;
     const humor = X.fase === 'dica' ? 'erro' : X.fase === 'retorno' ? (X.ok2 || X.ok1 ? 'acerto' : 'erro') : '';
     return `${CENARIO}<div class="exer desafio${nova ? ' surge' : ''}"><div class="selo-olho" aria-hidden="true">${Olhar.svg(humor, reage)}</div><h1 class="so-leitor">Oráculo</h1>${telaExercicio()}</div>`; }
@@ -403,7 +421,7 @@ function ondeCopia() { if (!E.copia) return 'Você ainda não salvou nenhuma có
 function baixar(nome, s, tipo) { const l = document.createElement('a'), url = URL.createObjectURL(new Blob([s], { type: tipo })); l.href = url; l.download = nome; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1e4); return nome; }
 function copiar() { E.copia = Date.now(); salvar(); return baixar(`sophia-progresso-${new Date().toLocaleDateString('sv')}.json`, JSON.stringify(E, null, 1), 'application/json'); }
 const NAO_COUBE = 'O progresso atual não coube na cópia que permite voltar atrás. Nada foi alterado. Salve uma cópia antes e libere espaço no navegador.';
-function novoDesafio() { const r = sortear(E.oraculo.modo); if (r.vazio) X = { origem: 'oraculo', porta: true, vazio: r.vazio }; else comecar(r.q, 'oraculo', { inedito: r.inedito, nova: true }); }
+function novoDesafio() { const r = sortear(E.oraculo.modo); if (r.vazio) porta({ vazio: r.vazio }); else comecar(r.q, 'oraculo', { inedito: r.inedito, nova: true }); }
 
 /* ---------- Desenho e eventos ---------- */
 const NAV = [['agora', 'Mapa'], ['biblioteca', 'Biblioteca'], ['laboratorio', 'Laboratório'], ...(CASOS.length ? [['casos', 'Casos']] : []), ['ferramentas', 'Ferramentas'], ['oraculo', 'Oráculo'], ['arete', 'Progresso']];
@@ -425,6 +443,7 @@ function avisar() {
   av.dataset.tx = tx; av.hidden = !tx; av.textContent = tx; av.className = falhou ? 'falha' : '';
   if (falhou) { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'copiar'; b.textContent = 'Salvar uma cópia'; av.append(b); }
 }
+quando('salvou', avisar); quando('salvou', () => { const a = document.getElementById('f-aviso'); if (a && !Ferramenta.aviso) a.textContent = Ferramenta.situacao(); }); quando('descobriu', ps => Novidade.avisar(ps));
 function pintar(foco) {
   const [r, ...a] = rota(), tela = Object.hasOwn(T, r) && r !== 'nada' ? r : 'nada', at = PAI[tela] || tela;
   document.documentElement.dataset.tema = E.tema; document.documentElement.dataset.lugar = tela;
@@ -444,13 +463,13 @@ const A = {
   folha(b) { Livro.passar(+b.dataset.v); }, termo(b) { Livro.termo(b.dataset.t); },
   modulo(b) { abrirModulo(+b.dataset.n); Passagem.abrir(document.getElementById('modulo'), b); }, fechar() { Passagem.fechar(document.getElementById('modulo')); },
   casoSegue() { Caso.segue(); }, casoVolta() { Caso.voltar(); }, casoFim() { Caso.fim(); }, casoEncerra() { Caso.encerra(); },
-  confirmar, sortear() { novoDesafio(); pintar('main'); scrollTo(0, 0); }, revisar() { X = null; pintar('main'); scrollTo(0, 0); },
-  limiar() { X = null; pintar('main'); scrollTo(0, 0); },
+  confirmar, sortear() { novoDesafio(); pintar('main'); scrollTo(0, 0); }, revisar() { largar(); pintar('main'); scrollTo(0, 0); },
+  limiar() { largar(); pintar('main'); scrollTo(0, 0); },
   sobe(b) { troca(+b.dataset.i, -1, 's'); }, desce(b) { troca(+b.dataset.i, 1, 'd'); },
   escrever() { if (X.texto.trim().length < 40) { X.erro = 'Escreva pelo menos uma ou duas frases antes de ver a referência.'; return pintar('texto'); }
     X.reg = { t: Date.now(), texto: X.texto.trim(), crit: [] }; X.crit = X.reg.crit; (E.escritos[X.q.id] ||= []).push(X.reg); E.rascunhos[X.q.id] = { t: Date.now(), texto: '' }; X.retomado = false; X.fase = 'retorno'; X.erro = ''; salvar(); pintar('resultado'); },
   reescrever() { X.fase = 'responder'; pintar('texto'); },
-  concluir(b) { const u = un(b.dataset.u); u.conceito ||= Date.now(); descobrir(b.dataset.u); salvar(); location.hash = '#/laboratorio/' + b.dataset.u; },
+  concluir(b) { const u = registro(b.dataset.u); u.conceito ||= Date.now(); descobrir(b.dataset.u); salvar(); location.hash = '#/laboratorio/' + b.dataset.u; },
   /* Troca só as cores: a tela não é redesenhada, então nada se perde nem sai do lugar. */
   tema() { E.tema = E.tema === 'claro' ? 'escuro' : 'claro'; salvar(); document.documentElement.dataset.tema = E.tema; const r = rota()[0]; barra(PAI[r] ?? r); { const b = document.querySelector('[data-a=tema]'); b.focus({ preventScroll: true }); Passagem.move(b.firstElementChild, { opacity: [0, 1], transform: ['rotate(-80deg) scale(.5)', 'none'] }, 420); }
     if (document.getElementById('assinatura').classList.contains('viva')) Assinatura.ceu(); else Assinatura.recomecar(); },
@@ -466,10 +485,10 @@ document.addEventListener('click', e => { if (e.target.id === 'modulo') return A
 document.addEventListener('input', e => {
   const c = e.target, m = c.dataset.m; if (!m) return;
   if (m === 'sel' || m === 'conf') X[m] = +c.value; else if (m === 'valor') X.valor = c.value;
-  else if (m === 'texto') { X.texto = c.value; E.rascunhos[X.q.id] = { t: Date.now(), texto: c.value }; clearTimeout(esperaTexto); esperaTexto = setTimeout(salvar, 400); }
+  else if (m === 'texto') { X.texto = c.value; E.rascunhos[X.q.id] = { t: Date.now(), texto: c.value }; salvarDepois(); }
   else if (['fcampo', 'flinha', 'fop'].includes(m)) Ferramenta.digita(c);
   else if (m === 'crit') { const n = +c.value; c.checked ? X.crit.push(n) : X.crit.splice(X.crit.indexOf(n), 1); salvar(); }
-  else if (m === 'abertura') { un(rota()[1]).abertura = +c.value; salvar(); document.getElementById('ab-ok').textContent = 'Escolha guardada. Vamos retomá-la na demonstração.'; }
+  else if (m === 'abertura') { registro(rota()[1]).abertura = +c.value; salvar(); document.getElementById('ab-ok').textContent = 'Escolha guardada. Vamos retomá-la na demonstração.'; }
   else if (m === 'modo') { E.oraculo.modo = c.value; salvar(); X.vazio = null; pintar(); document.querySelector('[name=modo]:checked').focus(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'valor') confirmar(); });
@@ -479,12 +498,12 @@ document.addEventListener('change', async e => {
   if (d && !substituir(d)) msgArq = NAO_COUBE; else if (d) msgArq = `Progresso restaurado: ${plural(Object.values(d.unidades).filter(u => u.conceito).length, 'unidade lida', 'unidades lidas')} e ${plural(d.tentativas.length, 'resposta', 'respostas')}.${d.perdas ? ` O arquivo tinha ${plural(d.perdas, 'item estragado, que foi ignorado', 'itens estragados, que foram ignorados')}. Guarde o arquivo original.` : ''}`; else msgArq = 'Esse arquivo não é uma cópia válida da SOPHIA. Nada foi alterado.';
   pintar();
 });
-addEventListener('hashchange', () => { document.getElementById('modulo').close(); Assinatura.recomecar(); zerando = false; msgArq = ''; avisoInicial = ''; X = null; if (esperaTexto) salvar(); else sincronizar(); Ferramenta.sair(); Passagem.trocar(() => { pintar('main'); scrollTo(0, 0); const [r, n] = rota(); if (r === 'biblioteca' && n) document.getElementById('mod-' + n)?.scrollIntoView(); }); });
+addEventListener('hashchange', () => { document.getElementById('modulo').close(); Assinatura.recomecar(); zerando = false; msgArq = ''; esquecerAviso(); largar(); if (!salvarPendente()) sincronizar(); Ferramenta.sair(); Passagem.trocar(() => { pintar('main'); scrollTo(0, 0); const [r, n] = rota(); if (r === 'biblioteca' && n) document.getElementById('mod-' + n)?.scrollIntoView(); }); });
 /* Outra aba mudou algo: atualiza sem interromper um exercício em andamento. */
 function deFora() { if (!sincronizar()) return; if (X || /^(TEXTAREA|SELECT|INPUT)$/.test(document.activeElement?.tagName)) { barra(PAI[rota()[0]] ?? rota()[0]); if (Caso.S && !Caso.ver && rota()[0] === 'caso') Caso.S = E.casos[Caso.atual.id]?.andamento || Caso.S; } else pintar(); }
 addEventListener('storage', e => { if (e.key === CHAVE) deFora(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (esperaTexto) salvar(); } else deFora(); });
-addEventListener('pagehide', () => { if (esperaTexto) salvar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) salvarPendente(); else deFora(); });
+addEventListener('pagehide', salvarPendente);
 addEventListener('pageshow', e => { if (e.persisted) deFora(); });
 document.documentElement.dataset.tema = E.tema;
 Fundo.montar();

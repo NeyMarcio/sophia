@@ -6,7 +6,7 @@ const Passagem = {
   /* Posição de cada tela na ordem do menu e da leitura: diz se a página anda para a frente ou para trás. */
   lugar([r, a, b]) {
     const u = x => CONTEUDO.unidades.findIndex(k => k.id === x) + 1, q = r === 'exercicio' ? QID[a] : null;
-    return { agora: [0, 0], biblioteca: [1, 0], unidade: [1, u(a) * 100 + +(b || 0)], laboratorio: [2, a ? u(a) * 100 : 0], exercicio: [2, q ? u(q.unidade) * 100 + 1 + UID[q.unidade].exercicios.indexOf(q) : 1], oraculo: [3, 0], arete: [4, 0], revisar: [5, 0] }[r] || [0, 0];
+    return new Map(Object.entries({ agora: [0, 0], biblioteca: [1, 0], unidade: [1, u(a) * 100 + +(b || 0)], laboratorio: [2, a ? u(a) * 100 : 0], exercicio: [2, q ? u(q.unidade) * 100 + 1 + UID[q.unidade].exercicios.indexOf(q) : 1], oraculo: [3, 0], arete: [4, 0], revisar: [5, 0] })).get(r) || [0, 0];
   },
   trocar(pinta) {
     const de = this.de || ['agora'], para = this.de = rota();

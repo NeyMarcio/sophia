@@ -194,11 +194,11 @@ const Caso = {
     const refaz = () => { const y = scrollY, el = `[data-k="${k}"][value="${v}"]`; pintar(); scrollTo(0, y); (document.querySelector(el + ':enabled') || document.querySelector('[data-k="' + k + '"]:enabled'))?.focus({ preventScroll: true }); };
     if (k === 'perg') { S.perg = liga(S.perg); S.abertos = [this.K.docs.length + S.perg.length - 1]; this.erro = ''; this.grava(); return refaz(); }
     if (k === 'arg') { S.arg = v; this.erro = ''; this.grava(); return refaz(); }
-    if (k.startsWith('prem-')) { const p = this.K.premissas.find(p => 'prem-' + p.k === k); S.prem[p.k] = +v; document.getElementById('prv-' + p.k).textContent = p.f(+v); document.getElementById('tabela-caso').outerHTML = this.tabela(); clearTimeout(esperaTexto); esperaTexto = setTimeout(() => this.grava(), 400); return; }
+    if (k.startsWith('prem-')) { const p = this.K.premissas.find(p => 'prem-' + p.k === k); S.prem[p.k] = +v; document.getElementById('prv-' + p.k).textContent = p.f(+v); document.getElementById('tabela-caso').outerHTML = this.tabela(); salvarDepois(() => this.grava()); return; }
     if (k === 'causa') S.causa = v; else if (k.startsWith('ev')) S.ev[k.slice(2)] = v; else if (k === 'med') S.med = liga(S.med); else if (k === 'med2') S.tmp = liga(S.tmp); else if (k === 'risco') S.risco = liga(S.risco); else if (k.startsWith('prev-')) S.prev[k.slice(5)] = v;
-    else { S[k] = v; S.mod = Date.now(); clearTimeout(esperaTexto); esperaTexto = setTimeout(() => this.grava(), 400); return; }
+    else { S[k] = v; S.mod = Date.now(); salvarDepois(() => this.grava()); return; }
     this.grava();
   }
 };
-document.addEventListener('input', e => { if (e.target.dataset.k && Caso.S) Caso.muda(e.target); });
+document.addEventListener('input', e => { if (e.target.dataset.k && Caso.S && rota()[0] === 'caso') Caso.muda(e.target); });
 document.addEventListener('toggle', e => { const d = e.target.dataset?.doc; if (d === undefined || !Caso.S || Caso.ver) return; const S = Caso.S, i = +d; S.abertos = e.target.open ? [...new Set([...S.abertos, i])] : S.abertos.filter(x => x !== i); }, true);

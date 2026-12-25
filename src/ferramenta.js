@@ -1,6 +1,6 @@
 /* Telas das ferramentas de gestão. O modelo preenchido fica no progresso (E.modelos), como todo o resto. */
 const Ferramenta = {
-  POR: Object.fromEntries(FERRAMENTAS.lista.map(f => [f.id, f])),
+  POR: Object.assign(Object.create(null), Object.fromEntries(FERRAMENTAS.lista.map(f => [f.id, f]))),
   ordens: {}, resp: {}, apagar: '', aviso: '',
 
   /* ---------- Modelo salvo: { t, v: textos por campo, l: linhas } ---------- */
@@ -18,7 +18,7 @@ const Ferramenta = {
   tem(id) { const m = E.modelos[id]; return !!m && (Object.values(m.v).some(x => x.trim()) || m.l.some(r => Object.values(r).some(x => x.trim()))); },
   meu(id) { return E.modelos[id] || { t: 0, v: {}, l: [] }; },
   linhas(id) { const l = this.meu(id).l; return l.length ? l : [{}, {}, {}]; },
-  mudar(id, faz, ja) { const m = structuredClone(this.meu(id)); if (this.POR[id].modelo.linhas && !m.l.length) m.l = [{}, {}, {}]; faz(m); m.t = Math.max(Date.now(), m.t + 1); E.modelos[id] = m; clearTimeout(esperaTexto); if (ja) salvar(); else esperaTexto = setTimeout(() => { salvar(); const a = document.getElementById('f-aviso'); if (a) a.textContent = this.situacao(); }, 400); },
+  mudar(id, faz, ja) { const m = structuredClone(this.meu(id)); if (this.POR[id].modelo.linhas && !m.l.length) m.l = [{}, {}, {}]; faz(m); m.t = Math.max(Date.now(), m.t + 1); E.modelos[id] = m; if (ja) salvar(); else salvarDepois(); },
   situacao: () => Arquivo.ok ? 'O que você escreve fica salvo neste navegador, enquanto digita.' : 'O que você escreveu agora não foi salvo. Salve uma cópia pelo aviso no alto da página.',
 
   ORDENA: ['gut', 'lnd', 'pareto'],

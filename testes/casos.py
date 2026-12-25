@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     def clica(a): p.click(f'[data-a={a}]'); p.clock.run_for(600)
     p.evaluate("() => { substituir(novo()); }"); ir('casos'); p.evaluate("document.querySelectorAll('.cc-uni').forEach(d => d.open = true)"); assert 'Bloqueado' in p.inner_text('#main') and 'Ler e acertar 2 exercícios de primeira' in p.inner_text('#main')
     ir('caso/exemplo'); assert p.locator('.caso-c').count(), 'caso bloqueado abriu pelo endereço'
-    p.evaluate("""() => { for (const u of ['1.3', '8.2']) { un(u).conceito = Date.now() - DIA; UID[u].exercicios.filter(q => q.tipo !== 'escrita' && !q.oraculo).slice(0, 2).forEach((q, i) => E.tentativas.push({ q: q.id, t: Date.now() - 1000 + i, ok1: true, ok2: true, conf: 3, origem: 'unidade' })); } salvar(); }""")
+    p.evaluate("""() => { for (const u of ['1.3', '8.2']) { registro(u).conceito = Date.now() - DIA; UID[u].exercicios.filter(q => q.tipo !== 'escrita' && !q.oraculo).slice(0, 2).forEach((q, i) => E.tentativas.push({ q: q.id, t: Date.now() - 1000 + i, ok1: true, ok2: true, conf: 3, origem: 'unidade' })); } salvar(); }""")
     ir('agora'); assert 'Caso liberado' in p.inner_text('.atalhos'); ir('casos'); assert 'Abrir o dossiê' in p.inner_text('#main')
 
     def responder(boa):
@@ -59,6 +59,8 @@ with sync_playwright() as pw:
         p.check(f"[data-k=med][value={'combinar' if boa else 'secadora'}]"); p.fill('#cs-porque', 'Passar é a etapa mais lenta, e combinar os dias custa pouco agora.'); p.fill('#cs-descarte', 'A secadora, porque não muda a etapa que limita.' if boa else '')
         if boa: p.check('[data-k=risco][value=adesao]')
         for k, v in (('caixa', 'sobe'), ('atraso', 'menos'), ('sai', 'nao')): p.check(f'[data-k=prev-{k}][value={v}]', force=True)
+        if boa: # escrever em uma ferramenta não pode mexer no caso aberto
+            ir('ferramenta/lnt'); p.select_option('#f-0-causa', 'Falta tempo ou ferramenta'); p.clock.run_for(600); assert p.evaluate(SALVO)['casos']['exemplo']['andamento']['causa'] == 'passar', 'a ferramenta mexeu no caso'; ir('caso/exemplo')
         p.clock.run_for(500); p.reload(); p.clock.run_for(4000); assert 'etapa mais lenta' in p.input_value('#cs-porque'), 'perdeu o texto ao recarregar'; clica('casoSegue')
         s = p.evaluate(SALVO)['casos']['exemplo']['andamento']; assert s['fechada'] and s['coroa'] == boa, s['dims']; return s
 
