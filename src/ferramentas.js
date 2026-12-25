@@ -2,8 +2,6 @@
    Modelo de campos: [chave, título, pergunta]. Modelo de linhas: colunas e, quando ajuda, um resultado calculado. */
 const FERRAMENTAS = {
   grupos: [['situacao', 'Entender a situação'], ['prioridade', 'Decidir o que vem primeiro'], ['opcoes', 'Criar opções'], ['melhorar', 'Planejar e melhorar'], ['pessoas', 'Desenvolver pessoas']],
-  /* Métodos que já têm lugar nas unidades. */
-  jaTem: [['Diagrama de Ishikawa', '8.4'], ['5 porquês', '8.4'], ['Gráfico de Pareto', '8.4'], ['PESTEL', '6.1'], ['MECE', '10.3']],
   lista: [
 { id: 'swot', sigla: 'SWOT', nome: 'Forças, fraquezas, oportunidades e ameaças', grupo: 'situacao', frase: 'Reúne, em um quadro, o que a organização tem e o que acontece em volta dela.', unidades: ['6.1', '6.2'], par: 'tows',
   intro: 'No Brasil, também se chama <strong>FOFA</strong>. Forças e fraquezas são internas: a organização pode mudá-las. Oportunidades e ameaças são externas: aconteceriam mesmo que ela não existisse.',

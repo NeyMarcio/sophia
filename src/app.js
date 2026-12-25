@@ -454,7 +454,7 @@ document.addEventListener('change', async e => {
 });
 addEventListener('hashchange', () => { document.getElementById('modulo').close(); Assinatura.recomecar(); zerando = false; msgArq = ''; avisoInicial = ''; X = null; if (esperaTexto) salvar(); Ferramenta.sair(); Passagem.trocar(() => { pintar('main'); scrollTo(0, 0); const [r, n] = rota(); if (r === 'biblioteca' && n) document.getElementById('mod-' + n)?.scrollIntoView(); }); });
 /* Outra aba mudou algo: atualiza sem interromper um exercício em andamento. */
-function deFora() { if (!sincronizar()) return; if (X || /^(TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) { barra(PAI[rota()[0]] ?? rota()[0]); if (Caso.S && !Caso.ver && rota()[0] === 'caso') Caso.S = E.casos[Caso.atual.id]?.andamento || Caso.S; } else pintar(); }
+function deFora() { if (!sincronizar()) return; if (X || /^(TEXTAREA|SELECT|INPUT)$/.test(document.activeElement?.tagName)) { barra(PAI[rota()[0]] ?? rota()[0]); if (Caso.S && !Caso.ver && rota()[0] === 'caso') Caso.S = E.casos[Caso.atual.id]?.andamento || Caso.S; } else pintar(); }
 addEventListener('storage', e => { if (e.key === CHAVE) deFora(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (esperaTexto) salvar(); } else deFora(); });
 addEventListener('pagehide', () => { if (esperaTexto) salvar(); });
