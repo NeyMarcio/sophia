@@ -433,7 +433,7 @@ glossario: [
   ['Atividade de apoio', 'Atividade que dá condições para as outras funcionarem, como contratar pessoas, comprar recursos ou manter sistemas.'],
   ['Atividade primária', 'Atividade ligada diretamente a produzir, vender, entregar ou dar assistência ao que a organização oferece.'],
   ['Cadeia de valor', 'Forma de enxergar a organização como um conjunto de atividades ligadas, para entender onde surgem o valor e os custos.'],
-  ['Custo', 'Neste ponto do estudo, tudo o que a organização precisa gastar para oferecer uma unidade do produto ou serviço.'],
+  ['Custo', 'O que a organização gasta para oferecer seus produtos ou serviços. Pode ser visto no total ou por unidade.'],
   ['Disposição a pagar', 'O máximo que uma pessoa aceitaria pagar antes de preferir ficar sem o produto ou escolher outra opção.'],
   ['Organização', 'Grupo de pessoas que coordena atividades e recursos para alcançar um propósito comum.'],
   ['Preço', 'O que o cliente de fato paga. Define como o valor criado é dividido entre cliente e organização.'],
@@ -1864,7 +1864,8 @@ secoes: [
 <li><strong>Investimentos (4.4):</strong> o valor presente de um projeto inteiro.</li></ul>
 <h3>Para aprofundar</h3>
 <ul>
-<li>DAHLQUIST, Julie; KNIGHT, Rainford; ADAMS, Alan S. <em>Principles of Finance</em>. Houston: OpenStax, 2022. Gratuito, em inglês. Os capítulos 7 a 9 tratam do valor do dinheiro no tempo.</li></ul>` }
+<li>DAHLQUIST, Julie; KNIGHT, Rainford; ADAMS, Alan S. <em>Principles of Finance</em>. Houston: OpenStax, 2022. Gratuito, em inglês. Os capítulos 7 a 9 tratam do valor do dinheiro no tempo.</li>
+<li>BRASIL. Lei nº 14.690, de 3 de outubro de 2023, artigo 28. Trata do limite de juros e encargos no cartão de crédito. Texto no site do Planalto.</li></ul>` }
 ],
 exercicios: [
 { id: '2.3-01', tipo: 'escolha', comp: 'financeiro', secao: 'porque',
@@ -1917,13 +1918,13 @@ exercicios: [
   itens: [['Listar todos os pagamentos de cada proposta, incluindo taxas.', 'Um custo esquecido estraga qualquer comparação.'], ['Colocar cada valor em uma linha do tempo.', 'Datas diferentes ficam visíveis, e os erros também.'], ['Escolher a taxa que representa a sua alternativa.', 'Ela depende da sua situação, não da do fornecedor.'], ['Trazer cada valor para hoje e somar por proposta.', 'Só depois de trazidos à mesma data os valores podem ser somados.'], ['Comparar os totais e pesar o risco e a folga no caixa.', 'O menor valor presente pode não ser a melhor escolha se deixar a empresa sem reserva.']],
   principio: 'Primeiro as datas, depois a taxa, depois a soma.' },
 { id: '2.3-07', tipo: 'escolha', comp: 'financeiro', secao: 'futuro',
-  enunciado: 'João deve R$ 1.000 no cartão, a 10% ao mês. Ele calcula: "Se eu não pagar por um ano, devo R$ 1.000 mais 12 vezes R$ 100, ou seja, R$ 2.200". Qual é o erro, e que tamanho ele tem?',
+  enunciado: 'João deve R$ 1.000 a uma financeira, a 10% ao mês. Ele calcula: "Se eu não pagar por um ano, devo R$ 1.000 mais 12 vezes R$ 100, ou seja, R$ 2.200". Qual é o erro, e que tamanho ele tem?',
   dica: 'No segundo mês, os 10% incidem sobre R$ 1.000?',
   ops: [
     { t: 'Pequeno: os juros compostos levariam a dívida a cerca de R$ 2.300.', d: 'O tipo de erro está certo, mas o tamanho não. Com taxas altas, o efeito é enorme.', c: 'João adiaria o pagamento achando que a diferença é tolerável.' },
     { t: 'Nenhum: 10% de R$ 1.000 são R$ 100 por mês, durante doze meses.', d: 'Seria assim se os juros incidissem sempre sobre os R$ 1.000 iniciais. Eles incidem sobre o total devido.', c: 'É exatamente o raciocínio que transforma uma dívida pequena em um problema grande.' },
     { t: 'Grande: a dívida passaria de R$ 12 mil, pois cresce sem parar.', d: 'Você percebeu o perigo, mas exagerou. Cada mês multiplica a dívida por 1,10.', c: 'Um número assustador e errado pode levar ao desespero, quando a situação ainda tem solução.' },
-    { t: 'Grande: a dívida passaria de R$ 3.100, quase mil a mais do que ele pensa.', forte: 1, d: '1.000 × 1,10¹² = R$ 3.138. São R$ 938 de juros sobre juros.', c: 'Trocar essa dívida por outra mais barata, mesmo a 4% ao mês, faria uma diferença enorme: R$ 1.601 no mesmo prazo.' }],
+    { t: 'Grande: a dívida passaria de R$ 3.100, quase mil a mais do que ele pensa.', forte: 1, d: '1.000 × 1,10¹² = R$ 3.138. São R$ 938 de juros sobre juros.', c: 'Trocar essa dívida por outra mais barata, mesmo a 4% ao mês, faria uma diferença enorme: R$ 1.601 no mesmo prazo. No cartão de crédito, a lei brasileira limita juros e encargos ao valor original da dívida.' }],
   comp_txt: 'Reconhecer os juros compostos é metade da resposta. A outra metade é ter noção de quanto pesam.',
   principio: 'Com taxas altas, o tempo é o maior credor.' },
 { id: '2.3-08', tipo: 'escolha', comp: 'financeiro', secao: 'limites',
@@ -3993,7 +3994,7 @@ exercicios: [
   comp_txt: 'A 4.2 mostrou que a dívida amplia o risco dos sócios. A 4.4 transforma esse risco em taxa.',
   principio: 'Mudar quem financia não muda o risco do negócio. Só muda quem o carrega.' },
 { id: '4.4-O4', oraculo: 1, liga: ['1.4', '4.4'], tipo: 'escolha', comp: 'pessoas', secao: 'limites',
-  enunciado: 'Um curtume estuda um filtro que eliminaria o mau cheiro no bairro vizinho. A lei não o exige. O VPL é de − R$ 50 mil. Um gerente sugere inventar "ganhos de imagem" de R$ 60 mil para o projeto ser aprovado. O que fazer?',
+  enunciado: 'Um curtume estuda um filtro que eliminaria o mau cheiro no bairro vizinho. Suponha que a lei não o exija. O VPL é de − R$ 50 mil. Um gerente sugere inventar "ganhos de imagem" de R$ 60 mil para o projeto ser aprovado. O que fazer?',
   dica: 'O VPL calcula o valor para quem? E quem está fora dele?',
   ops: [
     { t: 'Recusar o filtro, pois um VPL negativo destrói valor.', d: 'Destrói valor para a empresa. O cheiro também custa, só que aos vizinhos.', c: 'A empresa economizaria R$ 50 mil deixando a conta com o bairro, até que uma lei ou um protesto a cobrasse.' },
@@ -5698,11 +5699,11 @@ exercicios: [
   resolucao: v => { const q = v.n * v.m / (v.m - v.d); return `Hoje: ${v.n} × ${reais(v.m)} = ${reais(v.n * v.m)}. Com o desconto, cada uma deixa ${reais(v.m - v.d)}. ${reais(v.n * v.m)} ÷ ${reais(v.m - v.d)} = <strong>${q}</strong>. O preço cai ${(Math.round(v.d / (v.c + v.m) * 1000) / 10).toLocaleString('pt-BR')}%, mas as vendas teriam de subir ${(Math.round((q / v.n - 1) * 1000) / 10).toLocaleString('pt-BR')}%. E isso sem nenhum rival reagir.`; },
   principio: 'Um desconto pequeno no preço pode ser um corte enorme na margem.' },
 { id: '5.4-03', tipo: 'escolha', comp: 'pessoas', secao: 'observar',
-  enunciado: 'Em um grupo de mensagens, donos de padarias da cidade reclamam da alta do trigo. Um propõe: "Vamos todos subir o pão para R$ 1 na segunda, assim ninguém perde cliente". Você é dono de uma delas e precisa mesmo aumentar o preço. O que fazer?',
+  enunciado: 'Em um grupo de mensagens, donos de padarias da cidade reclamam da alta do trigo. Um propõe: "Vamos todos subir o quilo do pão para R$ 20 na segunda, assim ninguém perde cliente". Você é dono de uma delas e precisa mesmo aumentar o preço. O que fazer?',
   dica: 'O que está errado: o preço ou o modo de chegar a ele?',
   ops: [
     { t: 'Aceitar, pois o custo subiu para todos e o aumento é justo.', d: 'O aumento pode ser justo. Combiná-lo é que é o problema: tira do cliente a chance de escolher.', c: 'Todos do grupo ficariam expostos a uma investigação, com as mensagens como prova.' },
-    { t: 'Não responder e subir para R$ 1 na segunda, como os outros.', d: 'Você não disse sim, mas agiu como combinado, e a proposta está registrada.', c: 'O silêncio seguido do mesmo ato pode parecer um acordo. E, na prática, o efeito é o mesmo.' },
+    { t: 'Não responder e subir para R$ 20 na segunda, como os outros.', d: 'Você não disse sim, mas agiu como combinado, e a proposta está registrada.', c: 'O silêncio seguido do mesmo ato pode parecer um acordo. E, na prática, o efeito é o mesmo.' },
     { t: 'Sugerir uma tabela por meio da associação, que é oficial.', d: 'O acerto continua sendo entre concorrentes. O papel timbrado não muda isso.', c: 'A combinação ganharia um documento assinado.' },
     { t: 'Recusar por escrito, sair do grupo e decidir seu preço só.', forte: 1, d: 'Você pode aumentar pelo seu custo e pela sua análise. Não pode decidir junto com os rivais.', c: 'Guardar a conta que levou ao seu preço ajuda a mostrar que a decisão foi sua. Em caso de dúvida, procure orientação jurídica.' }],
   comp_txt: 'O mesmo preço pode ser legítimo ou não, conforme como se chegou a ele.',
@@ -8493,12 +8494,12 @@ exercicios: [
   comp_txt: 'Uma etapa ficou mais fácil. O funil inteiro, não.',
   principio: 'Uma barreira no lugar certo poupa o tempo de todos.' },
 { id: '7.3-09', tipo: 'escolha', comp: 'mercado', secao: 'limites',
-  enunciado: 'Uma operadora oferece a clientes novos a internet por R$ 59. Quem é cliente há cinco anos paga R$ 119 pelo mesmo plano e só descobre quando um vizinho conta. O diretor diz: "Quem não reclama está satisfeito". Qual é a melhor resposta?',
+  enunciado: 'Um clube de cafés por assinatura oferece a clientes novos a caixa mensal por R$ 59. Quem é cliente há cinco anos paga R$ 119 pela mesma caixa e só descobre quando um vizinho conta. O diretor diz: "Quem não reclama está satisfeito". Qual é a melhor resposta?',
   dica: 'O que o cliente antigo aprende quando descobre?',
   ops: [
     { t: 'Concordar, pois o antigo já mostrou que aceita pagar.', d: 'Aceita enquanto não sabe. É uma margem apoiada na desinformação.', c: 'O lucro continuaria bom até o dia em que a notícia se espalhasse.' },
     { t: 'Que a lealdade está sendo punida, e o silêncio não é satisfação.', forte: 1, d: 'O cliente antigo não custou nada para trazer e paga o dobro. Quando descobre, sai com raiva e conta aos outros.', c: 'Oferecer ao antigo um preço justo antes que ele peça reduz a margem de hoje e o cancelamento de amanhã. A conta das duas coisas precisa ser feita junto.' },
-    { t: 'Acabar com a promoção, para que todos paguem R$ 119.', d: 'Seria igual para todos, mas talvez ninguém novo entrasse.', c: 'A operadora trocaria um problema de confiança por um de aquisição.' },
+    { t: 'Acabar com a promoção, para que todos paguem R$ 119.', d: 'Seria igual para todos, mas talvez ninguém novo entrasse.', c: 'O clube trocaria um problema de confiança por um de aquisição.' },
     { t: 'Ligar para os antigos e perguntar se estão satisfeitos.', d: 'Ouvir é bom, mas a empresa já sabe de algo que eles não sabem. A pergunta soaria falsa.', c: 'Muitos diriam que sim, e o diretor se sentiria confirmado.' }],
   comp_txt: 'O funil termina na venda. O negócio, não.',
   principio: 'Se o seu melhor preço é só para quem chega, você ensina as pessoas a ir embora.' },
@@ -8987,10 +8988,10 @@ exercicios: [
   principio: 'Todo serviço ruim que se repete tem um processo que o produz.' },
 { id: '7.5-O1', oraculo: 1, tipo: 'calculo', comp: 'financeiro', secao: 'servico',
   gera() { let v; do v = { n: sorteia(4, 20) * 100, p: sorteia(1, 6), c: sorteia(3, 9) * 10, x: sorteia(2, 12) * 10, m: sorteia(1, 5) * 10 }; while (v.x * v.m === v.n * v.p / 100 * v.c); return v; },
-  enunciado: v => `Uma pizzaria faz ${v.n.toLocaleString('pt-BR')} entregas por mês e pensa em prometer: "Atrasou, é grátis". Hoje, ${v.p}% das entregas atrasam, e cada pizza grátis custaria ${reais(v.c)}. Ela espera ${v.x} pedidos a mais por mês, no prazo, com margem de ${reais(v.m)} cada. Em quanto o resultado mensal vai mudar? Use sinal negativo se piorar.`,
+  enunciado: v => `Uma lavanderia recebe ${v.n.toLocaleString('pt-BR')} pedidos por mês, retirados no balcão, e pensa em prometer: "Atrasou, é grátis". Hoje, ${v.p}% dos pedidos atrasam, e cada pedido grátis custaria ${reais(v.c)}. Ela espera ${v.x} pedidos a mais por mês, no prazo, com margem de ${reais(v.m)} cada. Em quanto o resultado mensal vai mudar? Use sinal negativo se piorar.`,
   resposta: v => v.x * v.m - v.n * v.p / 100 * v.c, dica: 'Quanto trazem os pedidos novos? Quanto custam os atrasos de hoje, se passarem a ser grátis?',
-  erros: [[v => v.x * v.m, 'Faltou o custo das pizzas grátis.'], [v => v.n * v.p / 100 * v.c - v.x * v.m, 'O sinal está trocado: ganho menos custo.'], [v => -v.n * v.p / 100 * v.c, 'Esse é só o custo dos atrasos. Faltaram os pedidos novos.']],
-  resolucao: v => { const g = v.x * v.m, a = v.n * v.p / 100, k = a * v.c, r = g - k; return `Pedidos novos: ${v.x} × ${reais(v.m)} = ${reais(g)}. Atrasos: ${v.p}% de ${v.n.toLocaleString('pt-BR')} = ${a}, a ${reais(v.c)} cada: ${reais(k)}. Mudança: <strong>${reais(r)}</strong>. ${r > 0 ? 'Vale a pena, se os pedidos novos vierem mesmo.' : 'Do jeito que está, a promessa sai cara. Primeiro, reduza os atrasos.'} E um alerta: a pressa não pode virar risco para quem entrega.`; },
+  erros: [[v => v.x * v.m, 'Faltou o custo dos pedidos grátis.'], [v => v.n * v.p / 100 * v.c - v.x * v.m, 'O sinal está trocado: ganho menos custo.'], [v => -v.n * v.p / 100 * v.c, 'Esse é só o custo dos atrasos. Faltaram os pedidos novos.']],
+  resolucao: v => { const g = v.x * v.m, a = v.n * v.p / 100, k = a * v.c, r = g - k; return `Pedidos novos: ${v.x} × ${reais(v.m)} = ${reais(g)}. Atrasos: ${v.p}% de ${v.n.toLocaleString('pt-BR')} = ${a}, a ${reais(v.c)} cada: ${reais(k)}. Mudança: <strong>${reais(r)}</strong>. ${r > 0 ? 'Vale a pena, se os pedidos novos vierem mesmo.' : 'Do jeito que está, a promessa sai cara. Primeiro, reduza os atrasos.'} E um alerta: com entregas por motociclistas, essa promessa é proibida no Brasil (Lei 12.436/2011), porque estimula a correr.`; },
   principio: 'Uma garantia anuncia o que você já faz bem. Para o que faz mal, ela só cobra a conta.' },
 { id: '7.5-O2', oraculo: 1, liga: ['7.5', '8.1'], tipo: 'escolha', comp: 'operacoes', secao: 'servico',
   enunciado: 'Um laboratório recebe queixas: "A recepção é grosseira". Troca as recepcionistas duas vezes. As queixas continuam. O mapa mostra que elas digitam cada pedido em três sistemas, com o telefone tocando e a fila crescendo. O que fazer?',
@@ -9142,7 +9143,7 @@ exercicios: [
   dica: 'O que o cliente consegue saber sobre a qualidade antes de entregar o aparelho?',
   ops: [
     { t: 'O preço ainda está alto para a renda da cidade.', d: 'Os outros cobram mais do que o dobro e têm clientes.', c: 'Ela baixaria para R$ 30 e ouviria a mesma pergunta.' },
-    { t: 'Sem outra informação, o preço baixo virou sinal de risco.', forte: 1, d: 'Ninguém consegue ver a qualidade do conserto. O preço é a única pista, e ela diz a coisa errada.', c: 'Subir o preço é um caminho. O outro é dar pistas melhores: garantia de 90 dias, avaliações, orçamento explicado. Com elas, o preço para de falar sozinho.' },
+    { t: 'Sem outra informação, o preço baixo virou sinal de risco.', forte: 1, d: 'Ninguém consegue ver a qualidade do conserto. O preço é a única pista, e ela diz a coisa errada.', c: 'Subir o preço é um caminho. O outro é dar pistas melhores: garantia de seis meses, avaliações, orçamento explicado. Com elas, o preço para de falar sozinho.' },
     { t: 'As pessoas da cidade não gostam de pagar barato por nada.', d: 'Gostam, quando sabem o que estão levando.', c: 'Ela concluiria que o problema são os clientes.' },
     { t: 'Falta propaganda: quem conhece o preço baixo sempre compra.', d: 'Os que perguntam já conhecem o preço. É ele que os preocupa.', c: 'Mais gente faria a mesma pergunta e iria embora.' }],
   comp_txt: 'Três tratam o preço como custo para o cliente. Ele também é informação.',
@@ -9645,11 +9646,11 @@ exercicios: [
   comp_txt: 'O preço é o de um dia. O custo é o de dez anos.',
   principio: 'Quando disserem "caro", mude o prazo da conta.' },
 { id: '7.8-05', tipo: 'escolha', comp: 'pessoas', secao: 'equipe',
-  enunciado: 'Uma empresa vende projetos de energia solar a indústrias. Cada venda leva cerca de um ano e envolve engenheiros. Os vendedores ganham só comissão e pedem demissão, em média, no oitavo mês. O que mudar?',
+  enunciado: 'Uma empresa vende projetos de energia solar a indústrias. Cada venda leva cerca de um ano e envolve engenheiros. Os vendedores são autônomos, ganham só comissão e desistem, em média, no oitavo mês. O que mudar?',
   dica: 'Quando chega a primeira comissão?',
   ops: [
     { t: 'Pagar um fixo digno, com parcelas ligadas às etapas.', forte: 1, d: 'Ninguém vive oito meses de uma promessa. Etapas como visita técnica e proposta aceita dão sinal do caminho.', c: 'As etapas precisam ser verificáveis, ou aparecerão propostas para clientes que nunca comprariam. E como há engenheiros, parte do ganho deve ser da equipe.' },
-    { t: 'Dobrar a comissão, para que o esforço valha a pena.', d: 'O dobro de algo que chega depois da demissão ainda é zero.', c: 'Os que saem sairiam com mais raiva.' },
+    { t: 'Dobrar a comissão, para que o esforço valha a pena.', d: 'O dobro de algo que chega depois da desistência ainda é zero.', c: 'Os que saem sairiam com mais raiva.' },
     { t: 'Contratar pessoas mais ambiciosas e resistentes.', d: 'Se todos saem no oitavo mês, o problema não é cada um deles.', c: 'A empresa treinaria uma equipe nova a cada ano.' },
     { t: 'Cobrar vendas mais rápidas, com metas por semana.', d: 'O prazo é do cliente. Apressar uma indústria faz a venda parar.', c: 'Os vendedores prometeriam o que os engenheiros não entregam.' }],
   comp_txt: 'A comissão pura combina com venda rápida, individual e frequente. Aqui, é o contrário nas três.',
@@ -9915,7 +9916,7 @@ exercicios: [
   ops: [
     { t: 'Em conquistar quem ainda não tem fermento em casa.', d: 'Quase não resta ninguém.', c: 'A marca gastaria muito para achar as últimas casas.' },
     { t: 'Em baixar o preço, para que comprem mais potes.', d: 'O pote dura meses. Ninguém faz mais bolos porque o fermento barateou.', c: 'A marca venderia os mesmos potes por menos.' },
-    { t: 'Em mostrar outros usos e outras receitas simples.', forte: 1, d: 'Os usuários já existem. Eles só lembram do fermento em dois aniversários por ano.', c: 'Panqueca, bolinho de chuva, pão de frigideira. Imprimir receitas no pote e datar a validade também ajuda: muita gente usa fermento vencido e culpa a receita.' },
+    { t: 'Em mostrar outros usos e outras receitas simples.', forte: 1, d: 'Os usuários já existem. Eles só lembram do fermento em dois aniversários por ano.', c: 'Panqueca, bolinho de chuva, pão de frigideira. Imprimir receitas no pote e deixar a validade bem visível também ajuda: muita gente usa fermento vencido e culpa a receita.' },
     { t: 'Em trocar a embalagem, que parece antiga na prateleira.', d: 'Pode refrescar a imagem e não muda quantos bolos se fazem.', c: 'Os clientes talvez nem achassem o pote de sempre.' }],
   comp_txt: 'O número de casas está no teto. O uso está no chão.',
   principio: 'Em mercado cheio, cresça no uso.' },
@@ -10412,7 +10413,7 @@ exercicios: [
   dica: 'O funil vaza em uma etapa. O que há dentro dela?',
   ops: [
     { t: 'O preço, que deve estar acima do das outras empresas.', d: 'Quem já contratou outra nem chegou a ver o preço.', c: 'A empresa daria descontos em propostas que chegam tarde.' },
-    { t: 'Os 9 dias: há 2 horas de trabalho e o resto é espera.', forte: 1, d: 'O vazamento é o atraso. Descobrir por que o pedido fica parado custa menos do que qualquer anúncio.', c: 'Se 60% dos 32 perdidos são 19, recuperar um terço deles quase dobraria os fechamentos. Uma estimativa em 24 horas, com a visita depois, pode ser um bom teste.' },
+    { t: 'Os 9 dias: há 2 horas de trabalho e o resto é espera.', forte: 1, d: 'O vazamento é o atraso. Descobrir por que o pedido fica parado custa menos do que qualquer anúncio.', c: 'Se 60% dos 32 perdidos são 19, recuperar um terço deles levaria os fechamentos de 8 para uns 14. Uma estimativa em 24 horas, com a visita depois, pode ser um bom teste.' },
     { t: 'A divulgação, para receber 60 pedidos no lugar de 40.', d: 'Mais pedidos aumentariam a fila do orçamentista e o atraso.', c: 'Os 9 dias virariam 13, e mais gente contrataria outra empresa.' },
     { t: 'O orçamentista, que deveria fazer cada um em 1 hora.', d: 'Pouparia uma hora em nove dias.', c: 'A proposta chegaria com mais erros e com o mesmo atraso.' }],
   comp_txt: 'A 7.3 localiza o vazamento. A 8.1 abre a etapa e encontra uma pilha.',
