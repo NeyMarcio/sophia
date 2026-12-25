@@ -2,7 +2,7 @@
 
 Uso: python3 construir.py --teste && python3 testes/casos.py
 """
-import datetime, json, pathlib
+import os, datetime, json, pathlib
 from playwright.sync_api import sync_playwright
 
 PAGINA = (pathlib.Path(__file__).parent.parent / 'teste.html').as_uri()
@@ -38,7 +38,7 @@ TELAS = """() => { const falhas = []; let n = 0;
   Caso.S = null; return { falhas: [...new Set(falhas)], telas: n }; }"""
 
 with sync_playwright() as pw:
-    nav = pw.chromium.launch(); ctx = nav.new_context(viewport={'width': 1366, 'height': 800}); erros = []; p = ctx.new_page(); p.on('pageerror', lambda e: erros.append(str(e)))
+    nav = getattr(pw, os.environ.get('NAVEGADOR', 'chromium')).launch(); ctx = nav.new_context(viewport={'width': 1366, 'height': 800}); erros = []; p = ctx.new_page(); p.on('pageerror', lambda e: erros.append(str(e)))
     p.clock.install(time=datetime.datetime(2027, 1, 10, 10)); p.goto(PAGINA); p.clock.run_for(4000)
     r = p.evaluate(CONTEUDO); assert not r['falhas'], '\n'.join(r['falhas']); print({k: v for k, v in r.items() if k != 'falhas'})
     r = p.evaluate(TELAS); assert not r['falhas'], '\n'.join(r['falhas']); print(r['telas'], 'telas de caso conferidas')

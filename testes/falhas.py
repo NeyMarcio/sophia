@@ -2,7 +2,7 @@
 
 Uso: python3 testes/falhas.py
 """
-import json, pathlib, tempfile
+import os, json, pathlib, tempfile
 from playwright.sync_api import sync_playwright
 
 PAGINA, CHAVE = (pathlib.Path(__file__).parent.parent / 'index.html').as_uri(), 'sophia.progresso.v1'
@@ -10,7 +10,7 @@ CHEIO = "() => { window.gravarDeVerdade ||= Storage.prototype.setItem; Storage.p
 VAZIO = "() => { Storage.prototype.setItem = window.gravarDeVerdade; }"
 
 with sync_playwright() as pw:
-    nav = pw.chromium.launch(); erros = []
+    nav = getattr(pw, os.environ.get('NAVEGADOR', 'chromium')).launch(); erros = []
     def aba(inicio=None, salvo=None):
         ctx = nav.new_context(accept_downloads=True, reduced_motion='reduce')
         if inicio: ctx.add_init_script(inicio)

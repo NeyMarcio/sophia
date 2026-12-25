@@ -2,7 +2,7 @@
 
 Uso: pip install playwright && playwright install chromium && python3 testes/conferir.py
 """
-import json, pathlib, tempfile
+import os, json, pathlib, tempfile
 from playwright.sync_api import sync_playwright
 
 PAGINA = (pathlib.Path(__file__).parent.parent / 'index.html').as_uri()
@@ -31,7 +31,7 @@ CONTEUDO = """() => {
 }"""
 
 with sync_playwright() as pw:
-    nav = pw.chromium.launch(); ctx = nav.new_context(offline=True, accept_downloads=True); erros = []
+    nav = getattr(pw, os.environ.get('NAVEGADOR', 'chromium')).launch(); ctx = nav.new_context(offline=True, accept_downloads=True); erros = []
     def aba():
         p = ctx.new_page(); p.on('pageerror', lambda e: erros.append(str(e))); p.goto(PAGINA); p.wait_for_timeout(300); return p
     def ir(p, r, t=20): p.evaluate("r => { location.hash = '#/' + r }", r); p.wait_for_timeout(t)

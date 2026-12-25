@@ -4,7 +4,7 @@ Uso: python3 testes/impressao.py            compara com testes/impressao.json
      python3 testes/impressao.py --gravar   registra o conteúdo atual (só depois de conferir a lista do que mudou)
 O arquivo guarda códigos e resumos, nunca o conteúdo: dá para abrir sem descobrir nada dos casos.
 """
-import json, pathlib, sys
+import os, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 AQUI = pathlib.Path(__file__).parent
@@ -33,7 +33,7 @@ RESUMO = """async () => {
 
 def ler(pagina=PAGINA):
     with sync_playwright() as pw:
-        nav = pw.chromium.launch(); p = nav.new_page(); p.goto(pagina); r = p.evaluate(RESUMO); nav.close(); return r
+        nav = getattr(pw, os.environ.get('NAVEGADOR', 'chromium')).launch(); p = nav.new_page(); p.goto(pagina); r = p.evaluate(RESUMO); nav.close(); return r
 
 if __name__ == '__main__':
     agora = ler()

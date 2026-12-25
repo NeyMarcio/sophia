@@ -1,0 +1,34 @@
+# Roda os testes a cada envio, em três navegadores, e confere se o index.html corresponde ao código.
+name: Testes
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+    env:
+      NAVEGADOR: ${{ matrix.navegador }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: playwright install --with-deps ${{ matrix.navegador }}
+      - name: O index.html corresponde ao código
+        run: python3 construir.py && git diff --exit-code --stat index.html
+      - name: Conteúdo preservado
+        run: python3 testes/impressao.py
+      - name: Telas e progresso
+        run: python3 testes/conferir.py
+      - name: Situações ruins
+        run: python3 testes/falhas.py
+      - name: Casos
+        run: python3 construir.py --teste && python3 testes/casos.py
