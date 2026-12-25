@@ -62,6 +62,15 @@ with sync_playwright() as pw:
     ir(p, 'ferramenta/tows', 700); assert 'Clube de leitura' in p.text_content('.abre-swot'), 'a SWOT de outra aba não chegou'
     m = p.evaluate(SALVO)['modelos']; assert [r.get('item') for r in m['gut']['l']] == ['Freezer', 'Fila <b>'] and m['swot']['v'] == {'s': 'Clube de leitura'}, m
     ir(p, 'ferramenta/swot', 700); p.click('#f-apaga'); p.click('#f-apaga'); assert not p.evaluate("Ferramenta.tem('swot')"), 'não apagou o modelo'
+    ir(p, 'ferramenta/pareto', 700)
+    for i, (t, n) in enumerate([('Menor', '25'), ('Maior <i>', '75')]): p.fill(f'#f-{i}-item', t); p.fill(f'#f-{i}-n', n)
+    assert [p.inner_text(f'#f-res-{i}') for i in (0, 1)] == ['25% · 100%', '75% · 75%'] and p.locator('#f-des .barra-p').count() == 2, 'Pareto errado'
+    p.click('#f-ord'); assert p.input_value('#f-0-n') == '75', 'Pareto fora de ordem'
+    ir(p, 'ferramenta/bpmn', 700)
+    for i, (q_, s_, t) in enumerate([('Loja', 'Tarefa', 'Chega'), ('Loja', 'Decisão', 'Tem?'), ('Estoque', 'Fim', 'Sai')]): p.fill(f'#f-{i}-quem', q_); p.select_option(f'#f-{i}-tipo', s_); p.fill(f'#f-{i}-item', t)
+    p.fill('#f-1-nao', '1'); assert p.locator('#f-des .raia').count() == 2 and p.locator('#f-des .fluxo').count() == 3 and 'Não' in p.text_content('#f-des'), 'desenho do processo'
+    p.select_option('#f-0-tipo', 'Início'); assert p.locator('#f-des .fluxo').count() == 2, 'o não voltou ao início'
+    p.select_option('#f-0-tipo', 'Tarefa'); p.fill('#f-1-nao', '99'); assert p.locator('#f-des .fluxo').count() == 2, 'etapa que não existe'
     print('modelos das ferramentas conferidos')
     ir(p, 'arete', 700)
     with p.expect_download() as d: p.click('[data-a=exportar]')
