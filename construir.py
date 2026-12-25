@@ -77,6 +77,8 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 {casos}
 {ler('caso.js')}
 {ler('ferramentas.js')}
+{ler('ferramentas2.js')}
+{ler('desenhos.js')}
 {ler('ferramenta.js')}
 {ler('app.js')}</script>
 </body>
