@@ -20,6 +20,12 @@ CONTEUDO = """() => {
       if (new Set(l).size !== l.length || /NaN|undefined/.test(q.enunciado(v) + q.resolucao(v))) { diz(false, q.id + ': sorteio inválido ' + JSON.stringify(v)); break; }
     }
   }
+  for (const f of FERRAMENTAS.lista) {
+    diz(f.unidades.every(u => UID[u]) && (!f.par || Ferramenta.POR[f.par]), f.id + ': ligação inexistente');
+    f.exs.forEach((e, i) => diz(e.ops.length === 4 && e.ops.filter(o => o[2]).length === 1 && e.fim, f.id + ': exercício ' + (i + 1) + ' incompleto'));
+    const t = f.exemplo[2]; if (t) diz(t.linhas.every(l => l.length === t.colunas.length), f.id + ': exemplo com colunas faltando');
+  }
+  FERRAMENTAS.escolher.forEach((e, i) => diz(e.ops.length === 4 && e.ops.includes(e.certa) && e.ops.every(o => Ferramenta.POR[o] && e.d[o]), 'escolher ' + (i + 1) + ' incompleto'));
   for (const [t] of CONTEUDO.glossario) diz(PALAVRAS[t], 'glossário sem dica: ' + t);
   return { falhas, unidades: CONTEUDO.unidades.length, exercicios: QS.length, termos: CONTEUDO.glossario.length };
 }"""
@@ -33,7 +39,7 @@ with sync_playwright() as pw:
 
     p = aba(); r = p.evaluate(CONTEUDO); print({k: v for k, v in r.items() if k != 'falhas'}); assert not r['falhas'], '\n'.join(r['falhas'])
 
-    rotas = ['agora', 'biblioteca', 'laboratorio', 'oraculo', 'revisar', 'arete'] + p.evaluate("[...CONTEUDO.unidades.flatMap(u => u.secoes.map((_, i) => `unidade/${u.id}/${i}`)), ...CONTEUDO.unidades.map(u => 'laboratorio/' + u.id), ...QS.filter(q => !q.oraculo).map(q => 'exercicio/' + q.id)]")
+    rotas = ['agora', 'biblioteca', 'laboratorio', 'ferramentas', 'oraculo', 'revisar', 'arete'] + p.evaluate("[...FERRAMENTAS.lista.map(f => 'ferramenta/' + f.id), ...FERRAMENTAS.escolher.map((_, i) => 'ferramentas/escolher/' + i), ...CONTEUDO.unidades.flatMap(u => u.secoes.map((_, i) => `unidade/${u.id}/${i}`)), ...CONTEUDO.unidades.map(u => 'laboratorio/' + u.id), ...QS.filter(q => !q.oraculo).map(q => 'exercicio/' + q.id)]")
     for rota in rotas:
         ir(p, rota); texto = p.inner_text('#main'); assert texto and 'undefined' not in texto and 'Página não encontrada' not in texto, rota
     print(len(rotas), 'telas abertas')
@@ -43,6 +49,20 @@ with sync_playwright() as pw:
     assert len(p.evaluate(SALVO)['tentativas']) == 3, 'uma aba apagou o progresso da outra'
     ir(p, 'exercicio/1.1-10', 600); p.fill('#texto', 'Um rascunho que não pode se perder.'); p.reload(); p.wait_for_timeout(300)
     assert 'rascunho' in p.input_value('#texto'), 'rascunho perdido'
+    # Modelos das ferramentas: cálculo, ordem, exercício e outra aba.
+    ir(p, 'ferramenta/gut', 700)
+    for i, (t, notas) in enumerate([('Fila <b>', '222'), ('Freezer', '544')]):
+        p.fill(f'#f-{i}-item', t)
+        for k, n in zip('gut', notas): p.select_option(f'#f-{i}-{k}', n)
+    assert p.inner_text('#f-res-1') == '80', 'conta da GUT errada'
+    p.click('#f-ord'); assert p.input_value('#f-0-item') == 'Freezer' and p.input_value('#f-1-item') == 'Fila <b>', 'não ordenou'
+    p.click('#p-gut-0 .op:has-text("Resolver o gás")'); p.click('#p-gut-0 [data-a=ferResponde]'); assert 'Raciocínio sólido' in p.inner_text('#p-gut-0'), 'exercício da ferramenta'
+    p.click('#f-mais'); p.click('.fer-linhas li:nth-child(4) .remove'); p.click('.fer-linhas li:nth-child(3) .remove')
+    q2 = aba(); ir(q2, 'ferramenta/swot', 700); q2.locator('[data-k=s]').fill('Clube de leitura'); q2.wait_for_timeout(500); q2.close()
+    ir(p, 'ferramenta/tows', 700); assert 'Clube de leitura' in p.text_content('.abre-swot'), 'a SWOT de outra aba não chegou'
+    m = p.evaluate(SALVO)['modelos']; assert [r.get('item') for r in m['gut']['l']] == ['Freezer', 'Fila <b>'] and m['swot']['v'] == {'s': 'Clube de leitura'}, m
+    ir(p, 'ferramenta/swot', 700); p.click('#f-apaga'); p.click('#f-apaga'); assert not p.evaluate("Ferramenta.tem('swot')"), 'não apagou o modelo'
+    print('modelos das ferramentas conferidos')
     ir(p, 'arete', 700)
     with p.expect_download() as d: p.click('[data-a=exportar]')
     copia = pathlib.Path(tempfile.mkdtemp()) / 'copia.json'; d.value.save_as(copia)
@@ -53,10 +73,10 @@ with sync_playwright() as pw:
     print('progresso salvo, copiado, apagado e restaurado')
 
     # Progresso de uma versão mais nova: o que esta não conhece precisa continuar guardado.
-    futuro = {**depois, 'formato': 99, 'parteNova': {'x': [1]}, 'palavras': {**depois['palavras'], 'Palavra nova': 1}, 'rascunhos': {'99.9-01': {'t': 1, 'texto': 'novo'}}}
+    futuro = {**depois, 'formato': 99, 'parteNova': {'x': [1]}, 'modelos': {**depois['modelos'], 'nova': {'t': 1, 'v': {'a': 'b'}, 'l': []}}, 'palavras': {**depois['palavras'], 'Palavra nova': 1}, 'rascunhos': {'99.9-01': {'t': 1, 'texto': 'novo'}}}
     q.close(); p.evaluate("s => { localStorage['sophia.progresso.v1'] = s }", json.dumps(futuro)); p.reload(); p.wait_for_timeout(300)
     responder(p, '1.1-07'); s = p.evaluate(SALVO)
-    assert s['extra']['resto']['parteNova'] == {'x': [1]} and s['extra']['palavras'] == {'Palavra nova': 1} and '99.9-01' in s['extra']['rascunhos'], 'apagou o que não conhece'
+    assert s['extra']['resto']['parteNova'] == {'x': [1]} and s['extra']['palavras'] == {'Palavra nova': 1} and '99.9-01' in s['extra']['rascunhos'] and 'nova' in s['extra']['modelos'], 'apagou o que não conhece'
     assert json.loads(p.evaluate("JSON.parse(localStorage['sophia.progresso.v1.antes']).s")) == futuro, 'faltou a cópia de antes da atualização'
     futuro['parteNova'] = {'x': [1, 2]}; p.evaluate("s => { localStorage['sophia.progresso.v1'] = s; salvar(); }", json.dumps({**futuro, 'inicio': s['inicio']}))
     assert p.evaluate(SALVO)['extra']['resto']['parteNova'] == {'x': [1, 2]}, 'uma aba antiga desfez o que a nova gravou'
