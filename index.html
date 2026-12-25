@@ -19417,7 +19417,7 @@ var TelaFerramenta = {
     return `<h1>Ferramentas</h1><p class="intro">Métodos para analisar uma situação, escolher prioridades e agir. Cada um traz os limites, um exemplo e um modelo para você preencher com o seu próprio caso.</p>
     <a class="bt seguir fer-ir" href="#/ferramentas/escolher"><span><b>Qual ferramenta usar?</b><span>${FERRAMENTAS.escolher.length} situações para treinar a escolha</span></span>${ICO.seta}</a>
     ${FERRAMENTAS.grupos.map(
-      ([g, t]) => `<section class="cc-grupo"><h3>${t}</h3><ul class="casos">${FERRAMENTAS.lista.filter((f) => f.grupo === g).map(card).join("")}</ul></section>`
+      ([g, t]) => `<section class="cc-grupo"><h3 role="heading" aria-level="2">${t}</h3><ul class="casos">${FERRAMENTAS.lista.filter((f) => f.grupo === g).map(card).join("")}</ul></section>`
     ).join("")}`;
   },
   exemplo(f) {
@@ -19444,7 +19444,7 @@ var TelaFerramenta = {
   /* Pergunta comentada. Não entra no registro de acertos: serve para treinar o uso do método. */
   pergunta(chave, p, ops, certa, fim, titulo) {
     const o = this.ordens[chave] ||= embaralha(ops.map((_, i) => i)), r = this.resp[chave] || {}, k = "p-" + chave.replace("/", "-");
-    let h = `<section class="fer-perg" id="${k}" tabindex="-1"><p class="sobre">${titulo}</p><h3 class="enunciado">${p}</h3>`;
+    let h = `<section class="fer-perg" id="${k}" tabindex="-1"><p class="sobre">${titulo}</p><h3 class="enunciado"${chave.startsWith("escolher") ? ' role="heading" aria-level="1"' : ""}>${p}</h3>`;
     if (!r.feito)
       return h + `<fieldset class="ops"><legend class="so-leitor">Alternativas</legend>${o.map((i) => `<label class="op"><input type="radio" name="${k}" value="${i}" data-m="fop" data-k="${chave}" ${r.sel === i ? "checked" : ""}><span>${ops[i][0]}</span></label>`).join("")}</fieldset><p class="erro" role="alert">${r.erro || ""}</p><button type="button" class="bt" data-a="ferResponde" data-k="${chave}">Responder ${ICO.seta}</button></section>`;
     const ok = r.sel === certa, bloco = (i, t) => `<div class="esc"><p class="rot">${t}</p><p class="tx">${ops[i][0]}</p><p>${ops[i][1]}</p></div>`;
@@ -19650,7 +19650,7 @@ var msgErro = (q) => {
 function telaExercicio() {
   const q = X.q, u = UID[q.unidade], fim = X.fase === "retorno", oculto = X.origem === "oraculo" && !fim && q.tipo !== "escrita";
   let h = `<p class="sobre">${X.origem === "oraculo" ? X.inedito ? "Desafio inédito" : "Já respondido antes" : X.origem === "revisao" ? "Revisão" : `Exercício ${u.exercicios.filter((x) => !x.oraculo).findIndex((x) => x.id === q.id) + 1} de ${u.exercicios.filter((x) => !x.oraculo).length}`}${oculto || X.origem === "unidade" ? "" : " · " + (q.liga || [q.unidade]).map((i) => esc(UID[i].titulo)).join(" + ")}</p>
-  <h2 class="enunciado">${q.tipo === "calculo" ? q.enunciado(X.vars) : q.enunciado}</h2>`;
+  <h2 class="enunciado"${X.origem === "oraculo" ? "" : ' role="heading" aria-level="1"'}>${q.tipo === "calculo" ? q.enunciado(X.vars) : q.enunciado}</h2>`;
   if (q.tipo === "escrita") return h + telaEscrita(q);
   if (X.fase === "dica")
     h += `<div class="aviso" id="resultado" tabindex="-1"><strong class="rever">Vale rever.</strong> ${q.dica} <span>Tente mais uma vez.</span></div>`;
@@ -19772,7 +19772,7 @@ function agora() {
   const p = pendentes().length, us = CONTEUDO.unidades, tem = us.some((u) => un(u.id).conceito), s = seguinte(), n = us.filter(pronta).length, fim = n === us.length, onde = fim ? 0 : +s.u.id.split(".")[0];
   const pino = (m, i) => {
     const l = doModulo(i + 1), ok = l.length && l.every(pronta), c = !l.length ? "breve" : i + 1 === onde ? "atual" : ok ? "pronto" : "aberto", [x, y, nome] = LUGAR[i];
-    return `<button type="button" class="pino ${c}" data-a="modulo" data-n="${i + 1}" style="left:${x / 9}%;top:${y / 6}%" aria-label="Módulo ${i + 1}: ${m.t}${c === "breve" ? ", em preparação" : ok ? ", concluído" : c === "atual" ? ", você está aqui" : ""}"><span class="disco">${i + 1}</span>${ok ? `<span class="selo">${ICO.certo}</span>` : c === "breve" ? `<span class="selo">${ICO.espera}</span>` : ""}<span class="placa">${nome}${c === "breve" ? " · em preparação" : ""}</span></button>`;
+    return `<button type="button" class="pino ${c}" data-a="modulo" data-n="${i + 1}" style="left:${x / 9}%;top:${y / 6}%"><span class="so-leitor">Módulo </span><span class="disco">${i + 1}</span>${ok ? `<span class="selo">${ICO.certo}</span>` : c === "breve" ? `<span class="selo">${ICO.espera}</span>` : ""}<span class="so-leitor"> </span><span class="placa">${nome}${c === "breve" ? " · em preparação" : ""}</span>${ok || c === "atual" ? `<span class="so-leitor">, ${ok ? "concluído" : "você está aqui"}</span>` : ""}</button>`;
   };
   return `<div class="cena"><div class="abre"><p class="olho">${SOL}Seus estudos</p><h1>Mapa</h1><p class="lema">Negócios e pensamento crítico</p>
   <p class="conta-un"><strong>${n} de ${us.length}</strong> unidades concluídas</p><div class="passos" aria-hidden="true">${us.map((u) => `<i class="${pronta(u) ? "pronta" : un(u.id).conceito ? "lida" : ""}"></i>`).join("")}</div>

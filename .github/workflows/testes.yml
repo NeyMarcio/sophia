@@ -33,6 +33,8 @@ jobs:
         run: python3 testes/impressao.py
       - name: Telas e progresso
         run: python3 testes/conferir.py
+      - name: Teclado, temas, tamanhos e acessibilidade
+        run: python3 testes/interface.py
       - name: Situações ruins
         run: python3 testes/falhas.py
       - name: Casos

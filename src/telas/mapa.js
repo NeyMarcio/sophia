@@ -20,7 +20,7 @@ export function agora() {
       ok = l.length && l.every(pronta),
       c = !l.length ? 'breve' : i + 1 === onde ? 'atual' : ok ? 'pronto' : 'aberto',
       [x, y, nome] = LUGAR[i];
-    return `<button type="button" class="pino ${c}" data-a="modulo" data-n="${i + 1}" style="left:${x / 9}%;top:${y / 6}%" aria-label="Módulo ${i + 1}: ${m.t}${c === 'breve' ? ', em preparação' : ok ? ', concluído' : c === 'atual' ? ', você está aqui' : ''}"><span class="disco">${i + 1}</span>${ok ? `<span class="selo">${ICO.certo}</span>` : c === 'breve' ? `<span class="selo">${ICO.espera}</span>` : ''}<span class="placa">${nome}${c === 'breve' ? ' · em preparação' : ''}</span></button>`;
+    return `<button type="button" class="pino ${c}" data-a="modulo" data-n="${i + 1}" style="left:${x / 9}%;top:${y / 6}%"><span class="so-leitor">Módulo </span><span class="disco">${i + 1}</span>${ok ? `<span class="selo">${ICO.certo}</span>` : c === 'breve' ? `<span class="selo">${ICO.espera}</span>` : ''}<span class="so-leitor"> </span><span class="placa">${nome}${c === 'breve' ? ' · em preparação' : ''}</span>${ok || c === 'atual' ? `<span class="so-leitor">, ${ok ? 'concluído' : 'você está aqui'}</span>` : ''}</button>`;
   };
   return `<div class="cena"><div class="abre"><p class="olho">${SOL}Seus estudos</p><h1>Mapa</h1><p class="lema">Negócios e pensamento crítico</p>
   <p class="conta-un"><strong>${n} de ${us.length}</strong> unidades concluídas</p><div class="passos" aria-hidden="true">${us.map(u => `<i class="${pronta(u) ? 'pronta' : un(u.id).conceito ? 'lida' : ''}"></i>`).join('')}</div>

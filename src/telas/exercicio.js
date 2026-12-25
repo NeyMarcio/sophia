@@ -22,7 +22,7 @@ export function telaExercicio() {
     fim = X.fase === 'retorno',
     oculto = X.origem === 'oraculo' && !fim && q.tipo !== 'escrita';
   let h = `<p class="sobre">${X.origem === 'oraculo' ? (X.inedito ? 'Desafio inédito' : 'Já respondido antes') : X.origem === 'revisao' ? 'Revisão' : `Exercício ${u.exercicios.filter(x => !x.oraculo).findIndex(x => x.id === q.id) + 1} de ${u.exercicios.filter(x => !x.oraculo).length}`}${oculto || X.origem === 'unidade' ? '' : ' · ' + (q.liga || [q.unidade]).map(i => esc(UID[i].titulo)).join(' + ')}</p>
-  <h2 class="enunciado">${q.tipo === 'calculo' ? q.enunciado(X.vars) : q.enunciado}</h2>`;
+  <h2 class="enunciado"${X.origem === 'oraculo' ? '' : ' role="heading" aria-level="1"'}>${q.tipo === 'calculo' ? q.enunciado(X.vars) : q.enunciado}</h2>`;
   if (q.tipo === 'escrita') return h + telaEscrita(q);
   if (X.fase === 'dica')
     h += `<div class="aviso" id="resultado" tabindex="-1"><strong class="rever">Vale rever.</strong> ${q.dica} <span>Tente mais uma vez.</span></div>`;

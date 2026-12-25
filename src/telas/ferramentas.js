@@ -52,7 +52,7 @@ export const TelaFerramenta = {
     ${FERRAMENTAS.grupos
       .map(
         ([g, t]) =>
-          `<section class="cc-grupo"><h3>${t}</h3><ul class="casos">${FERRAMENTAS.lista
+          `<section class="cc-grupo"><h3 role="heading" aria-level="2">${t}</h3><ul class="casos">${FERRAMENTAS.lista
             .filter(f => f.grupo === g)
             .map(card)
             .join('')}</ul></section>`
@@ -121,7 +121,7 @@ export const TelaFerramenta = {
     const o = (this.ordens[chave] ||= embaralha(ops.map((_, i) => i))),
       r = this.resp[chave] || {},
       k = 'p-' + chave.replace('/', '-');
-    let h = `<section class="fer-perg" id="${k}" tabindex="-1"><p class="sobre">${titulo}</p><h3 class="enunciado">${p}</h3>`;
+    let h = `<section class="fer-perg" id="${k}" tabindex="-1"><p class="sobre">${titulo}</p><h3 class="enunciado"${chave.startsWith('escolher') ? ' role="heading" aria-level="1"' : ''}>${p}</h3>`;
     if (!r.feito)
       return (
         h +
