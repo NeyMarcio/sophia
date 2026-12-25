@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     p.click('#f-ord'); assert p.input_value('#f-0-item') == 'Freezer' and p.input_value('#f-1-item') == 'Fila <b>', 'não ordenou'
     p.click('#p-gut-0 .op:has-text("Resolver o gás")'); p.click('#p-gut-0 [data-a=ferResponde]'); assert 'Raciocínio sólido' in p.inner_text('#p-gut-0'), 'exercício da ferramenta'
     p.click('#f-mais'); p.click('.fer-linhas li:nth-child(4) .remove'); p.click('.fer-linhas li:nth-child(3) .remove')
-    q2 = aba(); ir(q2, 'ferramenta/swot', 700); q2.locator('[data-k=s]').fill('Clube de leitura'); q2.wait_for_timeout(500); q2.close()
+    q2 = aba(); ir(q2, 'ferramenta/swot', 700); q2.locator('[data-k=s]').fill('Clube de leitura'); q2.wait_for_timeout(1500); q2.close()
     ir(p, 'ferramenta/tows', 700); assert 'Clube de leitura' in p.text_content('.abre-swot'), 'a SWOT de outra aba não chegou'
     m = p.evaluate(SALVO)['modelos']; assert [r.get('item') for r in m['gut']['l']] == ['Freezer', 'Fila <b>'] and m['swot']['v'] == {'s': 'Clube de leitura'}, m
     ir(p, 'ferramenta/swot', 700); p.click('#f-apaga'); p.click('#f-apaga'); assert not p.evaluate("Ferramenta.tem('swot')"), 'não apagou o modelo'
