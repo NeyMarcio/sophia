@@ -89,6 +89,20 @@ main{flex:1 0 auto;width:100%;max-width:1200px;margin:0 auto;padding:48px 40px 8
 .breve .placa{display:none;top:auto;bottom:calc(100% + 8px);font-size:17px}.breve:is(:hover,:focus-visible) .placa{display:block}
 .pino.atual::before{content:"";position:absolute;inset:-11px;border-radius:50%;border:2px solid #FFF3CB;animation:sinal 3.2s ease-out infinite}@keyframes sinal{0%{scale:.9}85%,100%{scale:1.3;opacity:0}}
 
+
+/* Círculos e placas acompanham a largura do mapa, e não a da janela. Os valores de cima são o tamanho máximo. */
+@supports (width:1cqw){
+.mapa{container-type:inline-size}
+.pino{--t:min(clamp(42px,3.7vw,70px),6.5cqw)}.pino.atual{--t:min(clamp(54px,4.7vw,86px),8cqw)}.pino.breve{--t:min(clamp(32px,2.6vw,48px),5cqw)}
+.pino .disco{box-shadow:0 0 0 min(3px,.09*var(--t)) #FFF2D6,0 0 0 min(5px,.15*var(--t)) var(--c),0 min(5px,.12*var(--t)) min(8px,.2*var(--t)) min(4px,.1*var(--t)) #0C172970}
+.pino .placa{top:calc(100% + min(8px,.17*var(--t)));font-size:min(clamp(16px,1.3vw,23px),6px + 1.4cqw);padding:clamp(0px,1.4cqw - 5px,4px) min(18px,2.4cqw)}
+/* O selo de concluído também acompanha. */
+.pino:not(.breve) .selo{width:min(25px,.52*var(--t));height:min(25px,.52*var(--t));right:max(-9px,-.2*var(--t));top:max(-7px,-.16*var(--t))}.pino:not(.breve) .selo .i{width:68%;height:68%}
+.pino.atual::before{inset:max(-11px,-.2*var(--t))}
+/* Área de toque maior do que o círculo. */
+.pino::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100%,min(44px,11.5cqw));aspect-ratio:1;border-radius:50%}
+@container (max-width:720px){.pino.atual{--t:6.8cqw}.pino .placa{line-height:1.2;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 50%,100% 100%,0 100%,4px 50%)}}
+}
 /* Painéis com moldura dupla */
 .quadro,dialog{background-color:var(--fundo);border:2px solid var(--tinta);outline:1px solid var(--tinta);outline-offset:-8px;color:var(--tinta)}
 dialog{width:min(600px,calc(100vw - 40px));max-height:calc(100vh - 40px);padding:0;margin:auto;box-shadow:0 20px 60px #00112A66}dialog:focus-visible{outline:1px solid var(--tinta);outline-offset:-8px}dialog::backdrop{background:#071B33B8}
@@ -146,8 +160,8 @@ input[type=checkbox]{width:20px;height:20px;margin:3px 0 0;flex:none;accent-colo
 [data-tema=escuro] :is(.mapa,.recorte){filter:brightness(.8) saturate(.85)}
 
 @media(max-width:1240px){#nav svg{display:none}#ferramentas .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:960px){.mods section{scroll-margin-top:132px}#resultado,.glossario,#livro{scroll-margin-top:132px}header{flex-wrap:wrap;padding:8px 20px 0}#nav{order:3;flex-basis:100%;overflow-x:auto}#nav a{padding:0 10px}main{padding:32px 20px 72px}.leitura{grid-template-columns:minmax(0,1fr);gap:32px}.etapas{position:static;max-height:none}.etapas .recorte{--z:260%}
-.agora .cena{flex-direction:column;align-items:stretch}.abre{width:auto;max-width:none;margin:0 20px}.abre h1{font-size:84px}.mapa{position:relative;inset:auto;translate:none;width:calc(100% - 16px);margin:16px 8px 32px}.placa{font-size:15px;padding:3px 11px}
+@media(max-width:960px){.mods section{scroll-margin-top:132px}#resultado,.glossario,#livro{scroll-margin-top:132px}header{flex-wrap:wrap;padding:8px 20px 0}#nav{order:3;flex-basis:100%;overflow:auto hidden}#nav a{padding:0 10px}main{padding:32px 20px 72px}.leitura{grid-template-columns:minmax(0,1fr);gap:32px}.etapas{position:static;max-height:none}.etapas .recorte{--z:260%}
+.agora .cena{flex-direction:column;align-items:stretch}.abre{width:auto;max-width:none;margin:0 20px}.abre h1{font-size:84px}.mapa{position:relative;inset:auto;translate:none;width:100%;margin:16px 0 32px}.placa{font-size:15px;padding:3px 11px}
 .exer{padding:28px 24px}.lista a,.lista.un a{grid-template-columns:minmax(0,1fr);gap:4px}h1{font-size:42px}table{display:block;overflow-x:auto}}
 @media(max-height:800px) and (min-width:961px){header{min-height:64px}.exercicio .exer,.revisar .exer{padding:24px 40px 22px}main:is(.exercicio,.revisar){padding-top:20px}.enunciado{font-size:22px;margin-bottom:14px}.op{padding-block:8px;min-height:58px;margin-bottom:8px}.pe{margin-top:14px;padding-top:12px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}

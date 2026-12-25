@@ -24,8 +24,8 @@ input[type=checkbox]{width:20px;height:20px;margin:3px 0 0;flex:none;accent-colo
 [data-tema=escuro] :is(.mapa,.recorte){filter:brightness(.8) saturate(.85)}
 
 @media(max-width:1240px){#nav svg{display:none}#ferramentas .txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:960px){.mods section{scroll-margin-top:132px}#resultado,.glossario,#livro{scroll-margin-top:132px}header{flex-wrap:wrap;padding:8px 20px 0}#nav{order:3;flex-basis:100%;overflow-x:auto}#nav a{padding:0 10px}main{padding:32px 20px 72px}.leitura{grid-template-columns:minmax(0,1fr);gap:32px}.etapas{position:static;max-height:none}.etapas .recorte{--z:260%}
-.agora .cena{flex-direction:column;align-items:stretch}.abre{width:auto;max-width:none;margin:0 20px}.abre h1{font-size:84px}.mapa{position:relative;inset:auto;translate:none;width:calc(100% - 16px);margin:16px 8px 32px}.placa{font-size:15px;padding:3px 11px}
+@media(max-width:960px){.mods section{scroll-margin-top:132px}#resultado,.glossario,#livro{scroll-margin-top:132px}header{flex-wrap:wrap;padding:8px 20px 0}#nav{order:3;flex-basis:100%;overflow:auto hidden}#nav a{padding:0 10px}main{padding:32px 20px 72px}.leitura{grid-template-columns:minmax(0,1fr);gap:32px}.etapas{position:static;max-height:none}.etapas .recorte{--z:260%}
+.agora .cena{flex-direction:column;align-items:stretch}.abre{width:auto;max-width:none;margin:0 20px}.abre h1{font-size:84px}.mapa{position:relative;inset:auto;translate:none;width:100%;margin:16px 0 32px}.placa{font-size:15px;padding:3px 11px}
 .exer{padding:28px 24px}.lista a,.lista.un a{grid-template-columns:minmax(0,1fr);gap:4px}h1{font-size:42px}table{display:block;overflow-x:auto}}
 @media(max-height:800px) and (min-width:961px){header{min-height:64px}.exercicio .exer,.revisar .exer{padding:24px 40px 22px}main:is(.exercicio,.revisar){padding-top:20px}.enunciado{font-size:22px;margin-bottom:14px}.op{padding-block:8px;min-height:58px;margin-bottom:8px}.pe{margin-top:14px;padding-top:12px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}

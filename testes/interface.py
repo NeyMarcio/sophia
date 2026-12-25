@@ -28,6 +28,19 @@ with sync_playwright() as pw:
             p.close()
     assert not falhas, '\n'.join(falhas[:20]); print('acessibilidade, temas e tamanhos conferidos')
 
+    # No Mapa, nenhuma placa cobre outra nem o número de outro módulo, seja qual for o módulo atual e o tamanho da tela.
+    p = abrir()
+    for n in range(11):
+        p.evaluate("""n => { E.unidades = {}; E.tentativas = []; for (const u of CONTEUDO.unidades.filter(u => +u.id.split('.')[0] <= n)) { registro(u.id).conceito = 1;
+            u.exercicios.filter(q => q.tipo !== 'escrita').slice(0, 2).forEach((q, i) => E.tentativas.push({ q: q.id, t: Date.now() - i - 1, ok1: true, ok2: true, conf: 2, origem: 'unidade' })); } pintar(); }""", n)
+        for w, h in ((320, 640), (360, 740), (393, 852), (430, 932), (540, 900), (600, 960), (768, 1024), (961, 700), (1024, 768), (1280, 720), (1920, 1080)):
+            p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(50)
+            choques = p.evaluate("""() => { const l = [...document.querySelectorAll('.pino')].map(x => ['.disco', '.placa'].map(s => x.querySelector(s).getBoundingClientRect())), r = [];
+                const bate = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+                l.forEach(([d, t], i) => { if (t.left < 0 || t.right > innerWidth) r.push(`${i + 1} sai da tela`); l.forEach(([e, u], j) => { if (i !== j && (bate(t, e) || bate(t, u) || bate(d, e))) r.push(`${i + 1} cobre ${j + 1}`); }); }); return r; }""")
+            assert not choques, f'Mapa em {w} de largura, módulo atual {n + 1}: {choques}'
+    p.close(); print('Mapa conferido em 11 tamanhos')
+
     # Só com o teclado: abrir e fechar um módulo, responder e trocar o tema.
     p = abrir(); ir(p, 'agora'); p.focus('.pino'); p.keyboard.press('Enter'); p.wait_for_timeout(200); assert p.evaluate("document.getElementById('modulo').open"); p.keyboard.press('Escape'); p.wait_for_timeout(300)
     assert not p.evaluate("document.getElementById('modulo').open") and 'pino' in p.evaluate('document.activeElement.className'), 'a janela não devolveu o foco'

@@ -23,3 +23,17 @@
 .breve .placa{display:none;top:auto;bottom:calc(100% + 8px);font-size:17px}.breve:is(:hover,:focus-visible) .placa{display:block}
 .pino.atual::before{content:"";position:absolute;inset:-11px;border-radius:50%;border:2px solid #FFF3CB;animation:sinal 3.2s ease-out infinite}@keyframes sinal{0%{scale:.9}85%,100%{scale:1.3;opacity:0}}
 
+
+/* Círculos e placas acompanham a largura do mapa, e não a da janela. Os valores de cima são o tamanho máximo. */
+@supports (width:1cqw){
+.mapa{container-type:inline-size}
+.pino{--t:min(clamp(42px,3.7vw,70px),6.5cqw)}.pino.atual{--t:min(clamp(54px,4.7vw,86px),8cqw)}.pino.breve{--t:min(clamp(32px,2.6vw,48px),5cqw)}
+.pino .disco{box-shadow:0 0 0 min(3px,.09*var(--t)) #FFF2D6,0 0 0 min(5px,.15*var(--t)) var(--c),0 min(5px,.12*var(--t)) min(8px,.2*var(--t)) min(4px,.1*var(--t)) #0C172970}
+.pino .placa{top:calc(100% + min(8px,.17*var(--t)));font-size:min(clamp(16px,1.3vw,23px),6px + 1.4cqw);padding:clamp(0px,1.4cqw - 5px,4px) min(18px,2.4cqw)}
+/* O selo de concluído também acompanha. */
+.pino:not(.breve) .selo{width:min(25px,.52*var(--t));height:min(25px,.52*var(--t));right:max(-9px,-.2*var(--t));top:max(-7px,-.16*var(--t))}.pino:not(.breve) .selo .i{width:68%;height:68%}
+.pino.atual::before{inset:max(-11px,-.2*var(--t))}
+/* Área de toque maior do que o círculo. */
+.pino::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100%,min(44px,11.5cqw));aspect-ratio:1;border-radius:50%}
+@container (max-width:720px){.pino.atual{--t:6.8cqw}.pino .placa{line-height:1.2;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 50%,100% 100%,0 100%,4px 50%)}}
+}
