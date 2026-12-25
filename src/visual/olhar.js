@@ -1,5 +1,5 @@
 /* Olho do Oráculo: acompanha o ponteiro (ou o item em foco no teclado) e pisca de tempos em tempos. */
-const Olhar = {
+export const Olhar = {
   n: 0, alvo: null, atual: [0, 0], quadro: 0, calmo: matchMedia('(prefers-reduced-motion:reduce)'),
   /* humor: '', 'acerto' ou 'erro'. reage: toca a animação uma vez; depois fica só a cor suave. */
   svg(humor = '', reage = false) {

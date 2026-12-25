@@ -1,5 +1,8 @@
 /* Aviso de conceito desbloqueado. Fica 5 segundos no canto e leva ao glossário, onde a palavra se revela. */
-const Novidade = {
+import { rota } from '../rota.js';
+import { Livro } from './glossario.js';
+
+export const Novidade = {
   tempo: 5000, el: null, relogio: 0,
   avisar(ps) {
     this.fechar(true); if (!ps.length) return;

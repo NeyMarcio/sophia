@@ -33,9 +33,9 @@ TELAS = """() => { const falhas = []; let n = 0;
   for (const c of CASOS) c.versoes.forEach((_, v) => { const K = Caso.instancia(c, v), combos = Caso.combinacoes(K);
     for (const ca in K.causas) for (const m of combos) for (const cen in c.mercados) for (const boa of [0, 1]) {
       const S = Caso.limparTentativa(c, { t0: 1, versao: v, causa: ca, med: m, med2: boa ? m : null, cen, fechada: 1, porque: '<b>x</b>', descarte: boa ? 'x'.repeat(60) : '', risco: boa ? Object.keys(K.riscos) : [], arg: 'basica', perg: Object.keys(K.perguntas).slice(0, K.maxPerg), ev: Object.fromEntries(K.fatos.map((f, i) => [i, boa ? f[1][ca][0] : 'favor'])), prev: Object.fromEntries(K.previsoes.map(p => [p.k, p.ops[0][0]])) });
-      Caso.atual = c; Caso.K = K; Caso.S = S; const l = Caso.avaliacao(); S.dims = l.map(d => d.n); S.coroa = !!boa; if (S.dims.length !== 5) falhas.push(c.id + ': precisa de 5 dimensões');
-      Caso.telas.forEach((f, i) => { if (i > 4 && !S.med2) S.med2 = m; n++; const h = f.call(Caso); if (/undefined|NaN|\\[object|null/.test(h) || h.includes('<b>x</b>')) falhas.push(`${c.id}: texto quebrado na tela ${i + 1}`); }); } });
-  Caso.S = null; return { falhas: [...new Set(falhas)], telas: n }; }"""
+      TelaCaso.atual = c; TelaCaso.K = K; TelaCaso.S = S; const l = Caso.avaliacao(c, S, K); S.dims = l.map(d => d.n); S.coroa = !!boa; if (S.dims.length !== 5) falhas.push(c.id + ': precisa de 5 dimensões');
+      TelaCaso.telas.forEach((f, i) => { if (i > 4 && !S.med2) S.med2 = m; n++; const h = f.call(TelaCaso); if (/undefined|NaN|\\[object|null/.test(h) || h.includes('<b>x</b>')) falhas.push(`${c.id}: texto quebrado na tela ${i + 1}`); }); } });
+  TelaCaso.S = null; return { falhas: [...new Set(falhas)], telas: n }; }"""
 
 with sync_playwright() as pw:
     nav = getattr(pw, os.environ.get('NAVEGADOR', 'chromium')).launch(); ctx = nav.new_context(viewport={'width': 1366, 'height': 800}); erros = []; p = ctx.new_page(); p.on('pageerror', lambda e: erros.append(str(e)))

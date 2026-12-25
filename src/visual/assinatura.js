@@ -1,6 +1,9 @@
 /* Assinatura do autor, no fim da Biblioteca, do Laboratório e do Progresso. O botão só aparece com o endereço preenchido. */
+import { esc } from '../nucleo/texto.js';
+import { SOL } from './ornamentos.js';
+
 const AUTOR = { nome: 'Ney Marcio', linkedin: 'https://www.linkedin.com/in/ney-marcio' };
-const Assinatura = {
+export const Assinatura = {
   giro: 0,
   /* Roda do céu: Sol e Lua em lados opostos. 0 grau = Sol no alto; 180 = Lua no alto. Sempre gira no mesmo sentido. */
   certo() { return document.documentElement.dataset.tema === 'escuro' ? 180 : 0; },

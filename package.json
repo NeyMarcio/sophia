@@ -1,0 +1,14 @@
+{
+  "name": "sophia",
+  "private": true,
+  "description": "Só para desenvolver: quem usa a SOPHIA não instala nada.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "construir": "python3 construir.py",
+    "test": "node --test \"testes/regras/*.test.mjs\""
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

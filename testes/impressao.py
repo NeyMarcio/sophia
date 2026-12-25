@@ -26,7 +26,7 @@ RESUMO = """async () => {
       await por('exercício ' + q.id, puro(q) + contas); }
   }
   for (const c of CASOS) { let contas = '';
-    for (let v = 0; v < c.versoes.length; v++) { const K = c.montar(c.versoes[v]); contas += puro(K); const com = Caso.combinacoes(K); for (const m of com) for (const cen in c.mercados) { const r = K.simular(m, cen); contas += puro([r, K.conta(r, K.fim).map(l => Math.abs(l[1]) < 1e-6 ? 0 : l)]); } }
+    for (let v = 0; v < c.versoes.length; v++) { const K = c.montar(c.versoes[v]); /* As funções de K entram pelo que produzem: o texto delas já está no caso. */ contas += JSON.stringify(K); const com = Caso.combinacoes(K); for (const m of com) for (const cen in c.mercados) { const r = K.simular(m, cen); contas += puro([r, K.conta(r, K.fim).map(l => Math.abs(l[1]) < 1e-6 ? 0 : l), K.indicadores(r, K.fim), ...[0, 1].map(i => { const S = Caso.limparTentativa(c, { t0: 1, versao: v, causa: Object.keys(K.causas)[i], med: m, med2: m, cen, fechada: 1, porque: 'x', descarte: i ? 'x'.repeat(30) : '', risco: i ? Object.keys(K.riscos) : [], ev: {}, prev: {} }); return [K.comeco(S, r), K.depois(S, r, c.mercados[cen]), K.efeitos(S, r), K.avaliar(S)]; })]); } }
     await por('caso ' + c.id, puro(c) + contas); }
   for (const f of FERRAMENTAS.lista) await por('ferramenta ' + f.id, f);
   await por('ferramentas: escolha', [FERRAMENTAS.grupos, FERRAMENTAS.escolher]);

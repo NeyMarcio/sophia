@@ -1,5 +1,5 @@
 /* Abertura: a marca é desenhada no centro e voa até a barra. Uma vez por sessão; qualquer clique ou tecla pula. */
-function abertura() {
+export function abertura() {
   const marca = document.querySelector('.marca');
   const redesenhar = () => { if (marca.classList.contains('traca')) return; marca.classList.add('traca'); setTimeout(() => marca.classList.remove('traca'), 1300); };
   marca.addEventListener('mouseenter', redesenhar);

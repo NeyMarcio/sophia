@@ -1,8 +1,9 @@
 """Junta conteúdo, código, fontes, ícones e imagens em um único index.html, que abre sem internet.
 
-Uso: python3 construir.py  (só precisa do Python 3.10 ou mais novo, sem instalar nada)
+Uso: npm ci (uma vez) e python3 construir.py. Precisa do Python 3.10 e do Node 20, ou mais novos.
+O conteúdo entra como está. Os módulos de src/ são reunidos pelo esbuild, a partir de src/inicio.js.
 """
-import base64, pathlib, sys
+import base64, pathlib, shutil, subprocess, sys
 raiz = pathlib.Path(__file__).parent
 FAIXA = {'latin': 'U+0000-02FF,U+2000-22FF', 'greek': 'U+0370-03FF'}
 css = ''
@@ -31,6 +32,12 @@ casos = 'const CASOS = [];\n' + chr(10).join(p.read_text(encoding='utf-8') for p
 ler = lambda n: (raiz / 'src' / n).read_text(encoding='utf-8')
 numero = lambda p: tuple(int(n) for n in re.match(r'u(\d0?)(\d+)', p.stem).groups()) if not p.stem.startswith('u10') else (10, int(p.stem[3:]))
 conteudo = chr(10).join(p.read_text(encoding='utf-8') for p in [raiz / 'src/conteudo/base.js', *sorted((raiz / 'src/conteudo/unidades').glob('u*.js'), key=numero)]).replace('R$ ', 'R$' + chr(160))
+esbuild = shutil.which('esbuild', path=str(raiz / 'node_modules/.bin'))
+if not esbuild: sys.exit('Falta preparar o ambiente: instale o Node 20 ou mais novo e rode "npm ci" nesta pasta.')
+# format=esm sem exportações: o resultado é um script comum, com os nomes de cada módulo preservados.
+nucleo = subprocess.run([esbuild, str(raiz / 'src/inicio.js'), '--bundle', '--format=esm', '--charset=utf8', '--target=es2022', '--log-level=warning'], capture_output=True, text=True, encoding='utf-8')
+if nucleo.returncode: sys.exit(nucleo.stderr)
+nucleo = "'use strict';\n" + nucleo.stdout
 html = f'''<!DOCTYPE html>
 <!--
 SOPHIA. Idealizada e criada por Ney Marcio (www.linkedin.com/in/ney-marcio).
@@ -67,24 +74,15 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 <script>
 {ico}
 {conteudo}
-{ler('transicao.js')}
-{ler('olhar.js')}
 {ler('conteudo/palavras.js')}
-{ler('livro.js')}
-{ler('novidade.js')}
-{ler('fundo.js')}
-{ler('assinatura.js')}
-{ler('abertura.js')}
 {casos}
-{ler('caso.js')}
 {ler('conteudo/ferramentas/1.js')}
-{ler('conteudo/ferramentas/2.js')}
-{ler('desenhos.js')}
-{ler('ferramenta.js')}
-{ler('app.js')}</script>
+{ler('conteudo/ferramentas/2.js')}</script>
+<script>
+{nucleo}</script>
 </body>
 </html>
 '''
-if TESTE: html = html.replace("'sophia.progresso.v1'", "'sophia.teste.v1'")
+if TESTE: html = html.replace('"sophia.progresso.v1"', '"sophia.teste.v1"')
 (raiz / ('teste.html' if TESTE else 'index.html')).write_text(html, encoding='utf-8', newline='\n')
 print(len(html) // 1024, 'KB')

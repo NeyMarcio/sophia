@@ -1,5 +1,8 @@
 /* Movimento: a passagem entre telas e a resposta ao clique. Tudo se desliga se o sistema pedir menos movimento. */
-const Passagem = {
+import { QID, UID } from '../nucleo/catalogo.js';
+import { rota } from '../rota.js';
+
+export const Passagem = {
   quieto: matchMedia('(prefers-reduced-motion:reduce)'),
   curva: 'cubic-bezier(.2,.75,.25,1)', de: null, cores: '--fundo --sup --tinta --suave --linha --fio --link --rever --solido --marcado --placa --creme --verm --ocre --terra'.split(' '),
   move(el, quadros, tempo, mais) { return el && !this.quieto.matches ? el.animate(quadros, { duration: tempo, easing: this.curva, ...mais }) : null; },

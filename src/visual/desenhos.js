@@ -1,5 +1,8 @@
 /* Desenhos das ferramentas, feitos a partir do que a pessoa escreve: Pareto, espinha de peixe e fluxo do processo. */
-const Desenho = {
+import { Ferramenta } from '../nucleo/ferramentas.js';
+import { esc, lerNumero } from '../nucleo/texto.js';
+
+export const Desenho = {
   corta(s, n) { s = String(s || '').trim().replace(/\s+/g, ' '); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; },
   /* Quebra um texto em linhas de até n letras. */
   quebra(s, n, max) {
@@ -9,13 +12,8 @@ const Desenho = {
   texto(l, x, y, extra = '') { return `<text x="${x}" y="${y}" ${extra}>${l.map((t, i) => `<tspan x="${x}" dy="${i ? 18 : 0}">${esc(t)}</tspan>`).join('')}</text>`; },
   vazio(t) { return `<p class="calib">${t}</p>`; },
 
-  /* Cada item com a sua parte e o acumulado, do maior para o menor. */
-  partes(l) {
-    const v = l.map(r => ({ r, n: lerNumero(r.n || '') })).filter(x => x.n > 0).sort((a, b) => b.n - a.n), tot = v.reduce((s, x) => s + x.n, 0); let ac = 0;
-    return v.map(x => ({ ...x, p: x.n / tot, ac: (ac += x.n) / tot }));
-  },
   pareto(l) {
-    const v = this.partes(l); if (v.length < 2) return this.vazio('O gráfico aparece quando houver duas quantidades.');
+    const v = Ferramenta.partes(l); if (v.length < 2) return this.vazio('O gráfico aparece quando houver duas quantidades.');
     const w = Math.max(560, v.length * 120 + 90), H = 220, b = 260, passo = (w - 90) / v.length, y = p => b - p * H, x = i => 50 + passo * (i + .5);
     return `<svg class="des" viewBox="0 0 ${w} 330" style="width:${w}px" role="img" aria-label="Gráfico de Pareto: ${esc(v.map(z => `${z.r.item || 'sem nome'}, ${Math.round(z.p * 100)}%`).join('; '))}">
       ${[0, .5, 1].map(p => `<path class="gr-l" d="M50 ${y(p)}H${w - 40}"/><text class="gr-t" x="44" y="${y(p) + 5}" text-anchor="end">${p * 100}%</text>`).join('')}

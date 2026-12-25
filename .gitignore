@@ -12,3 +12,6 @@ sophia-progresso*.json
 
 # Versão com o caso de exemplo, só para testes
 teste.html
+
+# Ferramentas de desenvolvimento
+node_modules/

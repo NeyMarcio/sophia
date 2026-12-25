@@ -1,4 +1,9 @@
 /* Glossário em forma de livro. As folhas são cortadas em tiras para se curvarem ao virar. */
+import { UID } from '../nucleo/catalogo.js';
+import { E, salvar } from '../nucleo/progresso.js';
+import { esc, plural } from '../nucleo/texto.js';
+import { SOL } from '../visual/ornamentos.js';
+
 /* Letras das palavras escondidas: formas das inscrições gregas arcaicas, desenhadas em traços. [largura, traço] */
 const TRACOS = {
   a: [8, 'M0 12L4 0L8 12M1.6 8.6L6.2 6.4'], b: [7, 'M0 12V0L6 3L0 6L7 9L0 12'], c: [7, 'M0 0V12M7 0L0 6.5L7 12'], d: [9, 'M0 12L4.5 0L9 12Z'], e: [7, 'M0 0V12M0 .4L6.5 2M0 5.6L5.5 7.2M0 10.4L6.5 12'],
@@ -7,7 +12,7 @@ const TRACOS = {
   v: [6, 'M0 12V0H6M0 5H5'], w: [9, 'M0 12H3L.5 5L4.5 0L8.5 5L6 12H9'], x: [8, 'M0 0L8 12M8 0L0 12'], z: [7, 'M0 0H7M3.5 0V12M0 12H7'], ' ': [2, 'M1 2.5V2.6M1 6V6.1M1 9.5V9.6']
 };
 Object.assign(TRACOS, { j: TRACOS.i, k: TRACOS.c, y: TRACOS.u, 1: TRACOS.i, 5: TRACOS.p, '-': TRACOS[' '] });
-const Livro = {
+export const Livro = {
   i: 0, tiras: 12, mov: null, el: null,
   simples: s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
   /* Escreve uma palavra nas letras antigas. A sigla entre parênteses fica de fora. */

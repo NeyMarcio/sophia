@@ -1,6 +1,8 @@
 /* Fundo: começa vazio. Cada unidade concluída acende uma estrela nas margens; estrelas ligadas do mesmo módulo formam a constelação dele.
    Conhecimentos soltos passam a formar um desenho. Deve passar despercebido. */
-const Fundo = {
+import { pronta } from '../nucleo/estudo.js';
+
+export const Fundo = {
   /* Por módulo: lado, posição na margem (% livre à esquerda e % da altura), escala, giro, uma estrela por unidade e quais se ligam. */
   ceu: [
     ['e', 18, 31, 1, -8, [[8, 44], [36, 16], [62, 34], [94, 6]], [[0, 1], [1, 2], [2, 3]]],
