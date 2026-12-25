@@ -81,7 +81,7 @@ As unidades ficam em arquivos como `src/u76.js` (unidade 7.6) e `src/u101.js` (u
 
 ## Achou um erro?
 
-Abra uma *issue* dizendo a unidade ou o código do exercício (por exemplo, 7.6-03), o que está errado e, se possível, uma fonte. Correções são muito bem-vindas.
+Me avise pelo [LinkedIn](https://www.linkedin.com/in/ney-marcio), dizendo a unidade ou o código do exercício (por exemplo, 7.6-03), o que está errado e, se possível, uma fonte. Correções são muito bem-vindas.
 
 ## Avisos
 
