@@ -8,6 +8,7 @@ src/nucleo/     as regras: progresso, revisão, avaliação, sorteio e contas
 src/telas/      o que se vê: uma tela por arquivo
 src/visual/     movimento, olho do Oráculo, fundo, desenhos e assinatura
 src/estilo/     o CSS, dividido por assunto
+src/abrir.js    descompacta o conteúdo no navegador
 src/inicio.js   registra as telas, liga os eventos e abre o progresso
 ```
 
@@ -19,13 +20,13 @@ Quando o núcleo precisa avisar algo, ele chama `contar('salvou')`, `contar('tro
 
 ## Conteúdo
 
-Os arquivos de conteúdo são scripts comuns, e não módulos. Entram no `index.html` como estão, antes do código, e criam quatro nomes globais: `CONTEUDO`, `PALAVRAS`, `CASOS` e `FERRAMENTAS`. Um exercício de cálculo traz funções para sortear os números, resolver e explicar os erros típicos. Por isso, o conteúdo não é JSON.
+Os arquivos de conteúdo são scripts comuns, e não módulos. Entram no `index.html` compactados, antes do código. `src/abrir.js` os abre como um script comum, e eles criam quatro nomes globais: `CONTEUDO`, `PALAVRAS`, `CASOS` e `FERRAMENTAS`. Um exercício de cálculo traz funções para sortear os números, resolver e explicar os erros típicos. Por isso, o conteúdo não é JSON.
 
 Os casos usam funções de apoio do objeto `Caso`, de `src/nucleo/casos.js`, como `Caso.julgar` e `Caso.diarios`.
 
 ## O que acontece ao abrir
 
-1. O navegador lê o conteúdo e depois o código.
+1. `src/abrir.js` descompacta o conteúdo, e o navegador o lê antes do código.
 2. `src/inicio.js` registra as telas em `T` e liga os eventos.
 3. `abrirSalvo()` lê o progresso, confere tudo e guarda uma cópia se a versão mudou.
 4. `pintar()` desenha a tela indicada no endereço, como `#/unidade/3.1/0`.
@@ -58,7 +59,7 @@ Cada resposta guarda o exercício, a data, o acerto na primeira e na segunda ten
 
 ## Build
 
-`construir.py` reúne os módulos com o esbuild, a partir de `src/inicio.js`, e junta conteúdo, estilo, fontes, ícones e imagens. O resultado não é minimizado, para continuar legível. Com `--teste`, gera `teste.html`, que inclui um caso de exemplo e guarda o progresso em outra chave.
+`construir.py` reúne os módulos com o esbuild, a partir de `src/inicio.js`, e junta conteúdo, estilo, fontes, ícones e imagens. O código não é minimizado, para continuar legível. O conteúdo vai compactado (DEFLATE em base64), porque o LinkedIn só gera a prévia de páginas com até 3 MB: para ler os textos, veja `src/conteudo/`. O build falha se a página passar desse limite. Com `--teste`, gera `teste.html`, que inclui um caso de exemplo e guarda o progresso em outra chave.
 
 O CSS entra na ordem dos nomes dos arquivos, porque uma regra posterior vale mais.
 

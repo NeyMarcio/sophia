@@ -1,9 +1,9 @@
 """Junta conteúdo, código, fontes, ícones e imagens em um único index.html, que abre sem internet.
 
 Uso: npm ci (uma vez) e python3 construir.py. Precisa do Python 3.10 e do Node 20, ou mais novos.
-O conteúdo entra como está. Os módulos de src/ são reunidos pelo esbuild, a partir de src/inicio.js.
+O conteúdo entra compactado, e src/abrir.js o abre no navegador. Os módulos de src/ são reunidos pelo esbuild, a partir de src/inicio.js.
 """
-import base64, pathlib, shutil, subprocess, sys
+import base64, pathlib, shutil, subprocess, sys, zlib
 raiz = pathlib.Path(__file__).parent
 FAIXA = {'latin': 'U+0000-02FF,U+2000-22FF', 'greek': 'U+0370-03FF'}
 css = ''
@@ -40,6 +40,16 @@ if not esbuild: sys.exit('Falta preparar o ambiente: instale o Node 20 ou mais n
 nucleo = subprocess.run([esbuild, str(raiz / 'src/inicio.js'), '--bundle', '--format=esm', '--charset=utf8', '--target=es2022', '--log-level=warning'], capture_output=True, text=True, encoding='utf-8')
 if nucleo.returncode: sys.exit(nucleo.stderr)
 nucleo = "'use strict';\n" + nucleo.stdout
+pagina = raiz / ('teste.html' if TESTE else 'index.html')
+textos = '\n'.join(['', ico, conteudo, ler('conteudo/palavras.js'), casos, ler('conteudo/ferramentas/1.js'), ler('conteudo/ferramentas/2.js')]).encode()
+def compactar(dados):
+    # Outra versão da zlib pode gerar bytes diferentes para o mesmo texto. Se o conteúdo não mudou, fica o pacote que já existe.
+    antes = re.search(r'id="conteudo"[^>]*>([^<]+)<', pagina.read_text(encoding='utf-8')) if pagina.exists() else None
+    try:
+        if antes and zlib.decompress(base64.b64decode(antes[1]), -15) == dados: return antes[1]
+    except (ValueError, zlib.error): pass
+    z = zlib.compressobj(9, zlib.DEFLATED, -15)
+    return base64.b64encode(z.compress(dados) + z.flush()).decode()
 html = f'''<!DOCTYPE html>
 <!--
 SOPHIA. Idealizada e criada por Ney Marcio (www.linkedin.com/in/ney-marcio).
@@ -73,18 +83,16 @@ Fontes GFS Neohellenic, Source Sans 3 e Macondo sob a SIL Open Font License 1.1 
 <div id="novidades" role="status"></div>
 <footer id="assinatura"></footer>
 <dialog id="modulo" aria-labelledby="modulo-t"></dialog>
+<script type="text/plain" id="conteudo" data-bytes="{len(textos)}">{compactar(textos)}</script>
 <script>
-{ico}
-{conteudo}
-{ler('conteudo/palavras.js')}
-{casos}
-{ler('conteudo/ferramentas/1.js')}
-{ler('conteudo/ferramentas/2.js')}</script>
+{ler('abrir.js')}</script>
 <script>
 {nucleo}</script>
 </body>
 </html>
 '''
 if TESTE: html = html.replace('"sophia.progresso.v1"', '"sophia.teste.v1"')
-(raiz / ('teste.html' if TESTE else 'index.html')).write_text(html, encoding='utf-8', newline='\n')
-print(len(html) // 1024, 'KB')
+pagina.write_text(html, encoding='utf-8', newline='\n')
+tamanho = len(html.encode())
+print(tamanho // 1024, 'KB')
+if tamanho > 3 * 1024 * 1024: sys.exit('A página passou de 3 MB, e o LinkedIn não gera mais a prévia do link.')
